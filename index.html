@@ -102,6 +102,7 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
 
 /* site numbers: the heart (one click per browser) and the visitor count, as on TimeSkipChess */
 #siteStats{position:fixed;left:14px;top:70px;display:flex;align-items:center;gap:14px;padding:6px 14px 6px 8px;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 24px #0001;z-index:3;font-size:12px;color:var(--muted);white-space:nowrap}
+#siteStats .film-btn{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--accent);border-radius:9px;background:transparent;color:var(--accent);font:700 12px system-ui;cursor:pointer;white-space:nowrap}#siteStats .film-btn:hover{background:var(--accent);color:#fff}
 #siteStats .love{display:inline-flex;align-items:center;gap:8px}
 .love-btn{appearance:none;background:none;border:0;padding:2px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:8px}
 .love-btn svg{fill:none;stroke:#e0245e;stroke-width:2;transition:transform .15s}
@@ -208,7 +209,7 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
   <button type="button" id="tHelp" aria-label="Help and shortcuts" title="Help and shortcuts (?)">?</button>
  </div>
 </header>
-<div id="siteStats" aria-label="Site numbers"><span class="love"><button type="button" id="love" class="love-btn" aria-pressed="false" title="Love the site? Click this once. It keeps the dev going."><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 20.5s-7.6-4.6-9.9-9.2C.5 8 2.5 4.2 6.2 4.2c2.3 0 3.8 1.3 4.8 2.9 1-1.6 2.5-2.9 4.8-2.9 3.7 0 5.7 3.8 4.1 7.1-2.3 4.6-9.9 9.2-9.9 9.2z"/></svg><b id="loves">&ndash;</b><span class="sr">likes</span></button><span class="love-cap" id="loveCap">Love the site? Click this once.<br>It keeps the dev going.</span></span><span class="vis"><b id="visitors">&ndash;</b> visitors</span></div>
+<div id="siteStats" aria-label="Site numbers"><span class="love"><button type="button" id="love" class="love-btn" aria-pressed="false" title="Love the site? Click this once. It keeps the dev going."><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 20.5s-7.6-4.6-9.9-9.2C.5 8 2.5 4.2 6.2 4.2c2.3 0 3.8 1.3 4.8 2.9 1-1.6 2.5-2.9 4.8-2.9 3.7 0 5.7 3.8 4.1 7.1-2.3 4.6-9.9 9.2-9.9 9.2z"/></svg><b id="loves">&ndash;</b><span class="sr">likes</span></button><span class="love-cap" id="loveCap">Love the site? Click this once.<br>It keeps the dev going.</span></span><span class="vis"><b id="visitors">&ndash;</b> visitors</span><button type="button" class="film-btn" data-film-open title="Both sites in two minutes, with music"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Watch the film</button></div>
 <canvas id="map" aria-label="Opening tree: drag to move, scroll to zoom, click a name to inspect"></canvas>
 <aside id="panel" aria-live="polite">
  <button type="button" id="pClose" aria-label="Close">&times;</button>
@@ -226,6 +227,7 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
  <button type="button" class="x" data-close aria-label="Close">&times;</button>
  <h2>Chess Atlas</h2><div class="small" id="helpStats"></div>
  <section id="whatsNew" aria-label="What's new"><h3>What's new</h3><ul>
+  <li><b>The film</b> (Watch the film, top left): both sites in two minutes, with music. Pick the quality first: 1080p, 720p or 480p, 60 or 30 fps. Nothing loads until you press play.</li>
   <li><b>691 more lines</b>: 3,865 named lines now, from the latest Lichess opening list. TimeSkipChess grades its Book moves from this same list, and its game reviews link straight to your game's place in this tree.</li>
   <li><b>Your games on the map</b> (the Your games button, or <kbd>G</kbd>): fetch your Chess.com or Lichess games, or drop a PGN file, and every opening you played lights up with how often and how it went. Click one to see your games there and the move where each one left the named lines.</li>
   <li><b>Daily challenge</b> (the Daily button, or <kbd>D</kbd>): five openings a day, the same for everyone. Three to name, two exact lines. Share your squares in Discord: no spoilers.</li>
@@ -926,6 +928,138 @@ return{START,Pos,moveUci,findMove,fromMoves,san,status,insufficient,analyze,eval
 })();
 if(typeof module!=='undefined')module.exports=Chess;
 
+</script>
+<script>/* The film: a welcome screen first, the video only after the visitor picks how to load it.
+   Shared by TimeSkipChess and Chess Atlas (Chess Atlas's build copies this file). Nothing is downloaded until
+   "Load and play" is pressed; closing the player stops the download.
+   Any element with data-film-open opens it. SITE_FILM.open() does the same. */
+const SITE_FILM=(function(){
+ 'use strict';
+ const BASE='https://timeskipchess.github.io/film/';
+ const LEN='2:10';
+ // file sizes in MB (from the encodes in SiteFilm/web)
+ const FILES={'1080p60':42,'1080p30':35,'720p60':21,'720p30':18,'480p30':10};
+ const KEY='site_film_pref_v1';
+ const css=`
+#siteFilm{padding:0;border:0;background:transparent;max-width:none;max-height:none;width:100vw;height:100vh;color:#e8ecf1;font:14px/1.45 system-ui,"Segoe UI",sans-serif}
+#siteFilm::backdrop{background:rgba(4,6,9,.82);backdrop-filter:blur(3px)}
+#siteFilm .sf-wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px}
+#siteFilm .sf-card{position:relative;width:min(960px,100%);max-height:100%;overflow:auto;background:#12161c;border:1px solid #2a313b;border-radius:16px;box-shadow:0 24px 80px rgba(0,0,0,.6)}
+#siteFilm .sf-x{position:absolute;top:10px;right:12px;z-index:3;width:34px;height:34px;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#e8ecf1;font-size:22px;line-height:1;cursor:pointer}
+#siteFilm .sf-x:hover{background:rgba(0,0,0,.7)}
+#siteFilm .sf-hero{position:relative;aspect-ratio:16/9;background:#07090c center/cover no-repeat;border-radius:16px 16px 0 0;overflow:hidden}
+#siteFilm .sf-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,9,12,.15),rgba(7,9,12,.35) 55%,rgba(18,22,28,1))}
+#siteFilm .sf-hero .sf-t{position:absolute;left:28px;right:28px;bottom:18px;z-index:1}
+#siteFilm .sf-hero h2{margin:0;font-size:clamp(22px,3.4vw,34px);line-height:1.15;font-weight:800;letter-spacing:-.01em}
+#siteFilm .sf-hero h2 b{color:#e8b84a}
+#siteFilm .sf-hero p{margin:6px 0 0;color:#b9c2cd}
+#siteFilm .sf-body{padding:8px 28px 24px}
+#siteFilm .sf-q{margin:6px 0 14px;font-size:17px;font-weight:650}
+#siteFilm .sf-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0 0 12px}
+#siteFilm .sf-k{min-width:92px;color:#9aa4b1;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+#siteFilm .sf-seg{display:inline-flex;border:1px solid #2a313b;border-radius:10px;overflow:hidden}
+#siteFilm .sf-seg button{padding:8px 14px;border:0;background:transparent;color:#c9d1db;font:inherit;cursor:pointer}
+#siteFilm .sf-seg button+button{border-left:1px solid #2a313b}
+#siteFilm .sf-seg button[aria-pressed="true"]{background:#e8b84a;color:#14110a;font-weight:700}
+#siteFilm .sf-seg button:disabled{opacity:.35;cursor:not-allowed}
+#siteFilm .sf-seg small{display:block;font-size:11px;opacity:.75}
+#siteFilm label.sf-c{display:inline-flex;align-items:center;gap:7px;color:#c9d1db;cursor:pointer}
+#siteFilm .sf-go{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid #222831}
+#siteFilm .sf-play{display:inline-flex;align-items:center;gap:10px;padding:11px 20px;border:0;border-radius:12px;background:#e8b84a;color:#14110a;font:700 15px system-ui,"Segoe UI",sans-serif;cursor:pointer}
+#siteFilm .sf-play:hover{filter:brightness(1.08)}
+#siteFilm .sf-play i{width:0;height:0;border-left:11px solid currentColor;border-top:7px solid transparent;border-bottom:7px solid transparent}
+#siteFilm .sf-btn{padding:10px 16px;border:1px solid #2a313b;border-radius:12px;background:transparent;color:#c9d1db;font:inherit;cursor:pointer;text-decoration:none}
+#siteFilm .sf-btn:hover{border-color:#e8b84a;color:#fff}
+#siteFilm .sf-size{color:#9aa4b1}
+#siteFilm .sf-note{margin:12px 0 0;color:#8a94a1;font-size:12.5px}
+#siteFilm .sf-vid{display:none;background:#000;border-radius:16px;overflow:hidden}
+#siteFilm .sf-vid video{display:block;width:100%;max-height:calc(100vh - 110px);background:#000}
+#siteFilm .sf-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;background:#12161c;color:#9aa4b1;font-size:13px}
+#siteFilm .sf-bar .sf-btn{padding:6px 12px;font-size:13px}
+#siteFilm.playing .sf-pick{display:none}#siteFilm.playing .sf-vid{display:block}
+@media(max-width:560px){#siteFilm .sf-body{padding:6px 16px 18px}#siteFilm .sf-hero .sf-t{left:16px;right:16px}#siteFilm .sf-k{min-width:0;width:100%}}`;
+ let dlg=null,st={res:'1080',fps:'60',muted:false,remember:false};
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ function suggest(){
+  const c=navigator.connection||{},slow=c.saveData||/(^|-)2g|3g/.test(c.effectiveType||''),w=Math.max(screen.width,screen.height)*(window.devicePixelRatio||1);
+  if(slow)return{res:'480',fps:'30',why:'Suggested: your connection is set to save data'};
+  if(w<1500)return{res:'720',fps:'30',why:'Suggested for this screen'};
+  return{res:'1080',fps:'60',why:'Suggested for this screen'};}
+ const file=()=>st.res+'p'+(st.res==='480'?'30':st.fps);
+ const mb=k=>FILES[k]?FILES[k]+' MB':'';
+ function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){return null;}}
+ function save(){try{if(st.remember)localStorage.setItem(KEY,JSON.stringify({res:st.res,fps:st.fps,muted:st.muted}));else localStorage.removeItem(KEY);}catch(e){}}
+ function build(){
+  const s=document.createElement('style');s.textContent=css;document.head.appendChild(s);
+  dlg=document.createElement('dialog');dlg.id='siteFilm';dlg.setAttribute('aria-label','The film');
+  dlg.innerHTML='<div class="sf-wrap"><div class="sf-card">'+
+   '<button type="button" class="sf-x" data-sf="close" aria-label="Close">&times;</button>'+
+   '<div class="sf-pick"><div class="sf-hero"><div class="sf-t"><h2>TimeSkipChess <b>&amp;</b> Chess Atlas</h2><p>The film: every feature of both sites in '+LEN+', with music.</p></div></div>'+
+   '<div class="sf-body"><p class="sf-q">Would you like to load the video?</p>'+
+   '<div class="sf-row"><span class="sf-k">Quality</span><div class="sf-seg" role="group" aria-label="Quality" data-sfg="res">'+
+    ['1080','720','480'].map(r=>'<button type="button" data-v="'+r+'">'+r+'p<small>'+(r==='1080'?'Full HD':r==='720'?'HD':'Data saver')+'</small></button>').join('')+'</div></div>'+
+   '<div class="sf-row"><span class="sf-k">Frame rate</span><div class="sf-seg" role="group" aria-label="Frame rate" data-sfg="fps">'+
+    ['60','30'].map(f=>'<button type="button" data-v="'+f+'">'+f+' fps<small>'+(f==='60'?'Smoothest':'Lighter')+'</small></button>').join('')+'</div></div>'+
+   '<div class="sf-row"><span class="sf-k">More</span><label class="sf-c"><input type="checkbox" data-sfc="muted"> Start muted</label><label class="sf-c"><input type="checkbox" data-sfc="remember"> Remember my choice</label></div>'+
+   '<div class="sf-go"><button type="button" class="sf-play" data-sf="play"><i aria-hidden="true"></i><span>Load and play</span></button><span class="sf-size" data-sf="size"></span>'+
+    '<a class="sf-btn" data-sf="dl" target="_blank" rel="noopener" download>Download instead</a><button type="button" class="sf-btn" data-sf="close">Not now</button></div>'+
+   '<p class="sf-note" data-sf="why"></p></div></div>'+
+   '<div class="sf-vid"><video controls playsinline preload="none"></video><div class="sf-bar"><span data-sf="now"></span><span style="flex:1"></span><button type="button" class="sf-btn" data-sf="change">Change quality</button><button type="button" class="sf-btn" data-sf="close">Close</button></div></div>'+
+   '</div></div>';
+  document.body.appendChild(dlg);
+  dlg.addEventListener('click',e=>{
+   const b=e.target.closest('button,a');if(!b){if(e.target.classList.contains('sf-wrap'))close();return;}
+   const g=b.parentElement&&b.parentElement.dataset.sfg;
+   if(g){st[g]=b.dataset.v;paint();return;}
+   const a=b.dataset.sf;if(a==='close')close();else if(a==='play')play();else if(a==='change')change();});
+  dlg.addEventListener('change',e=>{const k=e.target.dataset.sfc;if(k){st[k]=e.target.checked;if(k==='remember'||st.remember)save();}});
+  dlg.addEventListener('close',unload);
+ }
+ function paint(){
+  dlg.querySelectorAll('[data-sfg]').forEach(g=>g.querySelectorAll('button').forEach(b=>{
+   const on=b.dataset.v===st[g.dataset.sfg];b.setAttribute('aria-pressed',String(on));
+   if(g.dataset.sfg==='fps'){b.disabled=st.res==='480'&&b.dataset.v==='60';if(st.res==='480')b.setAttribute('aria-pressed',String(b.dataset.v==='30'));}}));
+  const k=file();dlg.querySelector('[data-sf="size"]').textContent=st.res+'p, '+(st.res==='480'?'30':st.fps)+' fps'+(mb(k)?' · '+mb(k):'');
+  dlg.querySelector('[data-sf="dl"]').href=BASE+'film_'+k+'.mp4';
+  dlg.querySelectorAll('[data-sfc]').forEach(c=>c.checked=!!st[c.dataset.sfc]);
+ }
+ function play(){
+  save();const v=dlg.querySelector('video'),k=file(),t=v.dataset.at?+v.dataset.at:0;
+  dlg.classList.add('playing');v.muted=!!st.muted;v.src=BASE+'film_'+k+'.mp4';
+  if(t)v.addEventListener('loadedmetadata',()=>{v.currentTime=t;},{once:true});
+  v.play().catch(()=>{});
+  dlg.querySelector('[data-sf="now"]').textContent=st.res+'p, '+(st.res==='480'?'30':st.fps)+' fps'+(mb(k)?' ('+mb(k)+')':'');
+ }
+ function change(){const v=dlg.querySelector('video');v.dataset.at=v.currentTime||0;unload(true);dlg.classList.remove('playing');paint();}
+ function unload(keepAt){const v=dlg&&dlg.querySelector('video');if(!v)return;v.pause();v.removeAttribute('src');v.load();if(keepAt!==true)delete v.dataset.at;}
+ function close(){unload();if(dlg&&dlg.open)dlg.close();}
+ function open(){
+  if(!dlg)build();
+  const p=load(),g=suggest();
+  st=p?{res:p.res,fps:p.fps,muted:!!p.muted,remember:true}:{res:g.res,fps:g.fps,muted:false,remember:false};
+  dlg.querySelector('[data-sf="why"]').textContent=(p?'Your saved choice. ':g.why+'. ')+'Nothing is downloaded until you press Load and play.';
+  dlg.querySelector('.sf-hero').style.backgroundImage='url("'+BASE+'film_poster.jpg")';
+  dlg.classList.remove('playing');paint();dlg.showModal();dlg.querySelector('.sf-play').focus();
+ }
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-film-open]');if(b){e.preventDefault();open();}});
+ // First visit after this update, for everyone (new and returning visitors): the welcome screen opens once by itself,
+ // after the loading screen and any other window (menu, help) have closed. It only asks; the video still waits for a choice.
+ // After that the film is only a button.
+ const SEEN='site_film_welcome_v1';
+ function welcomeOnce(){
+  try{if(localStorage.getItem(SEEN))return;}catch(e){return;}
+  let calm=0;const t0=Date.now();
+  const tick=setInterval(()=>{
+   if(Date.now()-t0>600000){clearInterval(tick);return;}
+   const busy=document.getElementById('boot')||document.querySelector('dialog[open]')||document.hidden;
+   calm=busy?0:calm+1;
+   if(calm<3)return;   // about 1.5 s with nothing else on screen
+   clearInterval(tick);try{localStorage.setItem(SEEN,'1');}catch(e){}open();
+  },500);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',welcomeOnce);else welcomeOnce();
+ return{open,close};
+})();
 </script>
 <script>/* Chess Atlas: every named opening line as one tree you can pan, zoom and inspect.
    Two ways to read the same 3,865 lines, as on the classic opening posters (left to right, curved links, each parent
