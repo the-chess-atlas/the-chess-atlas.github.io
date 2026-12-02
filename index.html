@@ -159,6 +159,33 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
 @media(max-width:1360px){#zoomPct,.tools .hide-s{display:none}}
 /* phones: keep search, the two trees, Daily, the quiz, theme and help; zoom is a pinch there */
 @media(max-width:600px){header{gap:6px;padding:0 8px}.search{min-width:0}.seg button{padding:5px 7px}#tOut,#tIn,#tFit,#tRandom,#tPoster,#tColour{display:none}.tsc{padding:6px 8px;margin-right:12px}.tools{gap:4px}}
+
+/* your games on the map */
+.tools .mine{position:relative}.tools .mine.on{border-color:color-mix(in srgb,var(--ok) 60%,var(--line));color:var(--ok)}
+.mine .stk-new{position:absolute;top:-17px;right:-12px;width:36px;height:auto;z-index:7;pointer-events:none;transform-origin:50% 55%;animation:stk-wiggle 3.2s ease-in-out infinite;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.mine .stk-new.pop{animation:stk-pop .35s ease-in forwards}
+@media(prefers-reduced-motion:reduce){.mine .stk-new{animation:none}}
+#mine .dlg{width:min(540px,94vw);box-sizing:border-box}.mn-intro{margin:4px 0 12px}
+.mn-form{display:flex;flex-direction:column;gap:10px}.mn-form .seg{align-self:flex-start}
+.mn-form input[type=text],.mn-form input[type=password]{width:100%;box-sizing:border-box;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:500 14px system-ui}
+.mn-form input:focus{outline:2px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:1px}
+#mnTokRow .small{margin:6px 0 0}#mnTokRow a,#mine a{color:var(--accent)}
+.mn-go{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.mn-go select{font:500 13px system-ui;padding:4px 6px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+#mnStatus{min-height:1.2em}#mnStatus.bad{color:var(--no)}
+.mn-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+#mnSum{font-size:13.5px}#mnSum small{display:block;color:var(--muted);font-size:11.5px}
+#mnList{margin:0;padding-left:22px;font-size:13.5px}#mnList li{margin:0 0 2px}
+#mnList button{all:unset;cursor:pointer;display:grid;grid-template-columns:1fr 90px 70px;align-items:center;gap:10px;width:100%;padding:3px 0}
+#mnList button:hover span{color:var(--accent)}#mnList small{text-align:right;color:var(--muted)}
+#mnBest p{margin:6px 0 0;font-size:13px}#mnBest button{all:unset;cursor:pointer;border-bottom:1px dotted var(--muted)}#mnBest button:hover{color:var(--accent)}
+.mn-k{display:inline-block;min-width:58px;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+.mn-on{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:12px}
+.mn-bar{display:flex;height:7px;border-radius:4px;overflow:hidden;min-width:60px;background:var(--line)}.mn-bar i{display:block}
+#pMine h3{margin-top:14px}.mn-sum{font-size:13px;display:flex;flex-direction:column;gap:6px}.mn-sum b{font-size:15px}
+.mn-games{list-style:none;margin:8px 0 0;padding:0}.mn-games li{display:grid;grid-template-columns:44px 1fr;column-gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}
+.mn-games li small{grid-column:2;color:var(--muted);font-size:11.5px}.mn-games a{color:var(--text);text-decoration:none}.mn-games a:hover{color:var(--accent)}
+.mn-w{color:var(--ok)}.mn-l{color:var(--no)}.mn-d{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -173,7 +200,7 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
   <button type="button" id="tAll" class="hide-s" title="Open every branch">Unfold all</button><button type="button" id="tFold" class="hide-s" title="Back to the first moves">Fold all</button>
   <span class="sep"></span>
   <button type="button" id="tRandom" title="Jump to a random line (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg><span class="lbl">Random</span></button>
-  <button type="button" id="tDaily" class="daily" title="Daily challenge: five openings, the same for everyone today (D)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9.2 15.2l1.9 1.9 3.8-3.8"/></svg><span>Daily</span><i class="dot" aria-hidden="true"></i></button><button type="button" id="tQuiz" title="Name that opening (Q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.5"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span class="lbl">Quiz</span></button>
+  <button type="button" id="tDaily" class="daily" title="Daily challenge: five openings, the same for everyone today (D)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9.2 15.2l1.9 1.9 3.8-3.8"/></svg><span>Daily</span><i class="dot" aria-hidden="true"></i></button><button type="button" id="tMine" class="mine" title="Your games on the map (G)"><img class="stk-new" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTMwIiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjEzMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJOZXchIj4NCiAgPGRlZnM+DQogICAgPGNsaXBQYXRoIGlkPSJkaXNjIj48Y2lyY2xlIGN4PSI2MiIgY3k9IjY0IiByPSI0NSIvPjwvY2xpcFBhdGg+DQogICAgPGxpbmVhckdyYWRpZW50IGlkPSJnb2xkIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmY2Y2YiLz48c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjZjJjZDZiIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYzg5MTJhIi8+DQogICAgPC9saW5lYXJHcmFkaWVudD4NCiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImdsYXNzIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmZmZmYiLz48c3RvcCBvZmZzZXQ9Ii42IiBzdG9wLWNvbG9yPSIjZWVmM2VlIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYzlkNmNjIi8+DQogICAgPC9saW5lYXJHcmFkaWVudD4NCiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9InZpZyIgY3g9Ii41IiBjeT0iLjU1IiByPSIuNTUiPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMDAwIiBzdG9wLW9wYWNpdHk9IjAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PC9yYWRpYWxHcmFkaWVudD4NCiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Imdsb3NzIiBjeD0iLjMyIiBjeT0iLjIyIiByPSIuNiI+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjciLz48c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz4NCiAgICA8L3JhZGlhbEdyYWRpZW50Pg0KICAgIDxmaWx0ZXIgaWQ9ImRyb3AiIHg9Ii0yMCUiIHk9Ii0yMCUiIHdpZHRoPSIxNDAlIiBoZWlnaHQ9IjE1MCUiPg0KICAgICAgPGZlRHJvcFNoYWRvdyBkeD0iMCIgZHk9IjMiIHN0ZERldmlhdGlvbj0iMyIgZmxvb2QtY29sb3I9IiMwMDAiIGZsb29kLW9wYWNpdHk9Ii40NSIvPg0KICAgIDwvZmlsdGVyPg0KICAgIDxmaWx0ZXIgaWQ9Imdsb3ciIHg9Ii0zMCUiIHk9Ii0zMCUiIHdpZHRoPSIxNjAlIiBoZWlnaHQ9IjE2MCUiPg0KICAgICAgPGZlR2F1c3NpYW5CbHVyIGluPSJTb3VyY2VBbHBoYSIgc3RkRGV2aWF0aW9uPSIyLjYiIHJlc3VsdD0iYiIvPjxmZUZsb29kIGZsb29kLWNvbG9yPSIjMmJmZjdhIiBmbG9vZC1vcGFjaXR5PSIuNTUiIHJlc3VsdD0iZiIvPjxmZUNvbXBvc2l0ZSBpbj0iZiIgaW4yPSJiIiBvcGVyYXRvcj0iaW4iIHJlc3VsdD0iZyIvPg0KICAgICAgPGZlTWVyZ2U+PGZlTWVyZ2VOb2RlIGluPSJnIi8+PGZlTWVyZ2VOb2RlIGluPSJTb3VyY2VHcmFwaGljIi8+PC9mZU1lcmdlPg0KICAgIDwvZmlsdGVyPg0KICA8L2RlZnM+DQogIDxnIGZpbHRlcj0idXJsKCNkcm9wKSI+DQogICAgPCEtLSBjaGVzc2JvYXJkIGJhZGdlIHdpdGggYSB3aGl0ZSBzdGlja2VyIGVkZ2UgYW5kIHRoZSBnbGFzcyBxdWVlbiAtLT4NCiAgICA8ZyB0cmFuc2Zvcm09InJvdGF0ZSgtMTQgNjIgNjQpIj4NCiAgICAgIDxjaXJjbGUgY3g9IjYyIiBjeT0iNjQiIHI9IjUwIiBmaWxsPSIjZmZmIi8+DQogICAgICA8ZyBjbGlwLXBhdGg9InVybCgjZGlzYykiPjxjaXJjbGUgY3g9IjYyIiBjeT0iNjQiIHI9IjQ1IiBmaWxsPSIjMTIzZDI5Ii8+PGcgb3BhY2l0eT0iLjM4Ij48cmVjdCB4PSIxMi4wIiB5PSIxNC4wIiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjZWVlZWQyIi8+PHJlY3QgeD0iMjQuNSIgeT0iMTQuMCIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iIzc2OTY1NiIvPjxyZWN0IHg9IjM3LjAiIHk9IjE0LjAiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNlZWVlZDIiLz48cmVjdCB4PSI0OS41IiB5PSIxNC4wIiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjNzY5NjU2Ii8+PHJlY3QgeD0iNjIuMCIgeT0iMTQuMCIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2VlZWVkMiIvPjxyZWN0IHg9Ijc0LjUiIHk9IjE0LjAiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiM3Njk2NTYiLz48cmVjdCB4PSI4Ny4wIiB5PSIxNC4wIiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjZWVlZWQyIi8+PHJlY3QgeD0iOTkuNSIgeT0iMTQuMCIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iIzc2OTY1NiIvPjxyZWN0IHg9IjEyLjAiIHk9IjI2LjUiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiM3Njk2NTYiLz48cmVjdCB4PSIyNC41IiB5PSIyNi41IiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjZWVlZWQyIi8+PHJlY3QgeD0iMzcuMCIgeT0iMjYuNSIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iIzc2OTY1NiIvPjxyZWN0IHg9IjQ5LjUiIHk9IjI2LjUiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNlZWVlZDIiLz48cmVjdCB4PSI2Mi4wIiB5PSIyNi41IiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjNzY5NjU2Ii8+PHJlY3QgeD0iNzQuNSIgeT0iMjYuNSIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2VlZWVkMiIvPjxyZWN0IHg9Ijg3LjAiIHk9IjI2LjUiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiM3Njk2NTYiLz48cmVjdCB4PSI5OS41IiB5PSIyNi41IiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjZWVlZWQyIi8+PHJlY3QgeD0iMTIuMCIgeT0iMzkuMCIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2VlZWVkMiIvPjxyZWN0IHg9IjI0LjUiIHk9IjM5LjAiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiM3Njk2NTYiLz48cmVjdCB4PSIzNy4wIiB5PSIzOS4wIiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjZWVlZWQyIi8+PHJlY3QgeD0iNDkuNSIgeT0iMzkuMCIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iIzc2OTY1NiIvPjxyZWN0IHg9IjYyLjAiIHk9IjM5LjAiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNlZWVlZDIiLz48cmVjdCB4PSI3NC41IiB5PSIzOS4wIiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjNzY5NjU2Ii8+PHJlY3QgeD0iODcuMCIgeT0iMzkuMCIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2VlZWVkMiIvPjxyZWN0IHg9Ijk5LjUiIHk9IjM5LjAiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiM3Njk2NTYiLz48cmVjdCB4PSIxMi4wIiB5PSI1MS41IiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjNzY5NjU2Ii8+PHJlY3QgeD0iMjQuNSIgeT0iNTEuNSIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2VlZWVkMiIvPjxyZWN0IHg9IjM3LjAiIHk9IjUxLjUiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiM3Njk2NTYiLz48cmVjdCB4PSI0OS41IiB5PSI1MS41IiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjZWVlZWQyIi8+PHJlY3QgeD0iNjIuMCIgeT0iNTEuNSIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iIzc2OTY1NiIvPjxyZWN0IHg9Ijc0LjUiIHk9IjUxLjUiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNlZWVlZDIiLz48cmVjdCB4PSI4Ny4wIiB5PSI1MS41IiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjNzY5NjU2Ii8+PHJlY3QgeD0iOTkuNSIgeT0iNTEuNSIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2VlZWVkMiIvPjxyZWN0IHg9IjEyLjAiIHk9IjY0LjAiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNlZWVlZDIiLz48cmVjdCB4PSIyNC41IiB5PSI2NC4wIiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjNzY5NjU2Ii8+PHJlY3QgeD0iMzcuMCIgeT0iNjQuMCIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2VlZWVkMiIvPjxyZWN0IHg9IjQ5LjUiIHk9IjY0LjAiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiM3Njk2NTYiLz48cmVjdCB4PSI2Mi4wIiB5PSI2NC4wIiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjZWVlZWQyIi8+PHJlY3QgeD0iNzQuNSIgeT0iNjQuMCIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iIzc2OTY1NiIvPjxyZWN0IHg9Ijg3LjAiIHk9IjY0LjAiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNlZWVlZDIiLz48cmVjdCB4PSI5OS41IiB5PSI2NC4wIiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjNzY5NjU2Ii8+PHJlY3QgeD0iMTIuMCIgeT0iNzYuNSIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iIzc2OTY1NiIvPjxyZWN0IHg9IjI0LjUiIHk9Ijc2LjUiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNlZWVlZDIiLz48cmVjdCB4PSIzNy4wIiB5PSI3Ni41IiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjNzY5NjU2Ii8+PHJlY3QgeD0iNDkuNSIgeT0iNzYuNSIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2VlZWVkMiIvPjxyZWN0IHg9IjYyLjAiIHk9Ijc2LjUiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiM3Njk2NTYiLz48cmVjdCB4PSI3NC41IiB5PSI3Ni41IiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjZWVlZWQyIi8+PHJlY3QgeD0iODcuMCIgeT0iNzYuNSIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iIzc2OTY1NiIvPjxyZWN0IHg9Ijk5LjUiIHk9Ijc2LjUiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNlZWVlZDIiLz48cmVjdCB4PSIxMi4wIiB5PSI4OS4wIiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjZWVlZWQyIi8+PHJlY3QgeD0iMjQuNSIgeT0iODkuMCIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iIzc2OTY1NiIvPjxyZWN0IHg9IjM3LjAiIHk9Ijg5LjAiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNlZWVlZDIiLz48cmVjdCB4PSI0OS41IiB5PSI4OS4wIiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjNzY5NjU2Ii8+PHJlY3QgeD0iNjIuMCIgeT0iODkuMCIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2VlZWVkMiIvPjxyZWN0IHg9Ijc0LjUiIHk9Ijg5LjAiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiM3Njk2NTYiLz48cmVjdCB4PSI4Ny4wIiB5PSI4OS4wIiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjZWVlZWQyIi8+PHJlY3QgeD0iOTkuNSIgeT0iODkuMCIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iIzc2OTY1NiIvPjxyZWN0IHg9IjEyLjAiIHk9IjEwMS41IiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjNzY5NjU2Ii8+PHJlY3QgeD0iMjQuNSIgeT0iMTAxLjUiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNlZWVlZDIiLz48cmVjdCB4PSIzNy4wIiB5PSIxMDEuNSIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iIzc2OTY1NiIvPjxyZWN0IHg9IjQ5LjUiIHk9IjEwMS41IiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjZWVlZWQyIi8+PHJlY3QgeD0iNjIuMCIgeT0iMTAxLjUiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiM3Njk2NTYiLz48cmVjdCB4PSI3NC41IiB5PSIxMDEuNSIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2VlZWVkMiIvPjxyZWN0IHg9Ijg3LjAiIHk9IjEwMS41IiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjNzY5NjU2Ii8+PHJlY3QgeD0iOTkuNSIgeT0iMTAxLjUiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNlZWVlZDIiLz48L2c+PGNpcmNsZSBjeD0iNjIiIGN5PSI2NCIgcj0iNDUiIGZpbGw9InVybCgjdmlnKSIvPjwvZz4NCiAgICAgIDxjaXJjbGUgY3g9IjYyIiBjeT0iNjQiIHI9IjQ1IiBmaWxsPSJub25lIiBzdHJva2U9IiMwZjNiMjYiIHN0cm9rZS13aWR0aD0iNCIvPg0KICAgICAgPGltYWdlIGhyZWY9ImRhdGE6aW1hZ2Uvc3ZnK3htbDtiYXNlNjQsUEhOMlp5QjRiV3h1Y3owaWFIUjBjRG92TDNkM2R5NTNNeTV2Y21jdk1qQXdNQzl6ZG1jaUlITjBlV3hsUFNKamIyeHZjaTF6WTJobGJXVTZiR2xuYUhRZ2IyNXNlU0lnZDJsa2RHZzlJalExSWlCb1pXbG5hSFE5SWpRMUlpQjJhV1YzUW05NFBTSXdJREFnTkRVZ05EVWlQanhuSUdacGJHdzlJaU5tWm1ZaUlHWnBiR3d0Y25Wc1pUMGlaWFpsYm05a1pDSWdjM1J5YjJ0bFBTSWpNREF3SWlCemRISnZhMlV0YkdsdVpXTmhjRDBpY205MWJtUWlJSE4wY205clpTMXNhVzVsYW05cGJqMGljbTkxYm1RaUlITjBjbTlyWlMxM2FXUjBhRDBpTVM0MUlqNDhjR0YwYUNCa1BTSk5PQ0F4TW1FeUlESWdNQ0F4SURFdE5DQXdJRElnTWlBd0lERWdNU0EwSURCdE1UWXVOUzAwTGpWaE1pQXlJREFnTVNBeExUUWdNQ0F5SURJZ01DQXhJREVnTkNBd1RUUXhJREV5WVRJZ01pQXdJREVnTVMwMElEQWdNaUF5SURBZ01TQXhJRFFnTUUweE5pQTRMalZoTWlBeUlEQWdNU0F4TFRRZ01DQXlJRElnTUNBeElERWdOQ0F3VFRNeklEbGhNaUF5SURBZ01TQXhMVFFnTUNBeUlESWdNQ0F4SURFZ05DQXdJaTgrUEhCaGRHZ2djM1J5YjJ0bExXeHBibVZqWVhBOUltSjFkSFFpSUdROUlrMDVJREkyWXpndU5TMHhMalVnTWpFdE1TNDFJREkzSURCc01pMHhNaTAzSURFeFZqRXhiQzAxTGpVZ01UTXVOUzB6TFRFMUxUTWdNVFV0TlM0MUxURTBWakkxVERjZ01UUjZJaTgrUEhCaGRHZ2djM1J5YjJ0bExXeHBibVZqWVhBOUltSjFkSFFpSUdROUlrMDVJREkyWXpBZ01pQXhMalVnTWlBeUxqVWdOQ0F4SURFdU5TQXhJREVnTGpVZ015NDFMVEV1TlNBeExURXVOU0F5TGpVdE1TNDFJREl1TlMweExqVWdNUzQxTGpVZ01pNDFMalVnTWk0MUlEWXVOU0F4SURFMkxqVWdNU0F5TXlBd0lEQWdNQ0F4TGpVdE1TQXdMVEl1TlNBd0lEQWdMalV0TVM0MUxURXRNaTQxTFM0MUxUSXVOUzB1TlMweUlDNDFMVE11TlNBeExUSWdNaTQxTFRJZ01pNDFMVFF0T0M0MUxURXVOUzB4T0M0MUxURXVOUzB5TnlBd2VpSXZQanh3WVhSb0lHWnBiR3c5SW01dmJtVWlJR1E5SWsweE1TNDFJRE13WXpNdU5TMHhJREU0TGpVdE1TQXlNaUF3VFRFeUlETXpMalZqTmkweElERTFMVEVnTWpFZ01DSXZQand2Wno0OEwzTjJaejQ9IiB4PSIyNCIgeT0iMTAiIHdpZHRoPSI3NiIgaGVpZ2h0PSI3NiIgZmlsdGVyPSJ1cmwoI2dsb3cpIi8+DQogICAgICA8Y2lyY2xlIGN4PSI2MiIgY3k9IjY0IiByPSI0NSIgZmlsbD0idXJsKCNnbG9zcykiLz4NCiAgICA8L2c+DQogICAgPCEtLSBORVchIGFjcm9zcyB0aGUgYmFkZ2UgLS0+DQogICAgPGcgdHJhbnNmb3JtPSJyb3RhdGUoLTEwIDk4IDc4KSI+DQogICAgICA8dGV4dCB4PSI5OCIgeT0iOTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSInQXJpYWwgQmxhY2snLCdTZWdvZSBVSSBCbGFjaycsSW1wYWN0LHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzgiIGZvbnQtd2VpZ2h0PSI5MDAiIGxldHRlci1zcGFjaW5nPSItMSINCiAgICAgICAgICAgIGZpbGw9InVybCgjZ29sZCkiIHN0cm9rZT0iIzBmM2IyNiIgc3Ryb2tlLXdpZHRoPSI5IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBwYWludC1vcmRlcj0ic3Ryb2tlIj5ORVchPC90ZXh0Pg0KICAgICAgPHRleHQgeD0iOTgiIHk9IjkyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iJ0FyaWFsIEJsYWNrJywnU2Vnb2UgVUkgQmxhY2snLEltcGFjdCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjM4IiBmb250LXdlaWdodD0iOTAwIiBsZXR0ZXItc3BhY2luZz0iLTEiDQogICAgICAgICAgICBmaWxsPSJub25lIiBzdHJva2U9IiMwNjI0MTciIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgb3BhY2l0eT0iLjU1Ij5ORVchPC90ZXh0Pg0KICAgIDwvZz4NCiAgICA8IS0tIHNwYXJrbGVzIC0tPg0KICAgIDxwYXRoIGQ9Ik0xNDAgMTQgbDMgNy41IDcuNSAzIC03LjUgMyAtMyA3LjUgLTMgLTcuNSAtNy41IC0zIDcuNSAtM3oiIGZpbGw9IiNmMmNkNmIiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4NCiAgICA8cGF0aCBkPSJNMTI2IDExMiBsMiA1IDUgMiAtNSAyIC0yIDUgLTIgLTUgLTUgLTIgNSAtMnoiIGZpbGw9IiNmZmYiLz4NCiAgPC9nPg0KPC9zdmc+DQo=" alt="New" draggable="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.5c.8-3.9 3.6-6 7-6s6.2 2.1 7 6"/></svg><span class="lbl">Your games</span></button><button type="button" id="tQuiz" title="Name that opening (Q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.5"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span class="lbl">Quiz</span></button>
   <button type="button" id="tPoster" class="hide-s" title="Save the open tree as a poster image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="lbl">Poster</span></button>
   <span class="sep"></span>
   <button type="button" id="tColour" aria-label="Colour by first move" title="Colour by first move (C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="9" r="4"/><circle cx="16" cy="9" r="4"/><circle cx="12" cy="15.5" r="4"/></svg></button>
@@ -189,7 +216,7 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
  <div class="bwrap"><canvas id="board" width="640" height="640" aria-label="Board after the moves"></canvas>
   <div class="bnav"><button type="button" id="bStart" aria-label="Start">|◀</button><button type="button" id="bPrev" aria-label="Back">◀</button><span id="bStep"></span><button type="button" id="bNext" aria-label="Forward">▶</button><button type="button" id="bEnd" aria-label="End">▶|</button></div></div>
  <div class="pact"><button type="button" class="pbtn" id="pFold">Fold branch</button><button type="button" class="pbtn" id="pSwap">Show in move tree</button><button type="button" class="pbtn" id="pCopy">Copy moves</button><a class="pbtn" id="pTsc" target="_blank" rel="noopener" title="Play and analyse this line with Future Sight on TimeSkipChess (opens a new tab)">Open in TimeSkipChess</a><button type="button" class="pbtn" id="pPoster">Save as poster</button></div>
- <div id="pMoves"></div><div id="pTrans"></div><div id="pKids"></div>
+ <div id="pMine"></div><div id="pMoves"></div><div id="pTrans"></div><div id="pKids"></div>
 </aside>
 <div id="peek" aria-hidden="true"><canvas id="peekB" width="400" height="400"></canvas><div id="peekT"></div><div id="peekM"></div><div id="peekC"></div></div>
 <div id="miniWrap" title="Map of the open tree: click or drag to travel"><canvas id="mini"></canvas></div>
@@ -199,6 +226,7 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
  <button type="button" class="x" data-close aria-label="Close">&times;</button>
  <h2>Chess Atlas</h2><div class="small" id="helpStats"></div>
  <section id="whatsNew" aria-label="What's new"><h3>What's new</h3><ul>
+  <li><b>Your games on the map</b> (the Your games button, or <kbd>G</kbd>): fetch your Chess.com or Lichess games, or drop a PGN file, and every opening you played lights up with how often and how it went. Click one to see your games there and the move where each one left the named lines.</li>
   <li><b>Daily challenge</b> (the Daily button, or <kbd>D</kbd>): five openings a day, the same for everyone. Three to name, two exact lines. Share your squares in Discord: no spoilers.</li>
   <li><b>Open in TimeSkipChess</b> (in the panel): plays the line you are looking at on TimeSkipChess, with Future Sight and the coach, in a new tab.</li>
   <li><b>The heart</b> (top left): love the atlas? Click it once. It keeps the dev going. Next to it, the visitor count.</li>
@@ -215,11 +243,12 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
   <span><kbd>Enter</kbd></span><span>fold or unfold the selected branch</span>
   <span><kbd>[</kbd> <kbd>]</kbd></span><span>step the board back and forward</span>
   <span><kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd></span><span>zoom in, out, fit</span>
+  <span><kbd>G</kbd></span><span>your games on the map: fetch them from Chess.com or Lichess, or drop a PGN file</span>
   <span><kbd>D</kbd></span><span>the Daily challenge: five openings, the same for everyone today</span>
   <span><kbd>R</kbd> <kbd>Q</kbd> <kbd>C</kbd></span><span>random line, Name that opening, colours</span>
  </div>
  <p class="small">The address bar keeps the line you are looking at, so a bookmark or a copied link opens straight on it.</p>
- <p class="small">Opening names and lines: lichess-org/chess-openings (CC0). Pieces: cburnett (GPL-2.0+). Move rules: the TimeSkipChess engine. To play and analyse with Future Sight, open <a href="https://timeskipchess.github.io/" target="_blank" rel="noopener">TimeSkipChess</a>. Works offline. The only things sent anywhere are the anonymous visitor and heart counts on the live site, and the moves of a line when you choose Open in TimeSkipChess.</p>
+ <p class="small">Opening names and lines: lichess-org/chess-openings (CC0). Pieces: cburnett (GPL-2.0+). Move rules: the TimeSkipChess engine. To play and analyse with Future Sight, open <a href="https://timeskipchess.github.io/" target="_blank" rel="noopener">TimeSkipChess</a>. Works offline. The only things sent anywhere are the anonymous visitor and heart counts on the live site, the moves of a line when you choose Open in TimeSkipChess, and your username (and Lichess token) to Chess.com or Lichess when you fetch your games.</p>
 </div></dialog>
 <dialog id="daily"><div class="dlg">
  <button type="button" class="x" data-close aria-label="Close">&times;</button>
@@ -238,6 +267,27 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
   <h3 class="dy-h">Today's five</h3><ol id="dyList"></ol>
   <div id="dyStats"></div>
  </div>
+</div></dialog>
+<dialog id="mine"><div class="dlg">
+ <button type="button" class="x" data-close aria-label="Close">&times;</button>
+ <h2>Your games on the map</h2>
+ <p class="small mn-intro">Your finished games, placed on the tree. Every opening you played gets a ring in your score&rsquo;s colour and a count: green above 55%, red below 45%.</p>
+ <div class="mn-form">
+  <div class="seg" role="group" aria-label="Where your games are"><button type="button" data-mnsrc="chesscom" aria-pressed="true">Chess.com</button><button type="button" data-mnsrc="lichess" aria-pressed="false">Lichess</button><button type="button" data-mnsrc="pgn" aria-pressed="false">PGN file</button></div>
+  <input id="mnUser" type="text" autocomplete="off" spellcheck="false" placeholder="Your Chess.com username" aria-label="Username">
+  <div id="mnTokRow" hidden><input id="mnTok" type="password" autocomplete="off" spellcheck="false" placeholder="Lichess token (starts with lip_)" aria-label="Lichess token">
+   <p class="small">Lichess only lists games for apps with a token. <a href="https://lichess.org/account/oauth/token/create?description=Chess%20Atlas" target="_blank" rel="noopener">Make a free token</a> with no boxes ticked (it can only read public games) and paste it here. It stays in this browser and goes only to Lichess.</p></div>
+  <div class="mn-go"><label id="mnMaxRow">Last <select id="mnMax"><option value="100">100</option><option value="300" selected>300</option><option value="1000">1,000</option></select> games</label><button type="button" class="pbtn pri" id="mnGo">Fetch my games</button></div>
+  <input id="mnFile" type="file" accept=".pgn,text/plain,application/x-chess-pgn" hidden>
+ </div>
+ <div id="mnStatus" class="small" role="status"></div>
+ <div id="mnOut" hidden>
+  <div class="mn-head"><div id="mnSum"></div><div class="seg" role="group" aria-label="Which games"><button type="button" data-mnside="all" aria-pressed="true">All</button><button type="button" data-mnside="w" aria-pressed="false">As White</button><button type="button" data-mnside="b" aria-pressed="false">As Black</button></div></div>
+  <h3 class="dy-h">Your most played openings</h3><ol id="mnList"></ol><div id="mnBest"></div>
+  <label class="mn-on"><input type="checkbox" id="mnOn" checked> Show my games on the map</label>
+  <div class="qz-act"><button type="button" class="pbtn pri" id="mnShow">Open my openings on the map</button><button type="button" class="pbtn" id="mnClear">Forget my games</button></div>
+ </div>
+ <p class="small">Only finished games are read, so nothing here can help during a game. Your games stay in this browser.</p>
 </div></dialog>
 <dialog id="quiz"><div class="dlg">
  <button type="button" class="x" data-close aria-label="Close">&times;</button>
@@ -894,7 +944,8 @@ const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[
 const plyLabel=(i,san)=>i%2===0?(i/2+1)+'. '+san:((i-1)/2+1)+'… '+san;
 const numbered=(san,from=0)=>san.map((s,i)=>{const k=i+from;return (k%2===0?(k/2+1)+'. ':(i===0?Math.floor(k/2)+1+'… ':''))+s;}).join(' ');
 const family=name=>name.split(':')[0].trim();
-const DY_START=location.hash==='#daily';   // read before the tree writes its own hash
+const DY_START=location.hash==='#daily';
+const MY={src:'chesscom',user:'',side:'all',on:false,max:300,when:0,games:[],total:0,score:0};   // your games on the map   // read before the tree writes its own hash
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 
 // ================= data: lines, the move tree, the name tree =================
@@ -1040,12 +1091,16 @@ function paint(g,v,w,h,o){const ex=!!o,s=v.s,only=o&&o.only;const X=n=>(ex?n.x:n
   g.beginPath();g.arc(x,y,r+(folded?1:0),0,6.283);
   if(folded){g.fillStyle=TH.hole;g.fill();g.strokeStyle=isSel?TH.sel:hue||TH.dot;g.lineWidth=1.4;g.stroke();}
   else{g.fillStyle=isSel?TH.sel:hue||TH.dot;g.fill();}
+  const my=MY.on&&n.my&&n.my.g?n.my:null;   // your games: a ring in your score's colour
+  if(my){g.beginPath();g.arc(x,y,r+(folded?1:0)+2.4,0,6.283);g.strokeStyle=MY_SCORE(myPct(my));g.lineWidth=Math.max(1.5,Math.min(3,r*.65));g.stroke();}
   const L=lab(n,s);if(!L.show)continue;g.font=L.font;
   const leafy=!n.open||!n.kids.length;g.fillStyle=isSel?TH.sel:n===HOV?TH.hover:TH.text;
   // a halo in the background colour keeps names readable where links run behind them
   g.strokeStyle=TH.bg;g.lineWidth=Math.max(2,L.fs*.28);g.lineJoin='round';
-  if(leafy){g.textAlign='left';g.fillText(n.name,x+r+5,y);const e=extraOf(n);if(e){const wd=g.measureText(n.name).width;g.font=(n.tree==='m'?'400 ':'500 ')+L.fs*(n.tree==='m'?.92:1)+'px '+FF;g.fillStyle=TH.sub;g.fillText(e,x+r+5+wd,y);}}
-  else{g.textAlign='right';const tw=g.measureText(n.name).width,fc=g.fillStyle;g.fillStyle=TH.bg;g.globalAlpha=.85;g.fillRect(x-r-7-tw,y-L.fs*.62,tw+4,L.fs*1.24);g.globalAlpha=1;g.fillStyle=fc;g.fillText(n.name,x-r-5,y);}
+  if(leafy){g.textAlign='left';g.fillText(n.name,x+r+5,y);let ox=x+r+5+g.measureText(n.name).width;const e=extraOf(n);if(e){g.font=(n.tree==='m'?'400 ':'500 ')+L.fs*(n.tree==='m'?.92:1)+'px '+FF;g.fillStyle=TH.sub;g.fillText(e,ox,y);ox+=g.measureText(e).width;}
+   if(my){g.font='600 '+L.fs*.9+'px '+FF;g.fillStyle=MY_SCORE(myPct(my));g.fillText('   '+myTag(n),ox,y);}}
+  else{g.textAlign='right';const tw=g.measureText(n.name).width,fc=g.fillStyle;g.fillStyle=TH.bg;g.globalAlpha=.85;g.fillRect(x-r-7-tw,y-L.fs*.62,tw+4,L.fs*1.24);g.globalAlpha=1;g.fillStyle=fc;g.fillText(n.name,x-r-5,y);
+   if(my){const t=myTag(n)+'   ';g.font='600 '+L.fs*.9+'px '+FF;const w2=g.measureText(t).width;g.fillStyle=TH.bg;g.globalAlpha=.85;g.fillRect(x-r-7-tw-w2,y-L.fs*.62,w2+2,L.fs*1.24);g.globalAlpha=1;g.fillStyle=MY_SCORE(myPct(my));g.fillText(t,x-r-5-tw,y);}}
   // second line: the first move's nickname, or the name of a position inside the move tree
   const span=(leafy?ROW:(n.kids[n.kids.length-1].y-n.kids[0].y+ROW))*s;let sub='';
   if(n.kind==='move'&&n.sub)sub=n.sub;else if(n.tree==='m'&&!leafy&&n.lines.length)sub=mName(n);
@@ -1107,7 +1162,7 @@ addEventListener('resize',resize);
 addEventListener('keydown',e=>{if(e.target.closest('input,dialog[open]')||e.ctrlKey||e.metaKey||e.altKey)return;const S=tr.sel;
  const k=e.key;
  if(k==='+'||k==='=')zoomBy(1.3);else if(k==='-'||k==='_')zoomBy(1/1.3);else if(k==='0')fit();else if(k==='/'){e.preventDefault();$('q').focus();}
- else if(k==='?')openDlg('help');else if(k==='m'||k==='M')setMode(mode==='n'?'m':'n',true);else if(k==='r'||k==='R')randomLine();else if(k==='q'||k==='Q')quizOpen();else if(k==='d'||k==='D')dailyOpen();
+ else if(k==='?')openDlg('help');else if(k==='m'||k==='M')setMode(mode==='n'?'m':'n',true);else if(k==='r'||k==='R')randomLine();else if(k==='q'||k==='Q')quizOpen();else if(k==='d'||k==='D')dailyOpen();else if(k==='g'||k==='G')mineOpenDlg();
  else if(k==='c'||k==='C')$('tColour').click();
  else if(k==='['||k===',')stepBoard(-1);else if(k===']'||k==='.')stepBoard(1);
  else if(!S)return;
@@ -1165,7 +1220,7 @@ function select(n){tr.sel=n;draw();const p=$('panel');if(!n){p.classList.remove(
  $('pFold').hidden=!n.kids.length;$('pFold').textContent=n.open?'Fold branch':'Unfold branch';
  $('pSwap').textContent=n.tree==='n'?'Show in move tree':'Show in name tree';$('pSwap').hidden=n.kind==='root';
  $('pTsc').hidden=$('pCopy').hidden=!BL.length;
- renderTrans();drawBoard();setHash(n);}
+ renderTrans();drawBoard();setHash(n);mineRender(n);}
 // other move orders that reach the same position
 function renderTrans(){const n=tr.sel;let html='';const end=BL&&BL.length?mnodeAt(BL):null;
  if(end&&end.key){const others=(KEYS.get(end.key)||[]).filter(m=>m!==end);
@@ -1356,8 +1411,132 @@ $('daily').addEventListener('keydown',e=>{if(/^[1-4]$/.test(e.key)&&!$('dyPlay')
 $('daily').addEventListener('close',()=>clearInterval(DY.timer));
 dyBadge();setInterval(dyBadge,60000);   // a new day brings the dot back
 if(DY_START)setTimeout(dailyOpen,400);
-window.__atlas={NODES,LINES,TREES,NROOT,MROOT,KEYS,get V(){return V;},get mode(){return mode;},select,fit,relayout,toggle,openPath,goTo,setMode,mnodeAt,parseSan,poster,quizOpen,dailyOpen,dailySet,dayNo,nodeFor,hit:(x,y)=>hit(x,y)};
+// ================= your games on the map =================
+// Your finished games, placed on the tree: each game walks the move tree as far as the named lines go (a move order
+// that transposes back in counts too), and every node on the way gets the game. The name tree gets it at the deepest
+// named opening the game reached. Only finished games are read: nothing here can help during a game.
+const MY_SCORE=x=>x>=.55?'#2f9e6e':x>=.45?'#c99a1e':'#d6496b';
+const MY_DRAW=/^(agreed|repetition|stalemate|insufficient|50move|timevsinsufficient)$/;
+// a SAN move in a position, without building every move's SAN (fast enough for a thousand games)
+function sanMove(p,s){s=s.replace(/[+#!?]+$/,'').replace(/0/g,'O');const L=p.legal();
+ if(s==='O-O'||s==='O-O-O'){for(const m of L)if((m>>17)&2){const f=m&127,t=(m>>7)&127;if((t>f)===(s==='O-O'))return m;}return 0;}
+ const q=s.match(/^([NBRQK])?([a-h])?([1-8])?x?([a-h][1-8])(?:=?([NBRQ]))?$/);if(!q)return 0;
+ const pc=q[1]?' PNBRQK'.indexOf(q[1]):1,to=(q[4].charCodeAt(1)-49)*16+(q[4].charCodeAt(0)-97),pr=q[5]?' pnbrqk'.indexOf(q[5].toLowerCase()):0;
+ for(const m of L){const f=m&127;if(((m>>7)&127)!==to||Math.abs(p.b[f])!==pc||((m>>14)&7)!==pr)continue;
+  if(q[2]&&'abcdefgh'[f&7]!==q[2])continue;if(q[3]&&String((f>>4)+1)!==q[3])continue;return m;}return 0;}
+const MY_PLIES=40;   // deeper than any named line
+function sansToUci(list){const p=Chess.Pos.fromFEN(Chess.START),u=[];for(const s of list){if(u.length>=MY_PLIES)break;const m=sanMove(p,s);if(!m)break;u.push(Chess.moveUci(m));p.make(m);}return u;}
+function pgnMoves(t){return t.replace(/\{[^}]*\}/g,' ').replace(/;[^\n]*/g,' ').replace(/\([^()]*\)/g,' ').replace(/\([^()]*\)/g,' ').replace(/\$\d+/g,' ')
+ .replace(/\d+\.(\.\.)?/g,' ').split(/\s+/).filter(w=>w&&!/^(1-0|0-1|1\/2-1\/2|\*)$/.test(w));}
+const pgnBody=t=>t.replace(/^\s*\[\w+\s+"[^"\n]*"\]\s*$/gm,' ');   // the moves: every tag line out (clock comments carry [ ] too)
+function pgnTags(t){const o={};for(const m of t.matchAll(/\[(\w+)\s+"([^"]*)"\]/g))o[m[1]]=m[2];return o;}
+// where a game sits: the deepest move-tree node it reaches, and how many of its moves are on the map
+function myPlace(g){const p=Chess.Pos.fromFEN(Chess.START);let cur=MROOT,deep=MROOT,bk=0;
+ for(let k=0;k<g.u.length;k++){const m=Chess.findMove(p,g.u[k]);if(!m)break;p.make(m);
+  let nx=cur&&cur.km?cur.km.get(g.u[k]):null;
+  if(!nx){const a=KEYS.get(p.toFEN().split(' ').slice(0,3).join(' '));nx=a?a[0]:null;}
+  cur=nx;if(cur){deep=cur;bk=k+1;}}
+ return {node:deep,bk};}
+function myTally(){for(const n of NODES)n.my=null;MY.total=0;MY.score=0;const add=(n,g,i)=>{const s=n.my||(n.my={g:0,w:0,d:0,l:0,ids:[]});s.g++;s[g.r===1?'w':g.r===0?'l':'d']++;s.ids.push(i);};
+ MY.games.forEach((g,i)=>{if(MY.side!=='all'&&g.c!==MY.side)return;if(!g.at)g.at=myPlace(g);MY.total++;MY.score+=g.r;
+  for(let m=g.at.node;m;m=m.parent)add(m,g,i);
+  for(let m=nodeFor(g.at.node,'n');m;m=m.parent)add(m,g,i);});
+ miniDirty=true;}
+const myPct=s=>(s.w+s.d/2)/s.g;
+function myTag(n){const s=MY.on&&n.my;if(!s||!s.g)return '';return s.g+(s.g===1?' game ':' games ')+Math.round(myPct(s)*100)+'%';}
+function myBar(s){const w=s.w/s.g*100,d=s.d/s.g*100;return '<span class="mn-bar" title="'+s.w+' won, '+s.d+' drawn, '+s.l+' lost"><i style="width:'+w+'%;background:var(--ok)"></i><i style="width:'+d+'%;background:var(--muted)"></i><i style="flex:1;background:var(--no)"></i></span>';}
+function myWDL(s){return s.w+' won, '+s.d+' drawn, '+s.l+' lost';}
+// the panel: your games through this name or move
+function mineRender(n){const el=$('pMine');if(!el)return;const s=MY.on&&n&&n.my;if(!s||!s.g){el.innerHTML='';return;}
+ const ids=s.ids.slice().sort((a,b)=>(MY.games[b].d||0)-(MY.games[a].d||0)).slice(0,6);
+ const out=i=>{const g=MY.games[i];if(g.at.bk>=g.u.length)return 'on the map to move '+Math.ceil(g.u.length/2);const p=Chess.Pos.fromFEN(Chess.START);for(let k=0;k<g.at.bk;k++)p.make(Chess.findMove(p,g.u[k]));
+  const m=Chess.findMove(p,g.u[g.at.bk]);return m?'left the map with '+plyLabel(g.at.bk,Chess.san(p,m)):'';};
+ const res=g=>g.r===1?'<b class="mn-w">Won</b>':g.r===0?'<b class="mn-l">Lost</b>':'<b class="mn-d">Drew</b>';
+ el.innerHTML='<h3>Your games here</h3><div class="mn-sum"><b style="color:'+MY_SCORE(myPct(s))+'">'+Math.round(myPct(s)*100)+'%</b> from '+s.g+(s.g===1?' game':' games')+' · '+myWDL(s)+myBar(s)+'</div>'+
+  '<ul class="mn-games">'+ids.map(i=>{const g=MY.games[i],who=esc((g.c==='w'?'White':'Black')+' vs '+(g.o||'?')+(g.oe?' ('+g.oe+')':''));
+   return '<li>'+res(g)+(g.url?'<a href="'+esc(g.url)+'" target="_blank" rel="noopener">'+who+'</a>':'<span>'+who+'</span>')+'<small>'+(g.d?new Date(g.d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+' · ':'')+esc(out(i))+'</small></li>';}).join('')+'</ul>'+
+  (s.g>ids.length?'<p class="note">and '+(s.g-ids.length)+' more</p>':'');}
+// ---- fetching ----
+function myStatus(t,bad){const e=$('mnStatus');e.textContent=t;e.classList.toggle('bad',!!bad);}
+async function myFetchChesscom(user,max){const base='https://api.chess.com/pub/player/'+encodeURIComponent(user.toLowerCase());
+ const r=await fetch(base+'/games/archives');if(r.status===404)throw new Error('Chess.com has no player called "'+user+'".');if(!r.ok)throw new Error('Chess.com answered '+r.status+'. Try again in a minute.');
+ const arch=((await r.json()).archives||[]).slice().reverse(),out=[];
+ for(const a of arch){if(out.length>=max)break;const mo=a.slice(-7).replace('/','-');myStatus('Fetching '+new Date(mo+'-15').toLocaleDateString(undefined,{month:'long',year:'numeric'})+' from Chess.com… '+out.length+' games so far');
+  const j=await (await fetch(a)).json().catch(()=>({games:[]}));
+  for(const g of (j.games||[]).slice().reverse()){if(out.length>=max)break;if(g.rules!=='chess'||!g.pgn)continue;const t=pgnTags(g.pgn);if(t.SetUp==='1'||t.FEN)continue;
+   const me=String(g.white&&g.white.username||'').toLowerCase()===user.toLowerCase()?'w':'b',mine=me==='w'?g.white:g.black,opp=me==='w'?g.black:g.white;
+   const r1=mine.result==='win'?1:MY_DRAW.test(mine.result)?.5:0;
+   out.push({u:sansToUci(pgnMoves(pgnBody(g.pgn))),c:me,r:r1,url:g.url,o:opp.username,oe:opp.rating,d:g.end_time*1000});}}
+ return out;}
+async function myFetchLichess(user,max,tok){const r=await fetch('https://lichess.org/api/games/user/'+encodeURIComponent(user)+'?max='+max+'&moves=true&opening=false&finished=true',{headers:{Accept:'application/x-ndjson',Authorization:'Bearer '+tok}});
+ if(r.status===401)throw new Error('Lichess did not accept that token. Make a new one (no boxes ticked) and paste it again.');if(r.status===404)throw new Error('Lichess has no player called "'+user+'", or the token is missing.');if(r.status===429)throw new Error('Lichess asks to wait a minute before the next fetch.');if(!r.ok)throw new Error('Lichess answered '+r.status+'.');
+ const rd=r.body.getReader(),dec=new TextDecoder(),out=[];let buf='';
+ const take=line=>{if(!line.trim())return;let g;try{g=JSON.parse(line);}catch(e){return;}if(g.variant!=='standard'||g.initialFen||!g.moves)return;
+  const W=g.players&&g.players.white||{},B=g.players&&g.players.black||{},wn=(W.user&&W.user.name||'').toLowerCase(),me=wn===user.toLowerCase()?'w':'b',opp=me==='w'?B:W;
+  const r1=!g.winner?.5:(g.winner==='white')===(me==='w')?1:0;
+  out.push({u:sansToUci(g.moves.split(' ')),c:me,r:r1,url:'https://lichess.org/'+g.id+(me==='b'?'/black':''),o:opp.user?opp.user.name:(opp.aiLevel?'Stockfish level '+opp.aiLevel:'Anonymous'),oe:opp.rating,d:g.createdAt});};
+ for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const parts=buf.split('\n');buf=parts.pop();parts.forEach(take);myStatus('Fetching from Lichess… '+out.length+' games so far');}
+ take(buf);return out;}
+function myFromPgn(text,user){const games=text.replace(/\r/g,'').split(/\n\s*\n(?=\s*\[)/).map(t=>({t,tags:pgnTags(t)})).filter(x=>x.tags.White||x.tags.Black);
+ if(!games.length)throw new Error('No games found in that file. It should be a .pgn file.');
+ let me=user.trim().toLowerCase();
+ if(!me){const c=new Map();for(const x of games)for(const n of [x.tags.White,x.tags.Black])if(n)c.set(n.toLowerCase(),(c.get(n.toLowerCase())||0)+1);me=[...c].sort((a,b)=>b[1]-a[1])[0][0];}
+ const out=[];for(const x of games){const T=x.tags;if(T.FEN||(T.Variant&&!/standard/i.test(T.Variant)))continue;const w=(T.White||'').toLowerCase()===me,b=(T.Black||'').toLowerCase()===me;if(!w&&!b)continue;
+  const res=T.Result;if(!/^(1-0|0-1|1\/2-1\/2)$/.test(res||''))continue;const c=w?'w':'b';
+  const d=Date.parse((T.UTCDate||T.Date||'').replace(/\./g,'-'))||0;
+  out.push({u:sansToUci(pgnMoves(pgnBody(x.t))),c,r:res==='1/2-1/2'?.5:(res==='1-0')===(c==='w')?1:0,url:T.Link||(/^https?:/.test(T.Site||'')?T.Site:''),o:w?T.Black:T.White,oe:w?T.BlackElo:T.WhiteElo,d});}
+ if(!out.length)throw new Error('None of the games in that file were played by "'+me+'". Type your name as it is in the file.');
+ return {games:out,me};}
+function mySave(){store.set('atlas_mine_v1',{src:MY.src,user:MY.user,side:MY.side,on:MY.on,max:MY.max,when:MY.when,games:MY.games.map(g=>({u:g.u.join(' '),c:g.c,r:g.r,url:g.url,o:g.o,oe:g.oe,d:g.d}))});}
+function myLoad(){const s=store.get('atlas_mine_v1',null);if(!s||!s.games)return;Object.assign(MY,{src:s.src||'chesscom',user:s.user||'',side:s.side||'all',on:s.on!==false,max:s.max||300,when:s.when||0});
+ MY.games=s.games.map(g=>Object.assign({},g,{u:g.u?g.u.split(' '):[]}));myTally();}
+function myUse(list,label){if(!list.length)throw new Error('No finished standard games found'+(label?' for '+label:'')+'.');list.sort((a,b)=>(b.d||0)-(a.d||0));MY.games=list;MY.on=true;MY.when=Date.now();myStatus('');myTally();mySave();mineDlg();draw();if(tr.sel)select(tr.sel);
+ $('tMine').classList.add('on');}
+async function myGo(){const src=MY.src,user=$('mnUser').value.trim(),max=+$('mnMax').value;MY.max=max;
+ if(src==='pgn'){$('mnFile').click();return;}
+ if(!user){myStatus('Type your username first.',true);$('mnUser').focus();return;}
+ const tok=$('mnTok').value.trim();if(src==='lichess'&&!tok){myStatus('Lichess needs a token to list games: make one with the link below (no boxes ticked) and paste it.',true);$('mnTok').focus();return;}
+ if(src==='lichess')store.set('atlas_li_tok',tok);
+ $('mnGo').disabled=true;MY.user=user;
+ try{const list=src==='chesscom'?await myFetchChesscom(user,max):await myFetchLichess(user,max,tok);myUse(list,user);}
+ catch(e){myStatus(e&&e.message&&!/fetch/i.test(e.message)?e.message:'Could not reach '+(src==='chesscom'?'Chess.com':'Lichess')+'. Check your connection and try again.',true);}
+ finally{$('mnGo').disabled=false;}}
+// ---- the dialog ----
+function mineSrc(s){MY.src=s;document.querySelectorAll('[data-mnsrc]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mnsrc===s)));
+ $('mnTokRow').hidden=s!=='lichess';$('mnUser').placeholder=s==='pgn'?'Your name in the file (optional)':'Your '+(s==='chesscom'?'Chess.com':'Lichess')+' username';
+ $('mnGo').textContent=s==='pgn'?'Choose a PGN file':'Fetch my games';$('mnMaxRow').hidden=s==='pgn';myStatus('');}
+function mineDlg(){const has=MY.games.length>0;$('mnOut').hidden=!has;if(!has)return;
+ document.querySelectorAll('[data-mnside]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mnside===MY.side)));
+ $('mnOn').checked=MY.on;
+ const fam=NODES.filter(n=>n.tree==='n'&&n.kind==='family'&&n.my&&n.my.g).sort((a,b)=>b.my.g-a.my.g);
+ const off=MY.games.filter(g=>(MY.side==='all'||g.c===MY.side)&&g.at&&g.at.bk<2).length;
+ $('mnSum').innerHTML='<b>'+MY.total+'</b> '+(MY.total===1?'game':'games')+(MY.side==='w'?' as White':MY.side==='b'?' as Black':'')+(MY.user?' by <b>'+esc(MY.user)+'</b>':'')+' · score <b style="color:'+MY_SCORE(MY.total?MY.score/MY.total:0)+'">'+(MY.total?Math.round(MY.score/MY.total*100):0)+'%</b> · '+fam.length+' openings'+(MY.when?'<small>fetched '+new Date(MY.when).toLocaleDateString(undefined,{day:'numeric',month:'short'})+'</small>':'');
+ const enough=fam.filter(n=>n.my.g>=5),best=enough.slice().sort((a,b)=>myPct(b.my)-myPct(a.my))[0],worst=enough.slice().sort((a,b)=>myPct(a.my)-myPct(b.my))[0];
+ const row=n=>'<li><button type="button" data-mngo="'+n.id+'"><span>'+esc(n.name)+'</span>'+myBar(n.my)+'<small><b style="color:'+MY_SCORE(myPct(n.my))+'">'+Math.round(myPct(n.my)*100)+'%</b> · '+n.my.g+'</small></button></li>';
+ $('mnList').innerHTML=fam.slice(0,10).map(row).join('');
+ $('mnBest').innerHTML=(best&&worst&&best!==worst?'<p><span class="mn-k">Best</span> <button type="button" data-mngo="'+best.id+'">'+esc(best.name)+'</button> '+Math.round(myPct(best.my)*100)+'% from '+best.my.g+'</p><p><span class="mn-k">Hardest</span> <button type="button" data-mngo="'+worst.id+'">'+esc(worst.name)+'</button> '+Math.round(myPct(worst.my)*100)+'% from '+worst.my.g+'</p>':'')+
+  (off?'<p class="small">'+off+' '+(off===1?'game left':'games left')+' the named lines in the first move.</p>':'');}
+function mineOpen(){$('mine').close();if(mode!=='n')setMode('n');for(const n of NODES)if(n.tree==='n'&&n!==NROOT)n.open=false;
+ const min=Math.max(2,Math.round(MY.total*0.01));(function walk(n){for(const k of n.kids)if(k.my&&k.my.g>=min&&k.kids.length){k.open=true;walk(k);}})(NROOT);
+ relayout();fit();select(null);toast('Your openings are open. Rings show your score: green above 55%, red below 45%.');}
+function mineOpenDlg(){mineSrc(MY.src);$('mnUser').value=MY.src==='pgn'?'':MY.user;$('mnTok').value=store.get('atlas_li_tok','');$('mnMax').value=String(MY.max);mineDlg();openDlg('mine');}
+document.querySelectorAll('[data-mnsrc]').forEach(b=>b.onclick=()=>mineSrc(b.dataset.mnsrc));
+document.querySelectorAll('[data-mnside]').forEach(b=>b.onclick=()=>{MY.side=b.dataset.mnside;myTally();mySave();mineDlg();draw();if(tr.sel)select(tr.sel);});
+$('mnGo').onclick=myGo;$('mnUser').addEventListener('keydown',e=>{if(e.key==='Enter')myGo();});
+$('mnFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>60e6)throw new Error('That file is too big (over 60 MB).');myStatus('Reading '+f.name+'…');
+ const r=myFromPgn(await f.text(),$('mnUser').value);MY.user=r.me;myUse(r.games,r.me);myStatus('');}catch(err){myStatus(err.message||'Could not read that file.',true);}};
+$('mnOn').onchange=()=>{MY.on=$('mnOn').checked;mySave();$('tMine').classList.toggle('on',MY.on&&MY.games.length>0);draw();if(tr.sel)select(tr.sel);};
+$('mnShow').onclick=mineOpen;
+$('mnClear').onclick=()=>{MY.games=[];MY.on=false;MY.user='';myTally();store.set('atlas_mine_v1',null);store.set('atlas_li_tok','');$('mnTok').value='';$('mnUser').value='';$('tMine').classList.remove('on');mineDlg();draw();if(tr.sel)select(tr.sel);myStatus('Your games and token are gone from this browser.');};
+$('mine').addEventListener('click',e=>{const b=e.target.closest('[data-mngo]');if(!b)return;const n=NODES[+b.dataset.mngo];$('mine').close();goTo(n);});
+$('tMine').onclick=mineOpenDlg;
+myLoad();$('tMine').classList.toggle('on',MY.on&&MY.games.length>0);if(MY.games.length&&tr.sel)select(tr.sel);
+window.__atlas={MY,myTally,myPlace,sansToUci,myFromPgn,mineOpenDlg,NODES,LINES,TREES,NROOT,MROOT,KEYS,get V(){return V;},get mode(){return mode;},select,fit,relayout,toggle,openPath,goTo,setMode,mnodeAt,parseSan,poster,quizOpen,dailyOpen,dailySet,dayNo,nodeFor,hit:(x,y)=>hit(x,y)};
 })();
+// NEW sticker on Your games: until the first click
+(function(){const b=document.getElementById('tMine'),st=b&&b.querySelector('.stk-new'),K='atlas_mine_new_seen';if(!st)return;
+ let seen=false;try{seen=localStorage.getItem(K)==='1';}catch(e){}if(seen){st.remove();return;}
+ b.addEventListener('click',()=>{try{localStorage.setItem(K,'1');}catch(e){}st.classList.add('pop');setTimeout(()=>st.remove(),400);},{once:true});})();
 // NEW sticker on the TimeSkipChess button: shown until the visitor clicks the button once
 (function(){const a=document.querySelector('a.tsc'),st=a&&a.querySelector('.stk-new'),K='atlas_tsc_new_seen';if(!st)return;
  let seen=false;try{seen=localStorage.getItem(K)==='1';}catch(e){}
@@ -1388,7 +1567,7 @@ window.__atlas={NODES,LINES,TREES,NROOT,MROOT,KEYS,get V(){return V;},get mode()
   if(!counted){v=await call('hit','visitors');if(v!=null)try{localStorage.setItem('atlas_counted_v1','1');}catch(e){}}
   if(v==null)v=await call('get','visitors');show('visitors',v);show('loves',await call('get','loves'));},800);})();
 // CLICK ME on the logo: shown until What's new has been opened once for this update (bump UPDATE with each new item)
-(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-02b',K='atlas_whatsnew_v1';if(!b)return;
+(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-02c',K='atlas_whatsnew_v1';if(!b)return;
  let seen=false;try{seen=localStorage.getItem(K)===UPDATE;}catch(e){}
  if(seen){b.remove();return;}
  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{localStorage.setItem(K,UPDATE);}catch(x){}
