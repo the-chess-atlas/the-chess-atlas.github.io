@@ -46,6 +46,18 @@ html.dark .tsc{color:#1a1205}
 .tools svg{width:16px;height:16px;flex:none}
 #zoomPct{min-width:44px;text-align:center;color:var(--muted);font:500 12px ui-monospace,Consolas,monospace}
 #map{position:fixed;left:0;top:58px;width:100%;height:calc(100% - 58px);cursor:grab;touch-action:none;display:block}
+body.lv #map{left:356px;width:calc(100% - 356px)}body.lv #siteStats{left:370px}body.lv #miniWrap{left:370px}body.lv #hint{left:560px}
+#live{position:fixed;left:14px;top:72px;bottom:14px;width:328px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:10px 14px 14px;overflow:auto;z-index:4;display:none;flex-direction:column;gap:8px}
+body.lv #live{display:flex}body.lv #lvShow{display:none}
+.lvHead{display:flex;align-items:baseline;gap:8px}.lvHead h3{margin:0;font:700 11px system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.lvHead span{flex:1;font-size:11.5px;color:var(--muted)}
+#lvHide{border:0;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;padding:0 2px}#lvHide:hover{color:var(--accent)}
+#lvShow{position:fixed;left:14px;bottom:226px;z-index:4;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:9px;padding:6px 11px;font:600 12.5px system-ui;cursor:pointer;box-shadow:0 6px 24px #0002}#lvShow:hover{border-color:var(--accent)}
+#board{cursor:pointer;touch-action:none}
+#lvStatus{font-size:12.5px;line-height:1.5;margin:0}
+#lvNext h3{font:700 11px system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:4px 0 4px}
+#lvNext ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+#lvNext button{width:100%;display:flex;align-items:baseline;gap:8px;border:1px solid transparent;background:none;color:var(--text);border-radius:7px;padding:3px 7px;cursor:pointer;text-align:left;font:12.5px system-ui}
+#lvNext button:hover,#lvNext button:focus-visible{border-color:var(--accent);outline:none}#lvNext b{font:600 12.5px ui-monospace,Consolas,monospace;min-width:52px}#lvNext i{flex:1;font-style:normal;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}#lvNext small{color:var(--muted)}
 #panel{position:fixed;right:14px;top:72px;bottom:14px;width:360px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px 18px 20px;overflow:auto;transform:translateX(400px);transition:transform .22s ease;z-index:4}
 #panel.on{transform:none}
 #pClose{position:absolute;right:10px;top:8px;border:0;background:none;color:var(--muted);font-size:22px;cursor:pointer;line-height:1}
@@ -67,7 +79,7 @@ html.dark .tsc{color:#1a1205}
 .tmoves{list-style:none;margin:8px 0 6px;padding:6px;display:grid;grid-template-columns:38px 1fr 1fr;gap:1px 2px;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px;font:12.5px/1.7 ui-monospace,Consolas,monospace}
 .tmoves .tn{color:var(--muted)}.tmoves .c3{grid-column:3}.tmoves button{border:0;background:none;color:inherit;font:inherit;padding:0 5px;border-radius:5px;cursor:pointer;text-align:left;width:100%}.tmoves button:hover{background:var(--chip)}.tmoves button.on{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent)}
 .tmoves button.mb{color:#26c2a3}.tmoves button.mg{color:#749bbf}
-.lalt{display:block;padding:0 5px 2px;font:10.5px/1.3 system-ui;color:var(--muted);cursor:help;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gd{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:0}.gd.excellent{background:#96bc4b}.gd.good{background:#96af8b}.gd.inaccuracy{background:#f7c631}.gd.mistake{background:#ffa459}.gd.blunder{background:#fa412d}
+.lalt{display:block;padding:0 5px 2px;font:10.5px/1.3 system-ui;color:var(--muted);cursor:help;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gi{width:13px;height:13px;vertical-align:-2px;margin-right:4px;flex:none}
 .note{color:var(--muted);font-size:13px;margin:12px 0 0}.note b{font-family:ui-monospace,Consolas,monospace;color:var(--text)}
 #pKids ul,#pTrans ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 #pKids li,#pTrans li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line)}
@@ -106,7 +118,7 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
 .qz-act{display:flex;gap:8px;justify-content:center;margin-top:12px}
 @media(max-width:1560px){.tools .lbl{display:none}}
 @media(max-width:1180px){#stat,#zoomPct,.tools .hide-s{display:none}.tsc span{display:none}}
-@media(max-width:900px){.brand{display:none}.tools .hide-s,.tools .sep{display:none}#panel{left:10px;right:10px;width:auto;top:auto;height:60vh;transform:translateY(70vh)}#miniWrap,#hint{display:none}#qzOpts{grid-template-columns:1fr}}
+@media(max-width:900px){body.lv #map{left:0;width:100%}#lvShow{bottom:14px}#live{left:10px;right:10px;width:auto;bottom:auto;max-height:calc(100% - 82px)}.brand{display:none}.tools .hide-s,.tools .sep{display:none}#panel{left:10px;right:10px;width:auto;top:auto;height:60vh;transform:translateY(70vh)}#miniWrap,#hint{display:none}#qzOpts{grid-template-columns:1fr}}
 
 /* site numbers: the heart (one click per browser) and the visitor count, as on TimeSkipChess */
 #siteStats{position:fixed;left:14px;top:70px;display:flex;align-items:center;gap:14px;padding:6px 14px 6px 8px;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 24px #0001;z-index:3;font-size:12px;color:var(--muted);white-space:nowrap}
@@ -219,11 +231,17 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
 </header>
 <div id="siteStats" aria-label="Site numbers"><span class="love"><button type="button" id="love" class="love-btn" aria-pressed="false" title="Love the site? Click this once. It keeps the dev going."><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 20.5s-7.6-4.6-9.9-9.2C.5 8 2.5 4.2 6.2 4.2c2.3 0 3.8 1.3 4.8 2.9 1-1.6 2.5-2.9 4.8-2.9 3.7 0 5.7 3.8 4.1 7.1-2.3 4.6-9.9 9.2-9.9 9.2z"/></svg><b id="loves">&ndash;</b><span class="sr">likes</span></button><span class="love-cap" id="loveCap">Love the site? Click this once.<br>It keeps the dev going.</span></span><span class="vis"><b id="visitors">&ndash;</b> visitors</span><button type="button" class="film-btn" data-film-open title="Both sites in two minutes, with music"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Watch the film</button></div>
 <canvas id="map" aria-label="Opening tree: drag to move, scroll to zoom, click a name to inspect"></canvas>
+<aside id="live" aria-label="Live board">
+ <div class="lvHead"><h3>Board</h3><span>play a move, the tree follows</span><button type="button" id="lvHide" aria-label="Hide the board" title="Hide the board (B)">‹</button></div>
+ <div class="bwrap"><canvas id="board" width="640" height="640" aria-label="Live board: click or drag a piece to play a move"></canvas>
+  <div class="bnav"><button type="button" id="bStart" aria-label="Start">|◀</button><button type="button" id="bPrev" aria-label="Back">◀</button><span id="bStep"></span><button type="button" id="bNext" aria-label="Forward">▶</button><button type="button" id="bEnd" aria-label="End">▶|</button></div><div id="bGrades" aria-live="polite"></div></div>
+ <p id="lvStatus" aria-live="polite"></p>
+ <div id="lvNext"></div>
+</aside>
+<button type="button" id="lvShow" title="Show the board (B)">Board ›</button>
 <aside id="panel" aria-live="polite">
  <button type="button" id="pClose" aria-label="Close">&times;</button>
  <div id="crumbs"></div><h2 id="pTitle"></h2><div id="pMeta"></div>
- <div class="bwrap"><canvas id="board" width="640" height="640" aria-label="Board after the moves"></canvas>
-  <div class="bnav"><button type="button" id="bStart" aria-label="Start">|◀</button><button type="button" id="bPrev" aria-label="Back">◀</button><span id="bStep"></span><button type="button" id="bNext" aria-label="Forward">▶</button><button type="button" id="bEnd" aria-label="End">▶|</button></div><div id="bGrades" aria-live="polite"></div></div>
  <div class="pact"><button type="button" class="pbtn" id="pFold">Fold branch</button><button type="button" class="pbtn" id="pSwap">Show in move tree</button><button type="button" class="pbtn" id="pCopy">Copy moves</button><a class="pbtn" id="pTsc" target="_blank" rel="noopener" title="Play and analyse this line with Future Sight on TimeSkipChess (opens a new tab)">Open in TimeSkipChess</a><button type="button" class="pbtn" id="pPoster">Save as poster</button></div>
  <div id="pMine"></div><div id="pMoves"></div><div id="pTail"></div><div id="pTrans"></div><div id="pKids"></div>
 </aside>
@@ -235,6 +253,7 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
  <button type="button" class="x" data-close aria-label="Close">&times;</button>
  <h2>Chess Atlas</h2><div class="small" id="helpStats"></div>
  <section id="whatsNew" aria-label="What's new"><h3>What's new</h3><ul>
+  <li><b>A live board beside the tree</b>: the board now sits on the left, and you can play on it. Click or drag a piece and the tree follows to that position, other move orders included. Arrows and the list under the board show the named moves from there. Click a name in the tree to set the board to it. Press <kbd>B</kbd> to hide or show the board.</li>
   <li><b>Grades on the board</b>: stepping through a line now shows the grade of the move just played and of the opponent's move before it, as badges on their squares and written under the board. The named moves are Book; Stockfish's continuation shows Best, Great or Brilliant, with Lichess's grade beside it where it differs.</li>
   <li><b>Two opinions, where they differ</b>: Stockfish's played-on lines are now checked against Lichess's own cloud analysis (searches of depth 25 and deeper). Where Lichess grades a move lower and prefers another, the move shows both: Stockfish's choice, and under it Lichess's grade and its pick (hover for both scores). Where they agree, you see just the move. 2,167 moves in 1,505 lines differ, almost all by a small margin.</li>
   <li><b>Stockfish plays on</b>: every line now keeps going after its name runs out. Click any line end: Stockfish plays the best move for both sides until the game really ends (checkmate, stalemate or a draw by the rules), with its Brilliant and Great moves marked. Press <b>Play it on the board</b> to step through it. Lines that carry on are marked ⋯ in the tree.</li>
@@ -950,6 +969,38 @@ return{START,Pos,moveUci,findMove,fromMoves,san,status,insufficient,analyze,eval
 if(typeof module!=='undefined')module.exports=Chess;
 
 </script>
+<script>/* Move-grade icons in the classic game-review style: a white symbol on a coloured circle. Drawn as our own vector
+   shapes so they look identical in the page (SVG) and on the canvas boards. */
+const TSC_GI=(function(){
+ 'use strict';
+ const COL={win:'#81b64c',mated:'#e0322b',flag:'#e0322b',resign:'#e0322b',draw:'#8a8f96',brilliant:'#26c2a3',great:'#749bbf',best:'#81b64c',excellent:'#81b64c',good:'#95b776',book:'#d5a47d',inaccuracy:'#f7c631',mistake:'#ffa459',miss:'#ff7769',blunder:'#fa412d'};
+ const STAR='M10 3.2l2.05 4.3 4.7.6-3.45 3.25.88 4.65L10 13.75 5.82 16l.88-4.65L3.25 8.1l4.7-.6z';
+ const THUMB='M3.4 9.4h2.5v6.8H3.4z M7 16.2V9.4l2.6-5.1c1 0 1.9.9 1.7 2.1l-.4 2.4h4c1.1 0 1.8 1 1.5 2l-1.2 4.2c-.2.7-.9 1.2-1.6 1.2z';
+ const BOOK='M3 5.3c2.4-.9 4.8-.7 7 .8 2.2-1.5 4.6-1.7 7-.8v10c-2.4-.9-4.8-.7-7 .8-2.2-1.5-4.6-1.7-7-.8z';
+ const G={brilliant:{t:'!!'},great:{t:'!'},best:{f:STAR},excellent:{f:THUMB},good:{s:'M5 10.4l3.1 3.1 6.9-7'},book:{f:BOOK,line:'M10 6.4v9.4'},
+  inaccuracy:{t:'?!'},mistake:{t:'?'},miss:{s:'M6.2 6.2l7.6 7.6M13.8 6.2l-7.6 7.6'},blunder:{t:'??'},
+  // end of game, on the kings: crown for the winner; # (checkmate), clock (time) or flag (resigned) for the loser; ½ for a draw
+  win:{f:'M4.2 14.2h11.6l1.1-7.4-3.7 2.9L10 4.6 6.8 9.7 3.1 6.8z M4.4 15.3h11.2v1.6H4.4z'},mated:{t:'#'},draw:{t:'½'},
+  flag:{s:'M10 4.2a5.8 5.8 0 1 1-.01 0zM10 6.8v3.4l2.3 1.5',sw:1.8},resign:{f:'M6.6 4.2h8.2l-2 3 2 3H6.6z',s:'M5.6 3.6v13',sw:1.8}};
+ function svg(c,cls){const g=G[c],col=COL[c];if(!g)return '';
+  let inner='<circle cx="10" cy="10" r="10" fill="'+col+'"/>';
+  if(g.t)inner+='<text x="10" y="'+(g.t.length>1?14:14.6)+'" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif" font-weight="800" font-size="'+(g.t.length>1?10.5:13)+'" letter-spacing="'+(g.t.length>1?'-0.6':'0')+'" fill="#fff">'+g.t+'</text>';
+  if(g.f)inner+='<path d="'+g.f+'" fill="#fff"/>';
+  if(g.line)inner+='<path d="'+g.line+'" stroke="'+col+'" stroke-width="1.3" fill="none"/>';
+  if(g.s)inner+='<path d="'+g.s+'" stroke="#fff" stroke-width="'+(g.sw||2.6)+'" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
+  return '<svg class="gi'+(cls?' '+cls:'')+'" viewBox="0 0 20 20" aria-hidden="true" focusable="false">'+inner+'</svg>';}
+ // Canvas version: circle of radius r centred on (cx, cy).
+ function draw(ctx,c,cx,cy,r){const g=G[c];if(!g)return;ctx.save();
+  ctx.beginPath();ctx.arc(cx,cy,r,0,6.2832);ctx.fillStyle=COL[c];ctx.fill();
+  ctx.translate(cx-r,cy-r);ctx.scale(r/10,r/10);
+  if(g.t){ctx.fillStyle='#fff';ctx.font='800 '+(g.t.length>1?10.5:13)+'px "Segoe UI",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(g.t,10,g.t.length>1?14:14.6);}
+  if(g.f){ctx.fillStyle='#fff';ctx.fill(new Path2D(g.f));}
+  if(g.line){ctx.strokeStyle=COL[c];ctx.lineWidth=1.3;ctx.stroke(new Path2D(g.line));}
+  if(g.s){ctx.strokeStyle='#fff';ctx.lineWidth=g.sw||2.6;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(new Path2D(g.s));}
+  ctx.restore();}
+ return {COL,svg,draw};
+})();
+</script>
 <script>/* The film, the same way as PocketEmuPlayer's intro (owner request 2026-12-03):
    first visit: it plays over the whole window, sound on. One click (or Esc/Space/Enter) asks whether to skip; the question
    goes away by itself and the film keeps playing. When it ends or is skipped it closes and never plays on its own again.
@@ -964,8 +1015,8 @@ const SITE_FILM=(function(){
   const c=navigator.connection||{},slow=c.saveData||/(^|-)2g|3g/.test(c.effectiveType||''),w=Math.max(screen.width,screen.height)*(window.devicePixelRatio||1);
   return slow?'480p30':w<1500?'720p30':'1080p30';}
  const css=`
-.sfi{position:fixed;inset:0;z-index:2147483000;background:#000;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .45s ease;cursor:pointer}
-.sfi.on{opacity:1}
+.sfi{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;color:inherit;z-index:2147483000;background:#000;display:none;align-items:center;justify-content:center;opacity:0;transition:opacity .45s ease;cursor:pointer}
+.sfi[open]{display:flex}.sfi::backdrop{background:#000}.sfi.on{opacity:1}
 .sfi video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
 .sfi-ask{position:absolute;left:50%;bottom:9%;transform:translate(-50%,16px);display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;
  background:rgba(12,14,18,.9);border:1px solid rgba(232,184,74,.4);box-shadow:0 18px 50px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;cursor:default}
@@ -982,7 +1033,8 @@ const SITE_FILM=(function(){
  function close(){
   if(!box)return;const b=box;box=null;markSeen();clearTimeout(askTimer);
   b.classList.remove('on');document.removeEventListener('keydown',onKey,true);
-  setTimeout(()=>{const v=b.querySelector('video');if(v){v.pause();v.removeAttribute('src');v.load();}b.remove();},480);
+  const v=b.querySelector('video');if(v)v.pause();
+  setTimeout(()=>{if(v){v.removeAttribute('src');v.load();}if(b.open)b.close();b.remove();},480);
  }
  function ask(){
   if(!box)return;soundOn();   // the first click turns the sound on if the browser held it back
@@ -996,10 +1048,11 @@ const SITE_FILM=(function(){
  function open(){
   if(box)return;markSeen();
   if(!styled){const s=document.createElement('style');s.textContent=css;document.head.appendChild(s);styled=true;}
-  box=document.createElement('div');box.className='sfi';box.setAttribute('role','dialog');box.setAttribute('aria-label','The film');
+  box=document.createElement('dialog');box.className='sfi';   // a real modal: it sits above the site's own windows, and they see it as open
+  box.setAttribute('aria-label','The film');
   box.innerHTML='<video playsinline preload="auto" poster="'+BASE+'film_poster.jpg" src="'+BASE+'film_'+pick()+'.mp4"></video><div class="sfi-sound">Click anywhere for sound</div>'+
    '<div class="sfi-ask" role="group" aria-label="Skip the film?"><span>Skip the film?</span><button type="button" class="go">Skip</button><button type="button" class="keep">Keep watching</button></div>';
-  document.body.appendChild(box);requestAnimationFrame(()=>box&&box.classList.add('on'));
+  document.body.appendChild(box);box.showModal();box.addEventListener('cancel',e=>{e.preventDefault();ask();});requestAnimationFrame(()=>box&&box.classList.add('on'));
   const v=box.querySelector('video'),a=box.querySelector('.sfi-ask'),snd=box.querySelector('.sfi-sound');
   v.addEventListener('ended',close);v.addEventListener('error',close);
   a.querySelector('.go').addEventListener('click',e=>{e.stopPropagation();close();});
@@ -1274,6 +1327,7 @@ addEventListener('keydown',e=>{if(e.target.closest('input,dialog[open]')||e.ctrl
  else if(k==='?')openDlg('help');else if(k==='m'||k==='M')setMode(mode==='n'?'m':'n',true);else if(k==='r'||k==='R')randomLine();else if(k==='q'||k==='Q')quizOpen();else if(k==='d'||k==='D')dailyOpen();else if(k==='g'||k==='G')mineOpenDlg();
  else if(k==='c'||k==='C')$('tColour').click();
  else if(k==='['||k===',')stepBoard(-1);else if(k===']'||k==='.')stepBoard(1);
+ else if(k==='b'||k==='B')liveSet(!document.body.classList.contains('lv'));
  else if(!S)return;
  else if(k==='ArrowLeft'){e.preventDefault();if(S.parent)goTo(S.parent,true);}
  else if(k==='ArrowRight'){e.preventDefault();if(!S.kids.length)return;if(!S.open)toggle(S);goTo(S.kids[0],true);}
@@ -1310,11 +1364,11 @@ function posSan(u){const p=Chess.Pos.fromFEN(Chess.START),o=[];for(const x of u)
 
 // ================= inspect panel =================
 let BL=null,BK=0;
-function select(n){tr.sel=n;draw();const p=$('panel');if(!n){p.classList.remove('on');setHash(null);miniDirty=true;return;}const was=p.classList.contains('on');p.classList.add('on');if(!was)miniDirty=true;
+function select(n,keep){tr.sel=n;draw();const p=$('panel');if(!n){p.classList.remove('on');setHash(null);miniDirty=true;return;}const was=p.classList.contains('on');p.classList.add('on');if(!was)miniDirty=true;
  const crumbs=[];for(let m=n;m;m=m.parent)crumbs.unshift(m);
  $('crumbs').innerHTML=crumbs.map(m=>'<button type="button" data-goto="'+m.id+'">'+esc(m.tree==='m'&&m.kind!=='root'?m.name:m.name)+'</button>').join('<span>›</span>');
  $('pTitle').textContent=titleOf(n);
- const ecos=n.lo?(n.lo===n.hi?n.lo:n.lo+'–'+n.hi):'';BL=lineOf(n);BK=BL.length;
+ const ecos=n.lo?(n.lo===n.hi?n.lo:n.lo+'–'+n.hi):'';if(!keep||!BL){BL=lineOf(n);BK=BL.length;}
  let inside='';if(n.tree==='m'&&!n.lines.length&&n.kind!=='root'){const a=namedAbove(n);inside=a?'<span>inside '+esc(family(a.lines[0].name))+'</span>':'';}
  $('pMeta').innerHTML=(ecos?'<span class="eco">'+esc(ecos)+'</span>':'')+(n.kind==='move'&&n.sub?'<span>'+esc(n.sub)+' Opening</span>':'')+inside+
   '<span>'+(n.count===1?'1 named line':n.count.toLocaleString()+' named lines')+(n.kids.length?' · '+n.kids.length+' branch'+(n.kids.length>1?'es':''):'')+'</span>'+
@@ -1329,7 +1383,7 @@ function select(n){tr.sel=n;draw();const p=$('panel');if(!n){p.classList.remove(
  $('pFold').hidden=!n.kids.length;$('pFold').textContent=n.open?'Fold branch':'Unfold branch';
  $('pSwap').textContent=n.tree==='n'?'Show in move tree':'Show in name tree';$('pSwap').hidden=n.kind==='root';
  $('pTsc').hidden=$('pCopy').hidden=!BL.length;
- TB=null;renderTail(BL);renderTrans();drawBoard();setHash(n);mineRender(n);}
+ if(!keep)TB=null;renderTail(keep?(TB||lineOf(n)):BL);renderTrans();drawBoard();setHash(n);mineRender(n);}
 /* ---------- after the name runs out: Stockfish plays on to the end ---------- */
 let TB=null;   // the named line whose continuation is on the board (BL then runs on into the continuation)
 const ENDS={mate:'checkmate',stalemate:'stalemate, a draw',repetition:'a draw by threefold repetition',fifty:'a draw by the 50-move rule',insufficient:'a draw, with too little material left to mate',cap:'no end in sight (stopped)',engine:'stopped'};
@@ -1340,7 +1394,7 @@ function evText(v,ply){if(v==null)return '';if(typeof v==='string'){const n=v.re
 const GRADE={excellent:'Excellent',good:'Good',inaccuracy:'Inaccuracy',mistake:'Mistake',blunder:'Blunder'};
 function altOf(T,i){const a=T.alt&&T.alt[i];if(!a)return '';const [san,cls,sb,so,d]=a;
  const tip='Lichess’s cloud analysis (depth '+d+') prefers '+san+' ('+sb+'). This move: '+(so?so:'not among its top lines')+', so Lichess calls it '+GRADE[cls]+'. Stockfish here chose it as best.';
- return '<span class="lalt" title="'+esc(tip)+'"><i class="gd '+cls+'"></i>Lichess: '+GRADE[cls]+' · '+esc(san)+'</span>';}
+ return '<span class="lalt" title="'+esc(tip)+'">'+TSC_GI.svg(cls)+'Lichess: '+GRADE[cls]+' · '+esc(san)+'</span>';}
 function renderTail(line){const T=tailOf(line),el=$('pTail');if(!T){el.innerHTML='';return;}
  const tail=T.t?T.t.split(' '):[],san=posSan(line.concat(tail)).slice(line.length),last=line.length+tail.length,moveNo=Math.ceil(last/2);
  const nb=Object.values(T.m).filter(x=>x==='b').length,ng=Object.values(T.m).filter(x=>x==='g').length;
@@ -1350,7 +1404,7 @@ function renderTail(line){const T=tailOf(line),el=$('pTail');if(!T){el.innerHTML
  h+='<p class="tsum">Best play for both sides from the end of this line: <b>'+Math.ceil(tail.length/2)+' more moves</b>. The game ends on move '+moveNo+' in <b>'+esc(how)+'</b>.'+(T.ev!=null?' Where the line ends, Stockfish calls it <b>'+esc(evText(T.ev))+'</b>.':'')+'</p>';
  if(T.tb!=null){const k=line.length+T.tb;h+='<p class="tbn"><b>Perfect from move '+(Math.floor(k/2)+1)+(k%2?'…':'')+'.</b> Once 7 pieces or fewer are left, every move comes from the endgame tablebases, which have solved those positions completely.</p>';}
  const na=T.alt?Object.keys(T.alt).length:0;
- if(nb||ng||na)h+='<p class="tkeys">'+(nb?'<span><i class="gb b">!!</i>'+nb+' Brilliant</span>':'')+(ng?'<span><i class="gb g">!</i>'+ng+' Great</span>':'')+(na?'<span title="Lichess’s deeper cloud analysis grades '+(na===1?'this move':'these moves')+' lower and prefers another; both verdicts are shown under the move"><i class="gd inaccuracy"></i>'+na+' Lichess differs</span>':'')+'</p>';
+ if(nb||ng||na)h+='<p class="tkeys">'+(nb?'<span><i class="gb b">!!</i>'+nb+' Brilliant</span>':'')+(ng?'<span><i class="gb g">!</i>'+ng+' Great</span>':'')+(na?'<span title="Lichess’s deeper cloud analysis grades '+(na===1?'this move':'these moves')+' lower and prefers another; both verdicts are shown under the move">'+TSC_GI.svg('inaccuracy')+na+' Lichess differs</span>':'')+'</p>';
  h+='<button type="button" class="pbtn" id="tPlay">Play it on the board</button><ol class="tmoves">'+san.map((s,i)=>{const k=line.length+i,mk=T.m[i];return (k%2===0||i===0?'<li class="tn">'+(Math.floor(k/2)+1)+(k%2?'…':'.')+'</li>':'')+'<li'+(i===0&&k%2||i===T.tb?' class="'+[i===0&&k%2?'c3':'',i===T.tb?'tbs':''].join(' ').trim()+'"':'')+(i===T.tb?' title="Tablebase play from here"':'')+'><button type="button" data-tk="'+(k+1)+'"'+(mk?' class="m'+mk+'" title="'+(mk==='b'?'Brilliant: a sacrifice that holds up':'Great: the only strong move')+'"':'')+'>'+esc(s)+(mk?'<i class="gb '+mk+'">'+(mk==='b'?'!!':'!')+'</i>':'')+'</button>'+altOf(T,i)+'</li>';}).join('')+'</ol>';
  h+='<p class="note">Stockfish’s best move for each side in turn (the same search for every move), until the game ends by the rules. Brilliant and Great are graded as on TimeSkipChess.</p>';
  el.innerHTML=h;el.dataset.line=line.join(' ');}
@@ -1365,28 +1419,26 @@ function renderTrans(){const n=tr.sel;let html='';const end=BL&&BL.length?mnodeA
 /* Grades on the board: the move just played and the opponent's move before it, each with its badge on the square it
    went to (as TimeSkipChess and Chess.com show them). A named line's moves are Book; in Stockfish's continuation every move
    is its best (Brilliant or Great where marked), and where Lichess's deeper analysis grades it lower, a second, smaller
-   badge shows Lichess's grade beside it. Your own games (the Your games tree) have no grades, so nothing is drawn there. */
-const GB={book:['#a88865','≡','Book'],brilliant:['#26c2a3','!!','Brilliant'],great:['#749bbf','!','Great'],best:['#81b64c','★','Best'],
- excellent:['#96bc4b','✓','Excellent'],good:['#96af8b','✓','Good'],inaccuracy:['#f7c631','?!','Inaccuracy'],mistake:['#ffa459','?','Mistake'],blunder:['#fa412d','??','Blunder']};
+   badge shows Lichess's grade beside it. A move played on the live board off the named lines has no grade. */
+const GB={book:'Book',brilliant:'Brilliant',great:'Great',best:'Best',excellent:'Excellent',good:'Good',inaccuracy:'Inaccuracy',mistake:'Mistake',blunder:'Blunder'};
 function gradeAt(j){if(j<0||!BL||j>=BL.length)return null;
  if(TB){if(j<TB.length)return {g:'book'};const T=tailOf(TB),i=j-TB.length;if(!T)return null;const mk=T.m[i],a=T.alt&&T.alt[i];
   return {g:mk==='b'?'brilliant':mk==='g'?'great':'best',l:a?a[1]:null,ls:a?a[0]:null};}
- return tr.sel&&tr.sel.tree==='m'?null:{g:'book'};}
-function badge(x,S,sq,g,left,small){const f=sq.charCodeAt(0)-97,r=8-+sq[1],R=S*(small?.15:.2),[col,sym]=GB[g];
+ return placeOf(BL,j+1).out==null?{g:'book'}:null;}   // a move played on the board off the named lines has no grade
+function badge(x,S,sq,g,left,small){const f=sq.charCodeAt(0)-97,r=8-+sq[1],R=S*(small?.15:.2);
  const cx=left?f*S+R+S*.02:f*S+S-R-S*.02-(small?S*.42:0),cy=r*S+R+S*.02;
- x.beginPath();x.arc(cx,cy,R+S*.02,0,7);x.fillStyle='#fff';x.fill();x.beginPath();x.arc(cx,cy,R,0,7);x.fillStyle=col;x.fill();
- x.fillStyle='#fff';x.font='800 '+Math.round(R*(sym.length>1?1.05:1.3))+'px '+FF;x.textAlign='center';x.textBaseline='middle';x.fillText(sym,cx,cy+R*.06);x.textAlign='start';}
+ x.beginPath();x.arc(cx,cy,R+S*.02,0,7);x.fillStyle='#fff';x.fill();TSC_GI.draw(x,g,cx,cy,R);}
 function boardGrades(c){const x=c.getContext('2d'),S=c.width/8,out=[];
  for(const j of [BK-2,BK-1]){const G=gradeAt(j);if(!G)continue;const to=BL[j].slice(2,4),mine=j===BK-1,clash=!mine&&BK>0&&BL[BK-1].slice(2,4)===to;
   x.globalAlpha=mine?1:.8;badge(x,S,to,G.g,clash,false);if(G.l)badge(x,S,to,G.l,clash,true);x.globalAlpha=1;out.push([j,G]);}
  return out;}
-function gradeText(j,G){const san=posSan(BL.slice(0,j+1))[j];return numbered([san],j)+' '+GB[G.g][2]+(G.l?' (Lichess: '+GB[G.l][2]+', prefers '+G.ls+')':'');}
+function gradeText(j,G){const san=posSan(BL.slice(0,j+1))[j];return numbered([san],j)+' '+GB[G.g]+(G.l?' (Lichess: '+GB[G.l]+', prefers '+G.ls+')':'');}
 function drawBoard(){const c=$('board');if(!BL){c.getContext('2d').clearRect(0,0,c.width,c.height);return;}drawPos(c,BL,BK,true);tailMark();
- const gs=boardGrades(c);$('bGrades').innerHTML=gs.slice().reverse().map(([j,G],n)=>'<span'+(n?' class="prev"':'')+'><i class="gd" style="background:'+GB[G.g][0]+'"></i>'+esc(gradeText(j,G))+'</span>').join('');
+ liveOverlay(c);const gs=boardGrades(c);liveInfo();$('bGrades').innerHTML=gs.slice().reverse().map(([j,G],n)=>'<span'+(n?' class="prev"':'')+'>'+TSC_GI.svg(G.g)+esc(gradeText(j,G))+'</span>').join('');
  const san=posSan(BL);$('bStep').textContent=BK?numbered(san.slice(BK-1,BK),BK-1):'Start';$('bPrev').disabled=$('bStart').disabled=BK<=0;$('bNext').disabled=$('bEnd').disabled=BK>=BL.length;
  $('pTsc').href='https://timeskipchess.github.io/#line='+(BK?BL.slice(0,BK):BL).join('.');}   // the line up to the move shown (all of it at the start)
-function stepBoard(d){if(!BL)return;BK=Math.max(0,Math.min(BL.length,BK+d));drawBoard();}
-$('bPrev').onclick=()=>stepBoard(-1);$('bNext').onclick=()=>stepBoard(1);$('bStart').onclick=()=>{BK=0;drawBoard();};$('bEnd').onclick=()=>{if(BL){BK=BL.length;drawBoard();}};
+function stepBoard(d){if(!BL)return;BK=Math.max(0,Math.min(BL.length,BK+d));LV.sel=null;drawBoard();follow();}
+$('bPrev').onclick=()=>stepBoard(-1);$('bNext').onclick=()=>stepBoard(1);$('bStart').onclick=()=>stepBoard(-1e9);$('bEnd').onclick=()=>stepBoard(1e9);
 $('panel').addEventListener('click',e=>{const tk=e.target.closest('[data-tk]');if(tk){tailPlay(+tk.dataset.tk);return;}
  if(e.target.id==='tPlay'){if(TB){BL=TB;TB=null;BK=BL.length;drawBoard();}else tailPlay();return;}
  const g=e.target.closest('[data-goto]');if(g){const t=NODES[+g.dataset.goto];goTo(g.dataset.keep&&mode==='n'&&t.lines.length?t.lines[0].nnode:t);return;}
@@ -1397,6 +1449,59 @@ $('pSwap').onclick=()=>{if(tr.sel)setMode(mode==='n'?'m':'n',true);};
 $('pCopy').onclick=()=>{if(!BL||!BL.length)return;const t=numbered(posSan(BL));copyText(t).then(ok=>toast(ok?'Moves copied: '+t:'Copy is blocked here. The moves: '+t));};
 $('pPoster').onclick=()=>poster(tr.sel&&tr.sel.kids.length&&tr.sel.open?tr.sel:null);
 $('pClose').onclick=()=>select(null);
+// ================= the live board =================
+/* The board sits left of the tree and can be played on: click or drag a piece. Every move (and every step back or
+   forward) moves the tree to that position: the same move order, else another one that reaches it (a transposition),
+   else the last place that was still on the named lines. Arrows and the list under the board are the named moves from
+   the position shown. A named line has no promotions, so a pawn reaching the last rank becomes a queen. */
+const LV={sel:null,drag:null};
+function liveSet(on){document.body.classList.toggle('lv',on);store.set('atlas_live',on);resize();if(tr.sel)focusNode(tr.sel,Math.min(V.s,1)||0.9);}
+document.body.classList.toggle('lv',store.get('atlas_live',true)&&innerWidth>900);
+$('lvHide').onclick=()=>liveSet(false);$('lvShow').onclick=()=>liveSet(true);
+const k3=f=>f.split(' ').slice(0,3).join(' ');
+// where the board's position sits in the move tree: {n, exact} | {n, trans} | {n, out: index of the move that left the named lines}
+function placeOf(uci,k){const u=uci.slice(0,k);if(!u.length)return {n:MROOT,exact:true};
+ const ex=mnodeAt(u);if(ex)return {n:ex,exact:true};
+ const same=KEYS.get(k3(posAfter(u,u.length).p.toFEN()));
+ if(same&&same.length)return {n:same.slice().sort((a,b)=>(b.lines.length>0)-(a.lines.length>0)||b.count-a.count)[0],trans:true};
+ for(let j=u.length-1;j>=0;j--){const r=placeOf(u,j);if(r.out==null)return {n:r.n,trans:r.trans,out:j};}
+ return {n:MROOT,out:0};}
+function follow(){if(!BL)return;const P=placeOf(BL,BK),t=mode==='m'?P.n:nodeFor(P.n,'n');
+ if(t&&t!==tr.sel){if(openPath(t))relayout();select(t,true);focusNode(t,Math.min(V.s,1)||0.9);}}
+function livePlay(u){if(!BL)BL=[];if(BL[BK]===u)BK++;else{BL=BL.slice(0,BK).concat(u);BK=BL.length;TB=null;}LV.sel=null;drawBoard();follow();}
+const bc=$('board');
+function sqAt(e){const r=bc.getBoundingClientRect(),f=Math.floor((e.clientX-r.left)/r.width*8),rk=7-Math.floor((e.clientY-r.top)/r.height*8);return f<0||f>7||rk<0||rk>7?-1:rk*16+f;}
+const livePos=()=>posAfter(BL||[],BK).p;
+function liveMove(p,from,to){const ms=p.legal().filter(m=>(m&127)===from&&((m>>7)&127)===to);if(!ms.length)return null;const q=ms.find(m=>Chess.moveUci(m).endsWith('q'));return Chess.moveUci(q||ms[0]);}
+bc.addEventListener('pointerdown',e=>{if(e.button)return;const sq=sqAt(e);if(sq<0)return;const p=livePos();
+ if(LV.sel!=null){const u=liveMove(p,LV.sel,sq);if(u){livePlay(u);return;}}
+ const v=p.b[sq];if(v&&v*p.side>0){LV.sel=sq;LV.drag={sq,x:e.clientX,y:e.clientY,moved:false};bc.setPointerCapture(e.pointerId);}else LV.sel=null;drawBoard();});
+bc.addEventListener('pointermove',e=>{const d=LV.drag;if(!d)return;if(!d.moved&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>5)d.moved=true;if(d.moved){d.cx=e.clientX;d.cy=e.clientY;drawBoard();}});
+function liveDrop(e){const d=LV.drag;LV.drag=null;if(!d)return;if(d.moved&&e.type!=='pointercancel'){const u=liveMove(livePos(),d.sq,sqAt(e));if(u){livePlay(u);return;}}drawBoard();}
+bc.addEventListener('pointerup',liveDrop);bc.addEventListener('pointercancel',liveDrop);
+$('lvNext').addEventListener('click',e=>{const b=e.target.closest('[data-lvu]');if(b)livePlay(b.dataset.lvu);});
+// the named moves from the position on the board (none once it has left the named lines)
+function liveKids(){const P=placeOf(BL||[],BK);return P.out==null?P.n.kids.slice().sort((a,b)=>b.count-a.count):[];}
+function arrow(x,S,u,w,col){const c=s=>[(s.charCodeAt(0)-97+.5)*S,(8-+s[1]+.5)*S],[x0,y0]=c(u.slice(0,2)),[x1,y1]=c(u.slice(2,4)),a=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0)-S*.18,hl=Math.min(S*.42,L*.5),hw=w*2.4;
+ x.save();x.translate(x0,y0);x.rotate(a);x.fillStyle=col;x.beginPath();x.moveTo(S*.12,-w/2);x.lineTo(L-hl,-w/2);x.lineTo(L-hl,-hw/2);x.lineTo(L,0);x.lineTo(L-hl,hw/2);x.lineTo(L-hl,w/2);x.lineTo(S*.12,w/2);x.closePath();x.fill();x.restore();}
+function liveOverlay(c){const x=c.getContext('2d'),S=c.width/8,p=livePos(),sqXY=sq=>[(sq&7)*S,(7-(sq>>4))*S];
+ if(!LV.sel){const ks=liveKids().slice(0,6),tot=ks.reduce((a,k)=>a+k.count,0);
+  ks.slice().reverse().forEach((k,i)=>{const share=k.count/tot;arrow(x,S,k.u,S*(.09+.13*Math.sqrt(share)),k===ks[0]?'rgba(232,150,30,.82)':'rgba(232,150,30,.5)');});}
+ if(LV.sel!=null){const [sx,sy]=sqXY(LV.sel),d=LV.drag&&LV.drag.moved;
+  if(d){x.fillStyle=((LV.sel&7)+(LV.sel>>4))%2?'#eeeed2':'#769656';x.fillRect(sx,sy,S,S);}
+  x.fillStyle='rgba(20,85,30,.35)';x.fillRect(sx,sy,S,S);
+  for(const m of p.legal()){if((m&127)!==LV.sel)continue;const t=(m>>7)&127,[tx,ty]=sqXY(t);x.fillStyle='rgba(20,30,20,.28)';x.beginPath();
+   if(p.b[t]){x.arc(tx+S/2,ty+S/2,S*.46,0,7);x.arc(tx+S/2,ty+S/2,S*.36,0,7,true);}else x.arc(tx+S/2,ty+S/2,S*.15,0,7);x.fill('evenodd');}
+  if(d){const r=bc.getBoundingClientRect(),v=p.b[LV.sel],im=BIMG[(v>0?'w':'b')+' PNBRQK'[Math.abs(v)]],k=c.width/r.width;if(im)x.drawImage(im,(LV.drag.cx-r.left)*k-S/2,(LV.drag.cy-r.top)*k-S/2,S,S);}}}
+function liveInfo(){const P=placeOf(BL||[],BK),n=P.n;let h;
+ const named=m=>m.lines.length?m.lines[0].eco+' · '+m.lines[0].name:null,inside=m=>{const a=namedAbove(m);return a?family(a.lines[0].name):null;};
+ if(TB&&BK>TB.length)h='<b>Stockfish plays on</b> after '+esc(named(mnodeAt(TB))||numbered(posSan(TB)))+'. Play a different move here to explore on your own.';
+ else if(P.out!=null)h='<b>Off the named lines</b> since '+esc(numbered(posSan(BL.slice(0,P.out+1)).slice(P.out),P.out))+'. The tree stays on the last named place'+(named(n)?', '+esc(named(n)):'')+'. Step back or play a named move to rejoin it.';
+ else if(!BK)h='<b>Start position.</b> Play a move: the tree follows.';
+ else h=(named(n)?'<b>'+esc(named(n))+'</b>':'On the way to <b>'+n.count.toLocaleString()+'</b> named line'+(n.count>1?'s':'')+(inside(n)?', inside '+esc(inside(n)):''))+'.'+(P.trans?' Reached by another move order: the tree shows it as '+esc(numbered(sanOf(n)))+'.':'');
+ $('lvStatus').innerHTML=h;
+ const ks=LV.sel==null||true?liveKids():[];
+ $('lvNext').innerHTML=ks.length?'<h3>Named moves from here</h3><ul>'+ks.map(k=>'<li><button type="button" data-lvu="'+k.u+'" title="'+k.count+' named line'+(k.count>1?'s':'')+' go this way"><b>'+esc(numbered([k.san],k.ply))+'</b><i>'+esc(k.lines.length?mName(k):inside(k)||'')+'</i><small>'+k.count+'</small></button></li>').join('')+'</ul>':'';}
 function copyText(t){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(()=>true,()=>false);return Promise.resolve(false);}
 
 // ================= search: names, nicknames or moves =================
