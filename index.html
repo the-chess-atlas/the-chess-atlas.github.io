@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
+<script>try{if(JSON.parse(localStorage.getItem('atlas_theme'))==='light')document.documentElement.classList.remove('dark');}catch(e){}</script>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1050,7 +1051,7 @@ const SITE_FILM=(function(){
   try{if(localStorage.getItem(SEEN))return;}catch(e){return;}
   let calm=0;const t0=Date.now();
   const tick=setInterval(()=>{
-   if(Date.now()-t0>600000){clearInterval(tick);return;}
+   if(Date.now()-t0>600000||window.__tscLinked){clearInterval(tick);return;}   // a link visit: not this time, and not marked as seen
    const busy=document.getElementById('boot')||document.querySelector('dialog[open]')||document.hidden;
    calm=busy?0:calm+1;
    if(calm<3)return;   // about 1.5 s with nothing else on screen
@@ -1420,7 +1421,8 @@ $('tRandom').onclick=randomLine;$('tQuiz').onclick=()=>quizOpen();$('tPoster').o
 $('tColour').setAttribute('aria-pressed',String(COLOUR));
 $('tColour').onclick=()=>{COLOUR=!COLOUR;store.set('atlas_colour',COLOUR);$('tColour').setAttribute('aria-pressed',String(COLOUR));miniDirty=true;draw();};
 $('tTheme').onclick=()=>{const d=document.documentElement.classList.toggle('dark');TH=d?THEMES.dark:THEMES.light;store.set('atlas_theme',d?'dark':'light');miniDirty=true;draw();};
-if(store.get('atlas_theme','light')==='dark'){document.documentElement.classList.add('dark');TH=THEMES.dark;}
+// dark unless you've picked light (the page head already set the class, so there's no white flash)
+if(store.get('atlas_theme','dark')==='dark'){document.documentElement.classList.add('dark');TH=THEMES.dark;}
 $('tHelp').onclick=()=>openDlg('help');
 function openDlg(id){const d=$(id);if(!d.open)d.showModal();}
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close();}));
