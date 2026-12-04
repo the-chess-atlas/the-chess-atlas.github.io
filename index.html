@@ -1209,7 +1209,8 @@ let mode='n',tr=TREES.n,V=tr.V;
 NROOT.open=true;MROOT.open=true;
 function layout(t){const xs=[0];for(let d=1;d<64;d++)xs[d]=xs[d-1]+(t.colw[d]||t.dflt);let y=0;
  (function place(n){n.x=xs[n.depth];if(!n.open||!n.kids.length){n.y=y*ROW;y++;return;}for(const k of n.kids)place(k);n.y=(n.kids[0].y+n.kids[n.kids.length-1].y)/2;})(t.root);
- t.vis=[];(function walk(n){t.vis.push(n);if(n.open)n.kids.forEach(walk);})(t.root);}
+ t.vis=[];(function walk(n){t.vis.push(n);if(n.open)n.kids.forEach(walk);})(t.root);
+ let x1=0,y0=Infinity,y1=-Infinity;for(const n of t.vis){if(n.x>x1)x1=n.x;if(n.y<y0)y0=n.y;if(n.y>y1)y1=n.y;}t.box={x0:t.root.x,x1,y0,y1};}
 
 const cv=$('map'),ctx=cv.getContext('2d');let W=0,H=0,DPR=1;
 const panelOn=()=>$('panel').classList.contains('on')&&W>900;
@@ -1220,9 +1221,19 @@ function resize(){const r=cv.getBoundingClientRect();DPR=window.devicePixelRatio
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 let anim=null,flight=null,raf=0;
 function draw(){if(!raf)raf=requestAnimationFrame(frame);}
+/* The tree never leaves sight: zooming out stops once the open tree fills about half the view (a small tree can't
+   shrink to a dot), and panning or zooming in on empty space stops with part of the tree still on screen. */
+function minS(){const b=tr.box;if(!b)return 0.02;const w=b.x1-b.x0+300,h=b.y1-b.y0+ROW*2;return Math.max(0.02,Math.min(0.35,0.5*Math.min(viewW()/w,H/h)));}
+function keepInView(){const vis=tr.vis;if(!vis||!vis.length)return;const s=V.s,M=90,AW=viewW(),bx=liveShown()?LVEL.getBoundingClientRect().right-cv.getBoundingClientRect().left:0,x0=Math.max(M,Math.min(bx+40,AW*0.6)),x1=AW-M,y0=M,y1=H-M;   // right of the board: what is under it is out of sight
+ let best=null,bd=Infinity;
+ for(const n of vis){const x=n.x*s+V.x,y=n.y*s+V.y;if(x>=x0&&x<=x1&&y>=y0&&y<=y1)return;   // a move is in view: nothing to do
+  const dx=x<x0?x0-x:x>x1?x-x1:0,dy=y<y0?y0-y:y>y1?y-y1:0,d=dx*dx+dy*dy;if(d<bd){bd=d;best=[x,y];}}
+ // nothing in view: slide the nearest move back to the edge of the view
+ if(best){V.x+=best[0]<x0?x0-best[0]:best[0]>x1?x1-best[0]:0;V.y+=best[1]<y0?y0-best[1]:best[1]>y1?y1-best[1]:0;}}
 function frame(now){raf=0;
  if(flight){const f=flight,e=ease(Math.min(1,(now-f.t0)/f.dur));let s=Math.exp(Math.log(f.s0)+(Math.log(f.s1)-Math.log(f.s0))*e);s*=1-f.bump*Math.sin(Math.PI*e);
   const wx=f.wx0+(f.wx1-f.wx0)*e,wy=f.wy0+(f.wy1-f.wy0)*e;V.s=s;V.x=f.sx-wx*s;V.y=f.sy-wy*s;if(e>=1)flight=null;}
+ if(!flight)keepInView();
  if(anim){const e=ease(Math.min(1,(now-anim.t0)/anim.dur));for(const n of tr.vis){n.dx=n.sx+(n.x-n.sx)*e;n.dy=n.sy+(n.y-n.sy)*e;}if(e>=1){anim=null;miniDirty=true;}}
  ctx.setTransform(DPR,0,0,DPR,0,0);paint(ctx,V,W,H,null);paintMini();placeLive();
  $('zoomPct').textContent=Math.round(V.s*100)+'%';
@@ -1245,8 +1256,8 @@ function fitV(n){n=n||tr.root;const b=bounds(n),RES=n.kind==='root'&&liveShown()
  if(ROW*s<9){s=Math.min(1,Math.max(0.5,(AW-80)/w));return {x:RES+40-b.x0*s+(n.kind==='root'?0:120*s),y:H/2-n.y*s,s};}   // too tall to read whole: the branch's own row, centred
  return {x:RES+Math.max(30,(AW-w*s)/2)-b.x0*s+(n.kind==='root'?0:120*s),y:(H-(b.y1+b.y0)*s)/2,s};}
 function fit(n,instant){const t=fitV(n);if(instant){V.x=t.x;V.y=t.y;V.s=t.s;draw();return;}const sx=viewW()/2,sy=H/2;flyTo((sx-t.x)/t.s,(sy-t.y)/t.s,t.s,sx,sy);}
-function zoomAt(f,sx,sy){flight=null;const s=Math.max(0.02,Math.min(4,V.s*f)),k=s/V.s;V.x=sx-(sx-V.x)*k;V.y=sy-(sy-V.y)*k;V.s=s;draw();}
-function zoomBy(f){const sx=viewW()/2,sy=H/2,wx=(sx-V.x)/V.s,wy=(sy-V.y)/V.s;flyTo(wx,wy,V.s*f,sx,sy,260);}
+function zoomAt(f,sx,sy){flight=null;const s=Math.max(Math.min(minS(),V.s),Math.min(4,V.s*f)),k=s/V.s;V.x=sx-(sx-V.x)*k;V.y=sy-(sy-V.y)*k;V.s=s;draw();}
+function zoomBy(f){const sx=viewW()/2,sy=H/2,wx=(sx-V.x)/V.s,wy=(sy-V.y)/V.s;flyTo(wx,wy,Math.max(Math.min(minS(),V.s),V.s*f),sx,sy,260);}
 // bring a node into view (and readable) without throwing away where the user is
 function focusNode(n,minS){const s=Math.max(V.s,minS||0.9),sx=viewW()*0.4,sy=H/2;const[x,y]=[n.x*V.s+V.x,n.y*V.s+V.y];
  if(V.s>=s*0.99&&x>200&&x<viewW()-240&&y>50&&y<H-50)return;flyTo(n.x,n.y,s,sx,sy);}
@@ -1359,7 +1370,7 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const p=
  if(PTR.size===2){const[a,b]=[...PTR.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s0:V.s,wx:((a[0]+b[0])/2-V.x)/V.s,wy:((a[1]+b[1])/2-V.y)/V.s};drag=null;}
  else drag={x:p[0],y:p[1],vx:V.x,vy:V.y,moved:false};});
 cv.addEventListener('pointermove',e=>{const p=rel(e);lastMouse=p;if(PTR.has(e.pointerId))PTR.set(e.pointerId,p);
- if(pinch&&PTR.size===2){const[a,b]=[...PTR.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;V.s=Math.max(0.02,Math.min(4,pinch.s0*d/pinch.d));V.x=mx-pinch.wx*V.s;V.y=my-pinch.wy*V.s;hint(false);draw();return;}
+ if(pinch&&PTR.size===2){const[a,b]=[...PTR.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;V.s=Math.max(Math.min(minS(),pinch.s0),Math.min(4,pinch.s0*d/pinch.d));V.x=mx-pinch.wx*V.s;V.y=my-pinch.wy*V.s;hint(false);draw();return;}
  if(drag){const dx=p[0]-drag.x,dy=p[1]-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;if(drag.moved){V.x=drag.vx+dx;V.y=drag.vy+dy;cv.style.cursor='grabbing';hint(false);draw();}return;}
  const h=hit(p[0],p[1]),n=h&&h.n;if(n!==HOV){HOV=n;cv.style.cursor=n?'pointer':'grab';draw();peekSoon(n);}else if(n)movePeek();});
 function endPtr(e){PTR.delete(e.pointerId);if(pinch){if(PTR.size<2)pinch=null;drag=null;return;}const d=drag;drag=null;cv.style.cursor=HOV?'pointer':'grab';
@@ -1937,7 +1948,7 @@ window.__atlas={MY,myTally,myPlace,sansToUci,myFromPgn,mineOpenDlg,NODES,LINES,T
   if(!counted){v=await call('hit','visitors');if(v!=null)try{localStorage.setItem('atlas_counted_v1','1');}catch(e){}}
   if(v==null)v=await call('get','visitors');show('visitors',v);show('loves',await call('get','loves'));},800);})();
 // CLICK ME on the logo: shown until What's new has been opened once for this update (bump UPDATE with each new item)
-(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-04a',K='atlas_whatsnew_v1';if(!b)return;
+(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-04b',K='atlas_whatsnew_v1';if(!b)return;
  let seen=false;try{seen=localStorage.getItem(K)===UPDATE;}catch(e){}
  if(seen){b.remove();return;}
  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{localStorage.setItem(K,UPDATE);}catch(x){}
