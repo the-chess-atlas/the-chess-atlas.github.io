@@ -256,7 +256,7 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
  <button type="button" class="x" data-close aria-label="Close">&times;</button>
  <h2>Chess Atlas</h2><div class="small" id="helpStats"></div>
  <section id="whatsNew" aria-label="What's new"><h3>What's new</h3><ul>
-  <li><b>Every master move, not only the named ones</b>: the tree now holds every move played in at least 20 games of Lichess's masters database (over-the-board games between strong players) at the positions it covers, next to the named moves and past the ends of the named lines. That is 31,853 more moves. Untick <b>Named only</b> in the toolbar to see them: the dashed branches with game counts. Tick it again for the named positions alone. Play into them on the board to see how often masters reached a position and how those games went.</li>
+  <li><b>Every master move, not only the named ones</b>: the tree now holds every move played in at least 20 games of Lichess's masters database (over-the-board games between strong players) at the positions it covers, next to the named moves and past the ends of the named lines. That is 31,853 more moves. Untick <b>Named only</b> in the toolbar to see them: the dashed branches, each marked with the side the masters’ results favour (White favoured, Black favoured or Even). Tick it again for the named positions alone: a game you play past the names still pulls the tree along, and those moves leave the tree again when you step back. Play into them on the board to see how often masters reached a position and how those games went.</li>
   <li><b>A live board in the tree</b>: the tree now grows out of a board, left of Chess openings. It moves with the tree but keeps its size at any zoom, and stays on screen. You can play on it: click or drag a piece and the tree follows to that position, other move orders included. Each move you play makes the tree grow: everything below it opens up three moves deep, master moves included. Arrows and the list under the board show the named moves from there. Click a name in the tree to set the board to it. Press <kbd>B</kbd> to hide or show the board.</li>
   <li><b>Grades on the board</b>: stepping through a line now shows the grade of the move just played and of the opponent's move before it, as badges on their squares and written under the board. The named moves are Book; Stockfish's continuation shows Best, Great or Brilliant, with Lichess's grade beside it where it differs.</li>
   <li><b>Two opinions, where they differ</b>: Stockfish's played-on lines are now checked against Lichess's own cloud analysis (searches of depth 25 and deeper). Where Lichess grades a move lower and prefers another, the move shows both: Stockfish's choice, and under it Lichess's grade and its pick (hover for both scores). Where they agree, you see just the move. 2,167 moves in 1,505 lines differ, almost all by a small margin.</li>
@@ -1142,7 +1142,17 @@ for(const n of NODES)if(n.ext){let k=0;(function walk(m){for(const x of m.kids){
    folding, the board and its arrows all see the same tree. */
 let NAMED=store.get('atlas_named',true);
 for(const n of NODES)if(n.tree==='m')n.allKids=n.kids;
-function applyNamed(){for(const n of NODES)if(n.tree==='m'&&!n.ext)n.kids=NAMED?n.allKids.filter(k=>!k.ext):n.allKids;}
+/* With Named only on, a game played on the board past the names still pulls the tree along: the master moves on the
+   board's line (and what grows from where you are) come into the tree, and leave it again as soon as the board goes back
+   (undo, start, a new game). REVEAL holds the master moves on the board's line. */
+let REVEAL=new Set();
+function applyNamed(){for(const n of NODES)if(n.tree==='m'&&!n.ext)n.kids=NAMED?n.allKids.filter(k=>!k.ext||REVEAL.has(k)):n.allKids;}
+// a master move is in the tree when its first master ancestor (the one hanging off a named move) is on the board's line
+function inView(t){let m=t;while(m.ext&&m.parent&&m.parent.ext)m=m.parent;return !NAMED||!m.ext||REVEAL.has(m);}
+function revealPath(){const R=new Set();if(NAMED&&typeof BL!=='undefined'&&BL){let n=MROOT;for(const u of BL.slice(0,BK)){n=n.allKids&&n.allKids.find(k=>k.u===u);if(!n)break;if(n.ext)R.add(n);}}
+ if(R.size===REVEAL.size&&[...R].every(x=>REVEAL.has(x)))return false;
+ for(const x of REVEAL)if(!R.has(x))x.open=false;   // what grew from it folds with it
+ REVEAL=R;applyNamed();return true;}
 applyNamed();
 function mnodeAll(uci){let n=MROOT;for(const u of uci){n=n.allKids.find(k=>k.u===u);if(!n)return null;}return n;}
 const gamesOf=n=>n.ext?n.ext.g:0,pct=(x,g)=>Math.round(x/g*100)+'%';
@@ -1255,7 +1265,9 @@ function lab(n,s){const F=FONT(n),rowPx=ROW*s,B=big(n);
  const show=B?span>9||F*s>6:fs>=7.5&&rowPx>=7.5;
  const wt=B?700:(n.kind==='family'||(n.tree==='m'&&n.lines.length))?600:400;
  return {fs,show,font:wt+' '+fs+'px '+FF};}
-function extraOf(n){const leafy=!n.open||!n.kids.length;let e='';if(n.ext){e='  '+n.ext.g.toLocaleString()+' games';if(!n.open&&n.kids.length)e+='  +'+n.extN;return e;}
+// next to a master move, only who the masters' results favour: White's score (a draw counts half) from 55%, Black's from 55%
+function favoured(e){const sc=(e.w+e.d/2)/e.g;return sc>=0.55?'White favoured':sc<=0.45?'Black favoured':'Even';}
+function extraOf(n){const leafy=!n.open||!n.kids.length;let e='';if(n.ext)return '  '+favoured(n.ext);
  if(leafy&&n.tree==='m'&&n.lines.length)e+='  '+mName(n);if(!n.open&&n.kids.length)e+=n.kids.some(k=>!k.ext)?'  +'+n.count+(n.mN&&!NAMED?' · '+n.mN.toLocaleString()+' master moves':''):'  +'+n.mN.toLocaleString()+' master moves';
  const T=n.lines.length&&!n.kids.some(k=>!k.ext)&&tailOf(n.lines[0].uci);if(T)e+='  ⋯ '+(T.r==='*'?'':T.r);return e;}
 function tailOf(uci){return uci&&uci.length?TAILS[uci.join(' ')]||null:null;}
@@ -1528,8 +1540,8 @@ function grow(t){let ch=false;const keep=new Set();for(let m=t;m;m=m.parent)keep
   for(const m of level){if(!m.kids.length)continue;if(n+m.kids.length>GROW_MAX&&d>0)continue;if(!m.open){m.open=true;GROWN.add(m);ch=true;}n+=m.kids.length;nx.push(...m.kids);}
   level=nx;}
  return ch;}
-function follow(){if(!BL)return;const P=placeOf(BL,BK),t=mode==='m'?P.n:nodeFor(P.n,'n');
- if(t&&t!==tr.sel){const a=openPath(t),g=grow(t);if(a||g)relayout();select(t,true);if(liveShown())liveCam(t);else focusNode(t,Math.min(V.s,1)||0.9);}}
+function follow(){if(!BL)return;const r=revealPath(),P=placeOf(BL,BK),t=mode==='m'?P.n:nodeFor(P.n,'n');
+ if(t&&(t!==tr.sel||r)){const a=openPath(t),g=grow(t);if(a||g||r)relayout();select(t,true);if(liveShown())liveCam(t);else focusNode(t,Math.min(V.s,1)||0.9);}}
 /* After a move on the board, the board stays on screen (it is what you are playing on) and the camera takes in the tree
    from the root up to the new place when it fits; deeper places sit off to the right along the highlighted path (the
    panel names them). The board keeps its size, so zooming out to fit the tree never shrinks it. */
@@ -1552,7 +1564,7 @@ function liveDrop(e){const d=LV.drag;LV.drag=null;if(!d)return;if(d.moved&&e.typ
 bc.addEventListener('pointerup',liveDrop);bc.addEventListener('pointercancel',liveDrop);
 $('lvNext').addEventListener('click',e=>{const b=e.target.closest('[data-lvu]');if(b)livePlay(b.dataset.lvu);});
 // the named moves from the position on the board (none once it has left the named lines)
-function liveKids(){const P=placeOf(BL||[],BK);return P.out==null?P.n.kids.slice().sort((a,b)=>b.count-a.count||gamesOf(b)-gamesOf(a)):[];}
+function liveKids(){const P=placeOf(BL||[],BK);return P.out==null?(P.n.kids.length||!P.n.allKids?P.n.kids:P.n.allKids).slice().sort((a,b)=>b.count-a.count||gamesOf(b)-gamesOf(a)):[];}
 function arrow(x,S,u,w,col){const c=s=>[(s.charCodeAt(0)-97+.5)*S,(8-+s[1]+.5)*S],[x0,y0]=c(u.slice(0,2)),[x1,y1]=c(u.slice(2,4)),a=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0)-S*.18,hl=Math.min(S*.42,L*.5),hw=w*2.4;
  x.save();x.translate(x0,y0);x.rotate(a);x.fillStyle=col;x.beginPath();x.moveTo(S*.12,-w/2);x.lineTo(L-hl,-w/2);x.lineTo(L-hl,-hw/2);x.lineTo(L,0);x.lineTo(L-hl,hw/2);x.lineTo(L-hl,w/2);x.lineTo(S*.12,w/2);x.closePath();x.fill();x.restore();}
 function liveOverlay(c){const x=c.getContext('2d'),S=c.width/8,p=livePos(),sqXY=sq=>[(sq&7)*S,(7-(sq>>4))*S];
@@ -1608,8 +1620,8 @@ function setMode(m,carry){if(m===mode&&tr.ready)return;const from=tr.sel;mode=m;
  if(carry&&from){const t=nodeFor(from,m);openPath(t);layout(tr);snap();select(t);focusNode(t,0.9);}
  else select(tr.sel||tr.root);draw();}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode,true));
-function setNamed(on,keep){NAMED=on;if(!keep)store.set('atlas_named',on);$('tNamed').checked=on;applyNamed();if(mode!=='m')setMode('m');
- let t=tr.sel||MROOT;if(on)while(t.ext)t=t.parent;
+function setNamed(on,keep){NAMED=on;if(!keep)store.set('atlas_named',on);$('tNamed').checked=on;REVEAL=new Set();revealPath();applyNamed();if(mode!=='m')setMode('m');
+ let t=tr.sel||MROOT;if(on)while(!inView(t))t=t.parent;
  miniDirty=true;relayout();select(t,true);draw();
  if(!keep)toast(on?'Named positions only: '+LINES.length.toLocaleString()+' named lines.':'Every move: '+EXT.toLocaleString()+' master moves added to the named lines.');}
 $('tNamed').onchange=e=>setNamed(e.target.checked);
@@ -1915,7 +1927,7 @@ window.__atlas={MY,myTally,myPlace,sansToUci,myFromPgn,mineOpenDlg,NODES,LINES,T
   if(!counted){v=await call('hit','visitors');if(v!=null)try{localStorage.setItem('atlas_counted_v1','1');}catch(e){}}
   if(v==null)v=await call('get','visitors');show('visitors',v);show('loves',await call('get','loves'));},800);})();
 // CLICK ME on the logo: shown until What's new has been opened once for this update (bump UPDATE with each new item)
-(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-03h',K='atlas_whatsnew_v1';if(!b)return;
+(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-03j',K='atlas_whatsnew_v1';if(!b)return;
  let seen=false;try{seen=localStorage.getItem(K)===UPDATE;}catch(e){}
  if(seen){b.remove();return;}
  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{localStorage.setItem(K,UPDATE);}catch(x){}
