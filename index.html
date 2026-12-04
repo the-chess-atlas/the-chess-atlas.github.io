@@ -256,6 +256,7 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
  <button type="button" class="x" data-close aria-label="Close">&times;</button>
  <h2>Chess Atlas</h2><div class="small" id="helpStats"></div>
  <section id="whatsNew" aria-label="What's new"><h3>What's new</h3><ul>
+  <li><b>Who stands better at the end of a line</b>: the end of each named line now says what is true of that position: (Checkmate), (Draw), or Stockfish’s verdict such as (White +0.6) or (Black +1.2) when one side is at least 0.3 of a pawn ahead. Nothing is shown when it is level.</li>
   <li><b>Every master move, not only the named ones</b>: the tree now holds every move played in at least 20 games of Lichess's masters database (over-the-board games between strong players) at the positions it covers, next to the named moves and past the ends of the named lines. That is 31,853 more moves. Untick <b>Named only</b> in the toolbar to see them: the dashed branches, each marked with the side the masters’ results favour (White favoured, Black favoured or Even). Tick it again for the named positions alone: a game you play past the names still pulls the tree along, and those moves leave the tree again when you step back. Play into them on the board to see how often masters reached a position and how those games went.</li>
   <li><b>A live board in the tree</b>: the tree now grows out of a board, left of Chess openings. It moves with the tree but keeps its size at any zoom, and stays on screen. You can play on it: click or drag a piece and the tree follows to that position, other move orders included. Each move you play makes the tree grow: everything below it opens up three moves deep, master moves included. Arrows and the list under the board show the named moves from there. Click a name in the tree to set the board to it. Press <kbd>B</kbd> to hide or show the board.</li>
   <li><b>Grades on the board</b>: stepping through a line now shows the grade of the move just played and of the opponent's move before it, as badges on their squares and written under the board. The named moves are Book; Stockfish's continuation shows Best, Great or Brilliant, with Lichess's grade beside it where it differs.</li>
@@ -1269,7 +1270,16 @@ function lab(n,s){const F=FONT(n),rowPx=ROW*s,B=big(n);
 function favoured(e){const sc=(e.w+e.d/2)/e.g;return sc>=0.55?'White favoured':sc<=0.45?'Black favoured':'Even';}
 function extraOf(n){const leafy=!n.open||!n.kids.length;let e='';if(n.ext)return '  '+favoured(n.ext);
  if(leafy&&n.tree==='m'&&n.lines.length)e+='  '+mName(n);if(!n.open&&n.kids.length)e+=n.kids.some(k=>!k.ext)?'  +'+n.count+(n.mN&&!NAMED?' · '+n.mN.toLocaleString()+' master moves':''):'  +'+n.mN.toLocaleString()+' master moves';
- const T=n.lines.length&&!n.kids.some(k=>!k.ext)&&tailOf(n.lines[0].uci);if(T)e+='  ⋯ '+(T.r==='*'?'':T.r);return e;}
+ const st=n.tree==='m'&&n.lines.length&&!n.kids.some(k=>!k.ext)&&stateOf(n);if(st)e+='  ('+st+')';return e;}
+/* Next to the end of a named line, only what is true of that position: checkmate or a draw on the board; otherwise
+   Stockfish's verdict on it (tails.json keeps it from the side to move's view; turned to White's here), and only when
+   one side is at least 0.3 of a pawn ahead. Worked out once per node. */
+function stateOf(n){if(n.st!==undefined)return n.st;const L=lineOf(n),S=Chess.status(posAfter(L,L.length).p);let st='';
+ if(S.over)st=S.type==='mate'?'Checkmate':'Draw';
+ else{const T=tailOf(L),v=T&&T.ev,wtm=L.length%2===0;
+  if(typeof v==='string'){const m=+v.replace('-','').replace('M',''),us=v[0]!=='-';st=((us===wtm)?'White':'Black')+' mates in '+m;}
+  else if(typeof v==='number'){const w=wtm?v:-v;if(Math.abs(w)>=30)st=(w>0?'White':'Black')+' +'+(Math.abs(w)/100).toFixed(1);}}
+ return n.st=st;}
 function tailOf(uci){return uci&&uci.length?TAILS[uci.join(' ')]||null:null;}
 function fitText(g,t,max){if(g.measureText(t).width<=max)return t;let a=0,b=t.length;while(a<b){const m=(a+b+1)>>1;if(g.measureText(t.slice(0,m)+'…').width<=max)a=m;else b=m-1;}return a?t.slice(0,a)+'…':'';}
 function pathSet(n){const s=new Set();for(let m=n;m;m=m.parent)s.add(m);return s;}
@@ -1927,7 +1937,7 @@ window.__atlas={MY,myTally,myPlace,sansToUci,myFromPgn,mineOpenDlg,NODES,LINES,T
   if(!counted){v=await call('hit','visitors');if(v!=null)try{localStorage.setItem('atlas_counted_v1','1');}catch(e){}}
   if(v==null)v=await call('get','visitors');show('visitors',v);show('loves',await call('get','loves'));},800);})();
 // CLICK ME on the logo: shown until What's new has been opened once for this update (bump UPDATE with each new item)
-(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-03j',K='atlas_whatsnew_v1';if(!b)return;
+(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-04a',K='atlas_whatsnew_v1';if(!b)return;
  let seen=false;try{seen=localStorage.getItem(K)===UPDATE;}catch(e){}
  if(seen){b.remove();return;}
  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{localStorage.setItem(K,UPDATE);}catch(x){}
