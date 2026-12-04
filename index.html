@@ -51,6 +51,7 @@ html.dark .tsc{color:#1a1205}
 body.lv #live{display:flex}body.lv #lvShow{display:none}
 .lvHead{display:flex;align-items:baseline;gap:8px}.lvHead h3{margin:0;font:700 11px system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.lvHead span{flex:1;font-size:11.5px;color:var(--muted)}
 #lvHide{border:0;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;padding:0 2px}#lvHide:hover{color:var(--accent)}
+#lvBack{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:4;border:1px solid var(--accent);background:var(--panel);color:var(--accent);border-radius:9px;padding:7px 13px;font:700 12.5px system-ui;cursor:pointer;box-shadow:0 6px 24px #0003}#lvBack[hidden]{display:none}
 #lvShow{position:fixed;left:14px;bottom:226px;z-index:4;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:9px;padding:6px 11px;font:600 12.5px system-ui;cursor:pointer;box-shadow:0 6px 24px #0002}#lvShow:hover{border-color:var(--accent)}
 #board{cursor:pointer;touch-action:none}
 #lvStatus{font-size:12.5px;line-height:1.5;margin:0}
@@ -239,6 +240,7 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
  <div id="lvNext"></div>
 </aside>
 <button type="button" id="lvShow" title="Show the board (B)">Board ›</button>
+<button type="button" id="lvBack" hidden title="Bring the board back into view">♟ Back to the board</button>
 <aside id="panel" aria-live="polite">
  <button type="button" id="pClose" aria-label="Close">&times;</button>
  <div id="crumbs"></div><h2 id="pTitle"></h2><div id="pMeta"></div>
@@ -1170,7 +1172,9 @@ function namedAbove(n){for(let m=n.parent;m;m=m.parent)if(m.lines.length)return 
 // what a move-tree node is called: its line's name, without the opening's name when a named position above already says it
 function mName(n,L){L=L||n.lines[0];if(!L)return '';const a=namedAbove(n);if(a&&family(a.lines[0].name)===family(L.name)&&L.name.includes(':'))return L.name.slice(L.name.indexOf(':')+1).trim();return L.name;}
 function titleOf(n){if(n.tree==='n'){if(n.kind==='root')return 'Chess openings';if(n.kind==='move')return n.name+(n.sub?' · '+n.sub:'');return n.full.length>1?n.full[0]+': '+n.full.slice(1).join(', '):n.full[0];}
- if(n.kind==='root')return 'Start position';return n.lines.length?n.lines[0].name:numbered(sanOf(n));}
+ if(n.kind==='root')return 'Start position';if(n.lines.length)return n.lines[0].name;
+ if(n.ext){const a=namedAbove(n);return (a?a.lines[0].name+' · ':'')+plyLabel(n.ply,n.san)+(a?' ('+(n.ply-a.ply)+' master move'+(n.ply-a.ply>1?'s':'')+' on)':'');}
+ return numbered(sanOf(n));}
 // the same place in the other tree
 function nodeFor(n,mode){if(!n||n.tree===mode)return n;
  if(mode==='m'){if(n.kind==='root')return MROOT;return mnodeAt(lineOf(n))||MROOT;}
@@ -1475,8 +1479,11 @@ document.body.classList.toggle('lv',store.get('atlas_live',true));
 // the board is part of the tree: it sits left of the root in world space, so it pans and zooms with everything else
 const LVW=330,LVGAP=200,liveShown=()=>document.body.classList.contains('lv'),LVEL=$('live');
 const liveH=()=>LVEL.offsetHeight||520;
-function placeLive(){if(!liveShown())return;const r=tr.root,x=r.dx-LVGAP-LVW,y=r.dy-LVW*0.62,c=cv.getBoundingClientRect();
- LVEL.style.transform='translate('+(c.left+x*V.s+V.x)+'px,'+(c.top+y*V.s+V.y)+'px) scale('+V.s+')';}
+function placeLive(){const back=$('lvBack');if(!liveShown()){back.hidden=true;return;}const r=tr.root,x=r.dx-LVGAP-LVW,y=r.dy-LVW*0.62,c=cv.getBoundingClientRect();
+ const sx=x*V.s+V.x,sy=y*V.s+V.y,w=LVW*V.s,h=liveH()*V.s;LVEL.style.transform='translate('+(c.left+sx)+'px,'+(c.top+sy)+'px) scale('+V.s+')';
+ // the board off screen (or too small to play on): a button brings it back
+ back.hidden=!(sx+w*0.5<0||sx+w*0.5>W||sy+w*0.5<0||sy+w*0.5>H||w<120);}
+$('lvBack').onclick=()=>liveCam(tr.sel||tr.root);
 // the wheel over the board zooms the map, as anywhere else in the tree
 LVEL.addEventListener('wheel',e=>{e.preventDefault();cv.dispatchEvent(new WheelEvent('wheel',e));},{passive:false});
 $('lvHide').onclick=()=>liveSet(false);$('lvShow').onclick=()=>liveSet(true);
