@@ -30,6 +30,7 @@ h1{font:800 16px system-ui;letter-spacing:.14em;margin:0;white-space:nowrap}h1 s
 html.dark .tsc{color:#1a1205}
 .seg{display:flex;border:1px solid var(--line);border-radius:9px;padding:2px;gap:2px;background:var(--bg)}
 .seg button{border:0;background:none;border-radius:7px;padding:5px 10px;font:600 12.5px system-ui;color:var(--muted);cursor:pointer;white-space:nowrap}
+.seg button small{font:500 11px system-ui;opacity:.75;margin-left:3px}
 .seg button[aria-pressed=true]{background:var(--panel);color:var(--text);box-shadow:0 1px 3px #0002}
 .search{position:relative;flex:1;min-width:180px;max-width:480px;margin-left:auto}
 #q{width:100%;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:500 14px system-ui}
@@ -1489,7 +1490,8 @@ const liveK=()=>Math.max(0.55,Math.min(1.25,(H*0.44)/LVW,(viewW()*0.28)/LVW));
 function liveGap(sc){const r=tr.root,L=lab(r,sc==null?V.s:sc);ctx.font=L.font;return (L.show?ctx.measureText(r.name).width:0)+36;}
 function placeLive(){const back=$('lvBack');if(!liveShown()){back.hidden=true;return;}const r=tr.root,c=cv.getBoundingClientRect(),k=liveK(),bw=LVW*k;
  const sx=Math.max(14-c.left,r.dx*V.s+V.x-liveGap()-bw),mini=$('miniWrap'),mr=mini.offsetWidth&&!mini.classList.contains('dim')?mini.getBoundingClientRect():null;
- const ss=$('siteStats'),sr=ss&&ss.offsetWidth?ss.getBoundingClientRect():null,top=Math.max(c.top,document.querySelector('header').getBoundingClientRect().bottom,sr&&sr.right>c.left+sx?sr.bottom:0)+10,bot=(mr&&c.left+sx<mr.right+8?mr.top:innerHeight)-10;
+ const ss=$('siteStats'),sr=ss&&ss.offsetWidth?ss.getBoundingClientRect():null,top=Math.max(c.top,document.querySelector('header').getBoundingClientRect().bottom,sr&&sr.right>c.left+sx?sr.bottom:0)+10,hn=$('hint'),hr=hn&&hn.offsetWidth&&!hn.classList.contains('off')?hn.getBoundingClientRect():null,bx=c.left+sx,
+  bot=Math.min(mr&&bx<mr.right+8?mr.top:innerHeight,hr&&bx<hr.right&&bx+bw>hr.left?hr.top:innerHeight)-10;
  // the board itself is placed (it must not jump when the move list under it changes length); the list fills what is left
  const ul=LVUL(),fixed=liveH()-(ul?ul.offsetHeight:0),want=c.top+r.dy*V.s+V.y-bw*0.55,y=Math.max(top,Math.min(bot-(fixed+84)*k,want));
  if(ul){const mh=Math.max(84,Math.floor((bot-y)/k-fixed-4))+'px';if(ul.style.maxHeight!==mh)ul.style.maxHeight=mh;}
@@ -1673,12 +1675,15 @@ $('quiz').addEventListener('close',()=>clearInterval(QZ.timer));
 
 // ================= start =================
 {let MV=0;(function walk(m){for(const x of m.kids){MV++;walk(x);}})(MROOT);
+ // each view says how big it is, so the small one is never taken for the whole tree
+ const NV=NODES.filter(n=>n.tree==='n').length-1;
+ for(const b of document.querySelectorAll('[data-mode]')){const c=b.dataset.mode==='n'?NV:MV;b.innerHTML=(b.dataset.mode==='n'?'By name':'By moves')+' <small>'+c.toLocaleString()+'</small>';b.title=(b.dataset.mode==='n'?c.toLocaleString()+' opening names: first move, opening, variation (M)':c.toLocaleString()+' moves: the real move tree, named lines and master games, one column per move (M)');}
  $('stat').textContent=MV.toLocaleString()+' moves in the tree · '+LINES.length.toLocaleString()+' named lines · '+FAMS+' openings'+(EXT?' · '+EXT.toLocaleString()+' from master games':'');}
 $('helpStats').textContent=LINES.length.toLocaleString()+' named lines, '+FAMS+' openings, '+NROOT.kids.length+' first moves, '+(NODES.length-2).toLocaleString()+' points in the two trees.';
 resize();
 {const t=fromHash();TREES.n.ready=true;layout(TREES.n);snap();fit(NROOT,true);
  if(t){setMode(t.tree);openPath(t);if(t.kids.length)t.open=true;layout(tr);snap();select(t);const s=Math.max(V.s,1);V.s=s;V.x=viewW()*0.4-t.x*s;V.y=H/2-t.y*s;hint(false);}
- else select(NROOT);}
+ else{setMode('m');select(MROOT);}}   // opens on the move tree: the whole thing, master moves included
 addEventListener('hashchange',()=>{const t=fromHash();if(t&&t!==tr.sel)goTo(t);});
 draw();
 // ================= Daily challenge =================
@@ -1897,7 +1902,7 @@ window.__atlas={MY,myTally,myPlace,sansToUci,myFromPgn,mineOpenDlg,NODES,LINES,T
   if(!counted){v=await call('hit','visitors');if(v!=null)try{localStorage.setItem('atlas_counted_v1','1');}catch(e){}}
   if(v==null)v=await call('get','visitors');show('visitors',v);show('loves',await call('get','loves'));},800);})();
 // CLICK ME on the logo: shown until What's new has been opened once for this update (bump UPDATE with each new item)
-(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-03f',K='atlas_whatsnew_v1';if(!b)return;
+(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-03g',K='atlas_whatsnew_v1';if(!b)return;
  let seen=false;try{seen=localStorage.getItem(K)===UPDATE;}catch(e){}
  if(seen){b.remove();return;}
  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{localStorage.setItem(K,UPDATE);}catch(x){}
