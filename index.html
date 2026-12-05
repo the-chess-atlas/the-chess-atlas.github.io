@@ -1708,9 +1708,9 @@ function parseSan(q){const toks=q.replace(/\d+\.+/g,' ').split(/\s+/).filter(Boo
 function search(q){q=q.trim();const box=$('results');if(!q){box.hidden=true;return;}const al=ALIAS[norm(q)];const qq=al||q,nq=norm(qq);
  const moveLike=/[a-h][1-8]|O-O/i.test(q)&&/^[\s\d.a-hNBRQKOx+#=1-8!?-]+$/.test(q);
  const mq=' '+q.replace(/\d+\.+\s*/g,'').replace(/\s+/g,' ').trim().toLowerCase()+' ';
- const words=nq.split(/\s+/);let res=NODES.filter(n=>n.tree==='n'&&n!==NROOT&&(words.every(w=>n.key.includes(w))||(moveLike&&n.mkey.some(m=>m.startsWith(mq)||m.startsWith(mq.trimEnd())))));
+ const words=nq.replace(/'/g,'').replace(/[:,›·;]/g,' ').split(/\s+/).filter(Boolean),nl=nq.split(/[:,›·;]/).pop().trim();let res=NODES.filter(n=>n.tree==='n'&&n!==NROOT&&(words.every(w=>n.key.includes(w)||n.key.replace(/'/g,'').includes(w))||(moveLike&&n.mkey.some(m=>m.startsWith(mq)||m.startsWith(mq.trimEnd())))));
  const mlen=n=>{let k=1e9;for(const m of n.mkey)if(m.startsWith(mq)||m.startsWith(mq.trimEnd()))k=Math.min(k,m.length);return k;};
- if(moveLike)res.sort((a,b)=>mlen(a)-mlen(b)||a.depth-b.depth);else res.sort((a,b)=>(norm(a.name)===nq?0:norm(a.name).startsWith(nq)?1:2)-(norm(b.name)===nq?0:norm(b.name).startsWith(nq)?1:2)||a.depth-b.depth||b.count-a.count);res.splice(40);
+ if(moveLike)res.sort((a,b)=>mlen(a)-mlen(b)||a.depth-b.depth);else res.sort((a,b)=>(norm(a.name)===nl?0:norm(a.name).startsWith(nl)?1:2)-(norm(b.name)===nl?0:norm(b.name).startsWith(nl)?1:2)||a.depth-b.depth||b.count-a.count);res.splice(40);
  let top='';if(moveLike){const u=parseSan(q),m=u&&mnodeAt(u);if(m)top='<button type="button" class="pos" data-goto="'+m.id+'" data-keep="1"><b>'+esc(numbered(sanOf(m)))+'</b><small>This position in the move tree'+(m.lines.length?' · '+esc(m.lines[0].name):' · '+m.count+' named lines follow')+'</small></button>';
   else if(u)top='<p>Those moves are legal, but no named opening line goes through them.</p>';}
  box.hidden=false;box.innerHTML=top+(res.length?res.map(n=>'<button type="button" data-goto="'+n.id+'"><b>'+esc(n.name)+'</b><small>'+esc(n.full&&n.full.length>1?n.full.slice(0,-1).join(' › '):n.kind==='move'?(n.sub||'')+' · first move':n.parent?n.parent.name+(n.lo?' · '+(n.lo===n.hi?n.lo:n.lo+'–'+n.hi):''):'')+'</small></button>').join(''):top?'':'<p>No opening or line matches.</p>');}
@@ -2054,7 +2054,7 @@ window.__atlas={MY,myTally,myPlace,sansToUci,myFromPgn,mineOpenDlg,NODES,LINES,T
   if(!counted){v=await call('hit','visitors');if(v!=null)try{localStorage.setItem('atlas_counted_v1','1');}catch(e){}}
   if(v==null)v=await call('get','visitors');show('visitors',v);show('loves',await call('get','loves'));},800);})();
 // CLICK ME on the logo: shown until What's new has been opened once for this update (bump UPDATE with each new item)
-(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-05a',K='atlas_whatsnew_v1';if(!b)return;
+(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-05b',K='atlas_whatsnew_v1';if(!b)return;
  let seen=false;try{seen=localStorage.getItem(K)===UPDATE;}catch(e){}
  if(seen){b.remove();return;}
  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{localStorage.setItem(K,UPDATE);}catch(x){}
