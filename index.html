@@ -270,7 +270,7 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
  <h2>Chess Atlas</h2><div class="small" id="helpStats"></div>
  <button type="button" class="pbtn phonly" id="hTheme" style="margin-top:10px">Light / dark</button>
  <section id="whatsNew" aria-label="What's new"><h3>What's new</h3><ul>
-  <li><b>A multiverse tree</b>: with the board open, the moves you play show as one line with the possible next moves fanning out ahead, and a move you click in the tree fans out the same way. The board now keeps its place on the screen, and every move sits on its own small chip. Click its dot to fold it again; <b>Unfold all</b> or closing the board shows the whole tree.</li>
+  <li><b>A multiverse tree</b>: behind you is one line, ahead are the branches. A move you click, or play on the board, shows the way there as a single line and fans out into its possible next moves. The board now keeps its place on the screen, and every move sits on its own small chip. Click its dot to fold it again; <b>Unfold all</b> shows the whole tree.</li>
   <li><b>Names on moves</b>: the new button next to colours (or <kbd>N</kbd>) hides the opening names beside the moves in the tree, for bare moves. Your own lines, with nothing else around them, live in <b>Opening folders</b>.</li>
   <li><b>Opening folders</b> (the Folders button, or <kbd>F</kbd>): keep each opening’s lines in its own folder, see them as a tree, and practise them. Pick a line and press <b>Add to folder</b> to keep it.</li>
   <li><b>A quote on every named move</b>: hold the pointer on any name and the person behind it speaks: the player it is named after, whoever gave it its name, or the player who brought it in. Every quote is a real, sourced line of theirs.</li>
@@ -2545,9 +2545,9 @@ for(const n of NODES)if(n.tree==='m')n.allKids=n.kids;
    board's line (and what grows from where you are) come into the tree, and leave it again as soon as the board goes back
    (undo, start, a new game). REVEAL holds the master moves on the board's line. */
 let REVEAL=new Set();
-/* Multiverse view, while the board is open: moves played on the board show as one line (ROUTE: root to where you are)
+/* Multiverse view: moves played on the board show as one line (ROUTE: root to where you are)
    with only its tip fanned out into the possible next moves (ROUTE.open), and a move you click in the tree fans out the same way.
-   Unfold all, Fold all or closing the board brings back the whole tree. */
+   Behind you is one line, ahead are the branches. Unfold all or Fold all brings back the whole tree. */
 let ROUTE=null;
 function baseKids(n){return n.tree!=='m'?(n.base||(n.base=n.kids)):n.ext||!NAMED?n.allKids:n.allKids.filter(k=>!k.ext||REVEAL.has(k));}
 function applyNamed(){for(const n of NODES)if(n.tree==='m'||ROUTE||n.base){const k=baseKids(n);n.kids=ROUTE&&ROUTE.tree===n.tree&&n!==ROUTE.open?k.filter(c=>ROUTE.has(c)):k;}}
@@ -2813,8 +2813,8 @@ cv.addEventListener('pointermove',e=>{const p=rel(e);lastMouse=p;if(PTR.has(e.po
  const h=hit(p[0],p[1]),n=h&&h.n;if(n!==HOV){HOV=n;cv.style.cursor=n?'pointer':'grab';draw();peekSoon(n);}else if(n)movePeek();});
 function endPtr(e){PTR.delete(e.pointerId);if(pinch){if(PTR.size<2)pinch=null;drag=null;return;}const d=drag;drag=null;cv.style.cursor=HOV?'pointer':'grab';
  if(!d||d.moved||e.type==='pointercancel')return;const h=hit(...rel(e));if(!h)return;const n=h.n;hint(false);
- if(liveShown()){const fanned=ROUTE&&ROUTE.open===n;setRoute(n,!(h.dot&&fanned));relayout(n);select(n);return;}   // multiverse: the clicked move fans out (its dot folds it again)
- if(h.dot&&n.kids.length){toggle(n);select(n);}else{select(n);if(n.kids.length&&!n.open)toggle(n);}}
+ // multiverse: the clicked move fans out into its next moves, everything behind it is one line (its dot folds it again)
+ setRoute(n,!(h.dot&&ROUTE&&ROUTE.open===n));relayout(n);select(n);}
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('pointerleave',()=>{if(HOV){HOV=null;draw();}peek(null);});
 cv.addEventListener('dblclick',e=>{const[x,y]=rel(e);if(!hit(x,y))zoomAt(1.8,x,y);});
@@ -2841,7 +2841,7 @@ function toggle(n){n.open=!n.open;relayout(n);
  // a branch that opens off the right edge slides into view
  if(n.open&&n.kids.length){const kx=n.kids[0].x*V.s+V.x;if(kx>viewW()-200){const sy=n.y*V.s+V.y;flyTo(n.x,n.y,V.s,Math.max(80,viewW()*0.28),Math.max(60,Math.min(H-60,sy)),420);}}}
 function openPath(n){let ch=false;for(let m=n.parent;m;m=m.parent)if(!m.open){m.open=true;ch=true;}return ch;}
-function goTo(n,soft){if(!n)return;if(n.tree!==mode)setMode(n.tree);const g=liveShown()&&setRoute(n,true);if(openPath(n)||g)relayout();select(n);focusNode(n,soft?Math.min(V.s,1)||0.9:0.9);}
+function goTo(n,soft){if(!n)return;if(n.tree!==mode)setMode(n.tree);const g=setRoute(n,true);if(openPath(n)||g)relayout();select(n);focusNode(n,soft?Math.min(V.s,1)||0.9:0.9);}
 
 // ================= board drawing (panel, hover card, quiz) =================
 const BIMG={};let pieceWait=0;for(const k in PIECES){const i=new Image();pieceWait++;i.onload=()=>{if(--pieceWait===0){drawBoard();}};i.src=PIECES[k];BIMG[k]=i;}
@@ -2992,7 +2992,7 @@ $('pClose').onclick=()=>select(null);
    else the last place that was still on the named lines. Arrows and the list under the board are the named moves from
    the position shown. A named line has no promotions, so a pawn reaching the last rank becomes a queen. */
 const LV={sel:null,drag:null};
-function liveSet(on){document.body.classList.toggle('lv',on);if(!on&&setRoute(null))relayout();store.set('atlas_live',on);draw();}
+function liveSet(on){document.body.classList.toggle('lv',on);store.set('atlas_live',on);draw();}
 document.body.classList.toggle('lv',store.get('atlas_live',true));
 // the board is part of the tree: it sits left of the root and moves with it, at a size set by the window (see liveK)
 const LVW=330,liveShown=()=>document.body.classList.contains('lv'),LVEL=$('live');
@@ -3460,7 +3460,7 @@ window.__atlas={MY,myTally,myPlace,sansToUci,myFromPgn,mineOpenDlg,NODES,LINES,T
   if(!counted){v=await call('hit','visitors');if(v!=null)try{localStorage.setItem('atlas_counted_v1','1');}catch(e){}}
   if(v==null)v=await call('get','visitors');show('visitors',v);show('loves',await call('get','loves'));},800);})();
 // CLICK ME on the logo: shown until What's new has been opened once for this update (bump UPDATE with each new item)
-(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-05g',K='atlas_whatsnew_v1';if(!b)return;
+(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-05h',K='atlas_whatsnew_v1';if(!b)return;
  let seen=false;try{seen=localStorage.getItem(K)===UPDATE;}catch(e){}
  if(seen){b.remove();return;}
  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{localStorage.setItem(K,UPDATE);}catch(x){}
