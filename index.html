@@ -270,7 +270,7 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
  <h2>Chess Atlas</h2><div class="small" id="helpStats"></div>
  <button type="button" class="pbtn phonly" id="hTheme" style="margin-top:10px">Light / dark</button>
  <section id="whatsNew" aria-label="What's new"><h3>What's new</h3><ul>
-  <li><b>A multiverse tree</b>: with the board open, the moves you play show as one line, and a move you click in the tree fans out into all its next moves. Click its dot to fold it again; <b>Unfold all</b> or closing the board shows the whole tree.</li>
+  <li><b>A multiverse tree</b>: with the board open, the moves you play show as one line with the possible next moves fanning out ahead, and a move you click in the tree fans out the same way. The board now keeps its place on the screen, and every move sits on its own small chip. Click its dot to fold it again; <b>Unfold all</b> or closing the board shows the whole tree.</li>
   <li><b>Names on moves</b>: the new button next to colours (or <kbd>N</kbd>) hides the opening names beside the moves in the tree, for bare moves. Your own lines, with nothing else around them, live in <b>Opening folders</b>.</li>
   <li><b>Opening folders</b> (the Folders button, or <kbd>F</kbd>): keep each opening’s lines in its own folder, see them as a tree, and practise them. Pick a line and press <b>Add to folder</b> to keep it.</li>
   <li><b>A quote on every named move</b>: hold the pointer on any name and the person behind it speaks: the player it is named after, whoever gave it its name, or the player who brought it in. Every quote is a real, sourced line of theirs.</li>
@@ -2545,8 +2545,8 @@ for(const n of NODES)if(n.tree==='m')n.allKids=n.kids;
    board's line (and what grows from where you are) come into the tree, and leave it again as soon as the board goes back
    (undo, start, a new game). REVEAL holds the master moves on the board's line. */
 let REVEAL=new Set();
-/* Multiverse view, while the board is open: moves played on the board show as one line (ROUTE: root to where you are),
-   and a move you click in the tree fans out into all its next moves (ROUTE.open), the possibilities from there.
+/* Multiverse view, while the board is open: moves played on the board show as one line (ROUTE: root to where you are)
+   with only its tip fanned out into the possible next moves (ROUTE.open), and a move you click in the tree fans out the same way.
    Unfold all, Fold all or closing the board brings back the whole tree. */
 let ROUTE=null;
 function baseKids(n){return n.tree!=='m'?(n.base||(n.base=n.kids)):n.ext||!NAMED?n.allKids:n.allKids.filter(k=>!k.ext||REVEAL.has(k));}
@@ -2757,9 +2757,11 @@ function paint(g,v,w,h,o){const ex=!!o,s=v.s,only=o&&o.only;const X=n=>(ex?n.x:n
   const leafy=!n.open||!n.kids.length;g.fillStyle=isSel?TH.sel:n===HOV?TH.hover:n.ext?TH.sub:TH.text;
   // a halo in the background colour keeps names readable where links run behind them
   g.strokeStyle=TH.bg;g.lineWidth=Math.max(2,L.fs*.28);g.lineJoin='round';
-  if(leafy){g.textAlign='left';g.fillText(n.name,x+r+5,y);let ox=x+r+5+g.measureText(n.name).width;const e=extraOf(n);if(e){g.font=(n.tree==='m'?'400 ':'500 ')+L.fs*(n.tree==='m'?.92:1)+'px '+FF;g.fillStyle=TH.sub;g.fillText(e,ox,y);ox+=g.measureText(e).width;}
+  // a move in the move tree sits on a small rounded chip (black on dark, white on light), so links never run through it
+  const chip=(x0,w)=>{const fc=g.fillStyle,px=L.fs*.32;g.fillStyle=TH===THEMES.dark?'#000':'#fff';g.beginPath();g.roundRect(x0-px,y-L.fs*.68,w+px*2,L.fs*1.36,L.fs*.36);g.fill();g.fillStyle=fc;};
+  if(leafy){g.textAlign='left';if(n.tree==='m'&&!n.ext)chip(x+r+5,g.measureText(n.name).width);g.fillText(n.name,x+r+5,y);let ox=x+r+5+g.measureText(n.name).width;const e=extraOf(n);if(e){g.font=(n.tree==='m'?'400 ':'500 ')+L.fs*(n.tree==='m'?.92:1)+'px '+FF;g.fillStyle=TH.sub;g.fillText(e,ox,y);ox+=g.measureText(e).width;}
    if(my){g.font='600 '+L.fs*.9+'px '+FF;g.fillStyle=MY_SCORE(myPct(my));g.fillText('   '+myTag(n),ox,y);}}
-  else{g.textAlign='right';const tw=g.measureText(n.name).width,fc=g.fillStyle;g.fillStyle=TH.bg;g.globalAlpha=.85;g.fillRect(x-r-7-tw,y-L.fs*.62,tw+4,L.fs*1.24);g.globalAlpha=1;g.fillStyle=fc;g.fillText(n.name,x-r-5,y);
+  else{g.textAlign='right';const tw=g.measureText(n.name).width,fc=g.fillStyle;if(n.tree==='m')chip(x-r-5-tw,tw);else{g.fillStyle=TH.bg;g.globalAlpha=.85;g.fillRect(x-r-7-tw,y-L.fs*.62,tw+4,L.fs*1.24);g.globalAlpha=1;g.fillStyle=fc;}g.fillText(n.name,x-r-5,y);
    if(my){const t=myTag(n)+'   ';g.font='600 '+L.fs*.9+'px '+FF;const w2=g.measureText(t).width;g.fillStyle=TH.bg;g.globalAlpha=.85;g.fillRect(x-r-7-tw-w2,y-L.fs*.62,w2+2,L.fs*1.24);g.globalAlpha=1;g.fillStyle=MY_SCORE(myPct(my));g.fillText(t,x-r-5-tw,y);}}
   // second line: the first move's nickname, or the name of a position inside the move tree
   const span=(leafy?ROW:(n.kids[n.kids.length-1].y-n.kids[0].y+ROW))*s;let sub='';
@@ -3007,12 +3009,13 @@ function liveGap(sc){const r=tr.root,L=lab(r,sc==null?V.s:sc);ctx.font=L.font;re
 function placeLive(){const back=$('lvBack');if(!liveShown()){back.hidden=true;return;}const r=tr.root,c=cv.getBoundingClientRect(),k=liveK(),bw=LVW*k;
  if(STACK()){const ss=$('siteStats'),sr=ss&&ss.offsetWidth?ss.getBoundingClientRect():null,top=Math.max(c.top,document.querySelector('header').getBoundingClientRect().bottom,sr?sr.bottom:0)+8;
   LVEL.style.transform='translate(14px,'+top+'px) scale('+k+')';back.hidden=true;return;}
- const sx=Math.max(14-c.left,r.dx*V.s+V.x-liveGap()-bw),mini=$('miniWrap'),mr=mini.offsetWidth&&!mini.classList.contains('dim')?mini.getBoundingClientRect():null;
+ const sx=14-c.left,   // the board keeps its place on the screen; the tree moves beside it
+ mini=$('miniWrap'),mr=mini.offsetWidth&&!mini.classList.contains('dim')?mini.getBoundingClientRect():null;
  const ss=$('siteStats'),sr=ss&&ss.offsetWidth?ss.getBoundingClientRect():null,top=Math.max(c.top,document.querySelector('header').getBoundingClientRect().bottom,sr&&sr.right>c.left+sx?sr.bottom:0)+10,hn=$('hint'),hr=hn&&hn.offsetWidth&&!hn.classList.contains('off')?hn.getBoundingClientRect():null,bx=c.left+sx,
   pn=$('panel'),pt=W<=900&&pn.classList.contains('on')?innerHeight-14-pn.offsetHeight:innerHeight,   // a phone's details sheet comes up from the bottom: the board stays above it
   bot=Math.min(mr&&bx<mr.right+8?mr.top:innerHeight,hr&&bx<hr.right&&bx+bw>hr.left?hr.top:innerHeight,pt)-10;
  // the board itself is placed (it must not jump when the move list under it changes length); the list fills what is left
- const ul=LVUL(),fixed=liveH()-(ul?ul.offsetHeight:0),want=c.top+r.dy*V.s+V.y-bw*0.55,y=Math.max(top,Math.min(bot-(fixed+84)*k,want));
+ const ul=LVUL(),fixed=liveH()-(ul?ul.offsetHeight:0),y=top;   // pinned under the header: it never moves while you play
  if(ul){const mh=Math.max(84,Math.floor((bot-y)/k-fixed-4))+'px';if(ul.style.maxHeight!==mh)ul.style.maxHeight=mh;}
  LVEL.style.transform='translate('+(c.left+sx)+'px,'+y+'px) scale('+k+')';
  // the board panned off screen sideways: a button brings it back
@@ -3040,7 +3043,7 @@ function grow(t){let ch=false;const keep=new Set();for(let m=t;m;m=m.parent)keep
   level=nx;}
  return ch;}
 function follow(play){if(!BL)return;const r=revealPath(),P=placeOf(BL,BK),t=mode==='m'?P.n:nodeFor(P.n,'n');
- if(t&&(t!==tr.sel||r||play)){const g=play||ROUTE?setRoute(t,false):grow(t),a=openPath(t);if(a||g||r)relayout();select(t,true);if(liveShown())liveCam(t);else focusNode(t,Math.min(V.s,1)||0.9);}}
+ if(t&&(t!==tr.sel||r||play)){const g=play||ROUTE?setRoute(t,P.out==null):grow(t),a=openPath(t);if(a||g||r)relayout();select(t,true);if(liveShown())liveCam(t);else focusNode(t,Math.min(V.s,1)||0.9);}}
 /* After a move on the board, the board stays on screen (it is what you are playing on) and the camera takes in the tree
    from the root up to the new place when it fits; deeper places sit off to the right along the highlighted path (the
    panel names them). The board keeps its size, so zooming out to fit the tree never shrinks it. */
@@ -3457,7 +3460,7 @@ window.__atlas={MY,myTally,myPlace,sansToUci,myFromPgn,mineOpenDlg,NODES,LINES,T
   if(!counted){v=await call('hit','visitors');if(v!=null)try{localStorage.setItem('atlas_counted_v1','1');}catch(e){}}
   if(v==null)v=await call('get','visitors');show('visitors',v);show('loves',await call('get','loves'));},800);})();
 // CLICK ME on the logo: shown until What's new has been opened once for this update (bump UPDATE with each new item)
-(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-05f',K='atlas_whatsnew_v1';if(!b)return;
+(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-05g',K='atlas_whatsnew_v1';if(!b)return;
  let seen=false;try{seen=localStorage.getItem(K)===UPDATE;}catch(e){}
  if(seen){b.remove();return;}
  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{localStorage.setItem(K,UPDATE);}catch(x){}
