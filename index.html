@@ -1429,19 +1429,26 @@ function cleanTree(n){const st=[n];while(st.length){const x=st.pop();if(x.k&&!Ar
 function saveF(f){if(!f)return;f.updated=now();pend.add(f.id);schedule();}
 function saveIdx(){idxPend=true;schedule();}
 function schedule(){clearTimeout(saveT);saveT=setTimeout(flush,400);}
-function flush(){clearTimeout(saveT);
- for(const id of pend){const f=FO.get(id);if(f)lsSet(FK+id,JSON.stringify(f));}
+// A folder is written whole, so a tab never overwrites a stored copy newer than its own (another tab's edit): it skips
+// the write and reloads instead. f.updated moves only on real edits (saveF); the cursor alone never wins over an edit.
+function storedUpdated(id){const r=lsGet(FK+id);if(!r)return 0;try{return +JSON.parse(r).updated||0;}catch(e){return 0;}}
+function flush(){clearTimeout(saveT);let stale=false;
+ for(const id of pend){const f=FO.get(id);if(!f)continue;if(storedUpdated(id)>f.updated){stale=true;continue;}lsSet(FK+id,JSON.stringify(f));}
  pend.clear();if(idxPend){idxPend=false;lsSet(KEY,JSON.stringify(IDX));}
+ if(stale||syncMissed)setTimeout(syncIn,0);
 }
 addEventListener('pagehide',flush);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});
-addEventListener('storage',e=>{
- if(!loaded||!e.key||!e.key.startsWith(KEY)||e.key.includes(':broken:'))return;
- if(pend.size||idxPend||PR)return;
+// another tab saved: read its copy. Reading is not an edit, so nothing here is written back (fo.last follows the
+// cursor quietly); a sync put off while this tab had its own changes waiting runs after the next flush.
+let syncMissed=false;
+function syncIn(){
+ if(!loaded)return;if(pend.size||idxPend||PR){syncMissed=true;return;}syncMissed=false;
  const curKey=cn?cn._key:'',fid=fo&&fo.id;loadAll();
- fo=FO.get(fid)||FO.get(IDX.cur)||FO.get(IDX.order[0])||null;cn=fo?(fo._by.get(curKey)||fo.root):null;
+ fo=FO.get(fid)||FO.get(IDX.cur)||FO.get(IDX.order[0])||null;cn=fo?(fo._by.get(curKey)||fo.root):null;if(fo)fo.last=cn._key;
  if(D&&D.open){S.lay=-1;renderAll();}
-});
+}
+addEventListener('storage',e=>{if(e.key&&e.key.startsWith(KEY)&&!e.key.includes(':broken:')&&e.key!==KEY+':probe')syncIn();});
 function uniqName(base){const have=new Set([...FO.values()].map(f=>f.name.toLowerCase()));if(!have.has(base.toLowerCase()))return base;
  for(let i=2;;i++)if(!have.has((base+' '+i).toLowerCase()))return base+' '+i;}
 function newId(){return 'f'+now().toString(36)+Math.random().toString(36).slice(2,7);}
@@ -3639,7 +3646,7 @@ window.__atlas={MY,myTally,myPlace,sansToUci,myFromPgn,mineOpenDlg,NODES,LINES,T
   if(!counted){v=await call('hit','visitors');if(v!=null)try{localStorage.setItem('atlas_counted_v1','1');}catch(e){}}
   if(v==null)v=await call('get','visitors');show('visitors',v);show('loves',await call('get','loves'));},800);})();
 // CLICK ME on the logo: shown until What's new has been opened once for this update (bump UPDATE with each new item)
-(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-05i',K='atlas_whatsnew_v1';if(!b)return;
+(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-05j',K='atlas_whatsnew_v1';if(!b)return;
  let seen=false;try{seen=localStorage.getItem(K)===UPDATE;}catch(e){}
  if(seen){b.remove();return;}
  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{localStorage.setItem(K,UPDATE);}catch(x){}
