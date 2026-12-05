@@ -270,7 +270,8 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
  <h2>Chess Atlas</h2><div class="small" id="helpStats"></div>
  <button type="button" class="pbtn phonly" id="hTheme" style="margin-top:10px">Light / dark</button>
  <section id="whatsNew" aria-label="What's new"><h3>What's new</h3><ul>
-<li><b>My studies</b> (the Studies button, <kbd>F</kbd>, or <a href="/my-openings/">its own link</a>): one page for all your openings. Each study holds an opening’s folders, and each folder its lines. The move tree now shows every move as a readable chip, and <b>Arrows</b> turns off the next-move hints so you can learn from memory.</li>
+<li><b>Drill shuffle</b> (a folder’s <b>⋯</b> menu): every line in the folder once, in random order. The board plays the other side; you play your moves from memory.</li>
+  <li><b>My studies</b> (the Studies button, <kbd>F</kbd>, or <a href="/my-openings/">its own link</a>): one page for all your openings. Each study holds an opening’s folders, and each folder its lines. The move tree now shows every move as a readable chip, and <b>Arrows</b> turns off the next-move hints so you can learn from memory.</li>
   <li><b>A multiverse tree</b>: behind you is one line, ahead are the branches. A move you click, or play on the board, shows the way there as a single line and fans out into its possible next moves. Click its dot to fold it again; <b>Unfold all</b> shows the whole tree. The board now keeps its place on the screen, and every move sits on its own small chip.</li>
   <li><b>Names on moves</b>: the new button next to colours (or <kbd>N</kbd>) hides the opening names beside the moves in the tree, for bare moves. Your own lines, with nothing else around them, live in <b>Opening folders</b>.</li>
   <li><b>My studies</b> (the Studies button, or <kbd>F</kbd>): a study for each opening, holding its folders of lines. See them as a tree and practise them. Pick a line and press <b>Add to folder</b> to keep it.</li>
@@ -1443,9 +1444,10 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});
 // cursor quietly); a sync put off while this tab had its own changes waiting runs after the next flush.
 let syncMissed=false;
 function syncIn(){
- if(!loaded)return;if(pend.size||idxPend||PR){syncMissed=true;return;}syncMissed=false;
+ if(!loaded)return;if(pend.size||idxPend||PR||POP){syncMissed=true;return;}syncMissed=false;   // an open menu acts on the nodes it was opened on
  const curKey=cn?cn._key:'',fid=fo&&fo.id;loadAll();
  fo=FO.get(fid)||FO.get(IDX.cur)||FO.get(IDX.order[0])||null;cn=fo?(fo._by.get(curKey)||fo.root):null;if(fo)fo.last=cn._key;
+ if(S.from)S.from=fo&&fo._by.get(S.from._key)||null;
  if(D&&D.open){S.lay=-1;renderAll();}
 }
 addEventListener('storage',e=>{if(e.key&&e.key.startsWith(KEY)&&!e.key.includes(':broken:')&&e.key!==KEY+':probe')syncIn();});
@@ -2088,10 +2090,10 @@ const G={cv:null,ctx:null,z:1,sx:0,sy:0,W:0,H:0,dpr:1,ent:[],cols:[],pos:new Map
 // each move is a pill in its ply's column: the text sits inside, links run pill to pill, a branch point carries a
 // fold button (− shows its side branches, + hides them). No opening names here: the list on the left names the lines.
 const COL=92,LANE=36,X0=52,Y0=24,PH=22;
-function gLayout(){
+function gLayout(){   // cached per tree: a reload or undo makes new nodes, so the root object is part of the key
  if(!fo){G.ent=[];G.cols=[];G.pos.clear();G.v='';return;}
  if(!G.fold)G.fold=new Set();
- const v=fo.id+':'+fo._v+':'+G.fold.size+':'+[...G.fold].join(',');if(G.v===v)return;G.v=v;G.pos.clear();G.ent=[];G.cols=[];let lane=0,maxP=0;
+ const v=fo.id+':'+fo._v+':'+G.fold.size+':'+[...G.fold].join(',');if(G.v===v&&G.root===fo.root)return;G.v=v;G.root=fo.root;G.pos.clear();G.ent=[];G.cols=[];let lane=0,maxP=0;
  const L=n=>{const e={n,ply:n._ply,lane:0,pw:0};G.pos.set(n,e);const k=G.fold.has(n._key)?kids(n).slice(0,1):kids(n);
   if(!k.length)e.lane=lane++;else{L(k[0]);e.lane=G.pos.get(k[0]).lane;for(let i=1;i<k.length;i++)L(k[i]);}
   G.ent.push(e);if(e.ply>maxP)maxP=e.ply;(G.cols[e.ply]||(G.cols[e.ply]=[])).push(e);};
@@ -2213,6 +2215,7 @@ function gEvents(){
 function prQueue(scope,from){
  const L=linesOf(fo).filter(l=>l.mine&&(!from||isAnc(from,l.n)));
  if(scope==='all')return L.map(l=>l.key);
+ if(scope==='shuffle'){const k=L.map(l=>l.key);for(let i=k.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[k[i],k[j]]=[k[j],k[i]];}return k;}   // every line once, random order
  const due=L.filter(l=>lstate(fo,l.key).s==='due').sort((a,b)=>fo.prac[a.key].due-fo.prac[b.key].due),nw=L.filter(l=>!fo.prac[l.key]);
  return due.concat(nw).map(l=>l.key);
 }
@@ -2296,10 +2299,10 @@ function prEnd(){
 function prStop(silent){if(!PR)return;clearTimeout(PR.timer);if(!silent&&PR.res.length){prEnd();return;}PR=null;BD.input=true;if(!silent)renderAll();}
 function renderPP(){
  const box=q('.srp-pp');if(!fo)return;let h='';
- if(S.sum){h='<h3>Practice done</h3><p>'+esc(S.sum.text)+'</p>'+(S.sum.miss.length?'<p>Missed moves:</p><div class="srp-row2">'+S.sum.miss.map(k=>{const n=fo._by.get(k);return n?'<button type="button" class="srp-chip" data-mk="'+esc(k)+'">'+esc(lab(n))+'</button>':'';}).join('')+'</div>':'')+
+ if(S.sum){h='<h3>'+(S.sum.scope==='shuffle'?'Drill shuffle':'Practice')+' done</h3><p>'+esc(S.sum.text)+'</p>'+(S.sum.miss.length?'<p>Missed moves:</p><div class="srp-row2">'+S.sum.miss.map(k=>{const n=fo._by.get(k);return n?'<button type="button" class="srp-chip" data-mk="'+esc(k)+'">'+esc(lab(n))+'</button>':'';}).join('')+'</div>':'')+
   '<div class="srp-row2"><button type="button" class="srp-b pri" data-pr="again">Practice again</button><button type="button" class="srp-b" data-pr="back">Back to folder</button></div>';}
  else if(PR){const n=PR.queue.length,i=Math.min(PR.i+(PR.between?0:1),n);
-  h='<h3>Line '+i+' of '+n+(PR.slips?' · '+pl(PR.slips,'slip'):'')+'</h3><div class="srp-pips">'+PR.queue.map((k,j)=>{const r=PR.res[j];return '<i class="'+(r?(r.ok?'ok':'no'):j===PR.i&&!PR.between?'now':'')+'"></i>';}).join('')+'</div>';
+  h='<h3>'+(PR.scope==='shuffle'?'Drill shuffle · ':'')+'Line '+i+' of '+n+(PR.slips?' · '+pl(PR.slips,'slip'):'')+'</h3><div class="srp-pips">'+PR.queue.map((k,j)=>{const r=PR.res[j];return '<i class="'+(r?(r.ok?'ok':'no'):j===PR.i&&!PR.between?'now':'')+'"></i>';}).join('')+'</div>';
   if(PR.from)h+='<span class="srp-chipx">Practising: after '+esc(lab(PR.from))+'<button type="button" data-pr="unscope" aria-label="Practise the whole folder">'+ICON.x.replace('<svg','<svg width="12" height="12"')+'</button></span>';
   if(PR.target)h+='<p>'+esc(linesOf(fo).find(l=>l.n===PR.target)?.t||'')+'</p>';
   if(PR.between&&PR.chip)h+='<span class="srp-res '+PR.chip[0]+'">'+esc(PR.chip[1])+(PR.chip[2]?'<small>'+esc(PR.chip[2])+'</small>':'')+'</span>';
@@ -2332,7 +2335,7 @@ function prClick(a,el){
 let POP=null;
 function host(){return D&&D.open?D:document.body;}
 function themed(e){e.classList.add('srp-x');e.classList.toggle('light',!!(H.theme&&H.theme()==='light'));}
-function popClose(){if(POP){POP.el.remove();document.removeEventListener('pointerdown',POP.out,true);const f=POP.focus;POP=null;if(f&&f.focus&&document.contains(f))f.focus({preventScroll:true});}}
+function popClose(){if(POP){if(syncMissed)setTimeout(syncIn,0);POP.el.remove();document.removeEventListener('pointerdown',POP.out,true);const f=POP.focus;POP=null;if(f&&f.focus&&document.contains(f))f.focus({preventScroll:true});}}
 function pop(anchor,items,o){
  useCss();
  popClose();o=o||{};const el=document.createElement('div');el.className='srp-pop';if(!(D&&D.open))themed(el);el.setAttribute('role','menu');
@@ -2362,6 +2365,7 @@ function toast(t,acts,ms){
 function folderMenu(f,anchor){
  const fs=stOf(f.id),a=fs?fs.fids:[f.id],i=a.indexOf(f.id);
  pop(anchor,[{t:'Rename',f:()=>{if(f!==fo){setFolder(f);renderAll();}startRename();}},{t:'Switch side',small:f.side==='w'?'to Black':'to White',f:()=>{if(f!==fo){setFolder(f);}setSide(f.side==='w'?'b':'w');}},
+  {t:'Drill shuffle',small:pl(linesOf(f).filter(l=>l.mine).length,'line'),dis:!linesOf(f).some(l=>l.mine),title:'Every line of yours once, in random order',f:()=>{if(f!==fo)setFolder(f);if(PR)prStop(true);S.from=null;prStart('shuffle');}},{sep:1},
   {t:'Duplicate',f:()=>dupFolder(f)},{t:'Export PGN',f:()=>download(slug(f.name)+'.pgn',pgnOf(f),'application/x-chess-pgn')},
   {t:'Move up',dis:i<=0,f:()=>moveFolder(f,-1)},{t:'Move down',dis:i>=a.length-1,f:()=>moveFolder(f,1)},{t:'Move to study…',f:()=>studyMenu(f,anchor)},{sep:1},{t:'Delete',dng:1,f:()=>delFolder(f)}]);
 }
@@ -3646,7 +3650,7 @@ window.__atlas={MY,myTally,myPlace,sansToUci,myFromPgn,mineOpenDlg,NODES,LINES,T
   if(!counted){v=await call('hit','visitors');if(v!=null)try{localStorage.setItem('atlas_counted_v1','1');}catch(e){}}
   if(v==null)v=await call('get','visitors');show('visitors',v);show('loves',await call('get','loves'));},800);})();
 // CLICK ME on the logo: shown until What's new has been opened once for this update (bump UPDATE with each new item)
-(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-05j',K='atlas_whatsnew_v1';if(!b)return;
+(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-05k',K='atlas_whatsnew_v1';if(!b)return;
  let seen=false;try{seen=localStorage.getItem(K)===UPDATE;}catch(e){}
  if(seen){b.remove();return;}
  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{localStorage.setItem(K,UPDATE);}catch(x){}
