@@ -270,7 +270,7 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
  <h2>Chess Atlas</h2><div class="small" id="helpStats"></div>
  <button type="button" class="pbtn phonly" id="hTheme" style="margin-top:10px">Light / dark</button>
  <section id="whatsNew" aria-label="What's new"><h3>What's new</h3><ul>
-  <li><b>A calmer tree while you play</b>: moves played on the board now show only your line in the tree, not every branch around it. Click anywhere in the tree to see it all again. The new <b>names on moves</b> button (or <kbd>N</kbd>) hides the opening names next to the moves if you want bare moves.</li>
+  <li><b>Names on moves</b>: the new button next to colours (or <kbd>N</kbd>) hides the opening names beside the moves in the tree, for bare moves. Your own lines, with nothing else around them, live in <b>Opening folders</b>.</li>
   <li><b>Opening folders</b> (the Folders button, or <kbd>F</kbd>): keep each opening’s lines in its own folder, see them as a tree, and practise them. Pick a line and press <b>Add to folder</b> to keep it.</li>
   <li><b>A quote on every named move</b>: hold the pointer on any name and the person behind it speaks: the player it is named after, whoever gave it its name, or the player who brought it in. Every quote is a real, sourced line of theirs.</li>
   <li><b>A new piece set and board</b>: hand-drawn Staunton pieces in ivory and charcoal on a classic tan and brown tournament board, the same set as TimeSkipChess. A checkmated king’s square turns red and a draw greys both kings’ squares, with the result on the kings.</li><li><b>Search on phones</b>: the toolbar now fits small screens. Search is the magnifier, and it opens across the top. Light and dark moved into Help.</li>
@@ -2544,13 +2544,7 @@ for(const n of NODES)if(n.tree==='m')n.allKids=n.kids;
    board's line (and what grows from where you are) come into the tree, and leave it again as soon as the board goes back
    (undo, start, a new game). REVEAL holds the master moves on the board's line. */
 let REVEAL=new Set();
-/* Playing moves on the board shows only the route played (ROUTE: the moves from the root to where the board is), not
-   every branch around it; clicking anywhere in the tree brings the whole tree back. */
-let ROUTE=null;
-function baseKids(n){return n.tree!=='m'?(n.base||(n.base=n.kids)):n.ext||!NAMED?n.allKids:n.allKids.filter(k=>!k.ext||REVEAL.has(k));}
-function applyNamed(){for(const n of NODES)if(n.tree==='m'||ROUTE||n.base){const k=baseKids(n);n.kids=ROUTE&&ROUTE.tree===n.tree?k.filter(c=>ROUTE.has(c)):k;}}
-function setRoute(t){const R=t?new Set():null;if(R){R.tree=t.tree;R.add(t);for(let m=t.parent;m;m=m.parent){R.add(m);m.open=true;}}
- if(!R&&!ROUTE)return false;ROUTE=R;applyNamed();return true;}
+function applyNamed(){for(const n of NODES)if(n.tree==='m'&&!n.ext)n.kids=NAMED?n.allKids.filter(k=>!k.ext||REVEAL.has(k)):n.allKids;}
 // a master move is in the tree when its first master ancestor (the one hanging off a named move) is on the board's line
 function inView(t){let m=t;while(m.ext&&m.parent&&m.parent.ext)m=m.parent;return !NAMED||!m.ext||REVEAL.has(m);}
 /* Attach the master moves: shortest paths first, so each one's parent is already there. Done in slices of a few
@@ -2881,7 +2875,7 @@ function posSan(u){const p=Chess.Pos.fromFEN(Chess.START),o=[];for(const x of u)
 
 // ================= inspect panel =================
 let BL=null,BK=0;
-function select(n,keep){if(!keep&&setRoute(null))relayout();tr.sel=n;draw();const p=$('panel');if(!n){p.classList.remove('on');setHash(null);miniDirty=true;return;}const was=p.classList.contains('on');p.classList.add('on');if(!was)miniDirty=true;
+function select(n,keep){tr.sel=n;draw();const p=$('panel');if(!n){p.classList.remove('on');setHash(null);miniDirty=true;return;}const was=p.classList.contains('on');p.classList.add('on');if(!was)miniDirty=true;
  const crumbs=[];for(let m=n;m;m=m.parent)crumbs.unshift(m);
  $('crumbs').innerHTML=crumbs.map(m=>'<button type="button" data-goto="'+m.id+'">'+esc(m.tree==='m'&&m.kind!=='root'?m.name:m.name)+'</button>').join('<span>›</span>');
  $('pTitle').textContent=titleOf(n);
@@ -2902,7 +2896,7 @@ function select(n,keep){if(!keep&&setRoute(null))relayout();tr.sel=n;draw();cons
  $('pMoves').innerHTML=mv;
  renderPuz(n);
  $('pKids').innerHTML=n.kids.length?'<h3>'+(n.tree==='m'?'Next moves':'Branches')+'</h3><ul>'+n.kids.map(k=>'<li><button type="button" data-goto="'+k.id+'">'+esc(k.name)+(k.tree==='m'&&k.lines.length?' <i>'+esc(mName(k))+'</i>':'')+'</button><small>'+(k.ext?k.ext.g.toLocaleString()+' games':k.count)+'</small></li>').join('')+'</ul>':'';
- $('pFold').hidden=!baseKids(n).length;$('pFold').textContent=n.open&&n.kids.length?'Fold branch':'Unfold branch';
+ $('pFold').hidden=!n.kids.length;$('pFold').textContent=n.open?'Fold branch':'Unfold branch';
  $('pSwap').textContent=n.tree==='n'?'Show in move tree':'Show in name tree';$('pSwap').hidden=n.kind==='root';
  $('pTsc').hidden=$('pCopy').hidden=$('pRep').hidden=!BL.length;
  if(!keep)TB=null;renderTail(keep?(TB||lineOf(n)):BL);renderTrans();drawBoard();setHash(n);mineRender(n);}
@@ -2969,14 +2963,14 @@ function drawBoard(){const c=$('board');if(!BL){c.getContext('2d').clearRect(0,0
  liveOverlay(c);const gs=boardGrades(c);liveInfo();$('bGrades').innerHTML=gs.slice().reverse().map(([j,G],n)=>'<span'+(n?' class="prev"':'')+'>'+TSC_GI.svg(G.g)+esc(gradeText(j,G))+'</span>').join('');
  const san=posSan(BL);$('bStep').textContent=BK?numbered(san.slice(BK-1,BK),BK-1):'Start';$('bPrev').disabled=$('bStart').disabled=BK<=0;$('bNext').disabled=$('bEnd').disabled=BK>=BL.length;
  $('pTsc').href='https://timeskipchess.github.io/#line='+(BK?BL.slice(0,BK):BL).join('.');}   // the line up to the move shown (all of it at the start)
-function stepBoard(d){if(!BL)return;BK=Math.max(0,Math.min(BL.length,BK+d));LV.sel=null;drawBoard();follow(true);}
+function stepBoard(d){if(!BL)return;BK=Math.max(0,Math.min(BL.length,BK+d));LV.sel=null;drawBoard();follow();}
 $('bPrev').onclick=()=>stepBoard(-1);$('bNext').onclick=()=>stepBoard(1);$('bStart').onclick=()=>stepBoard(-1e9);$('bEnd').onclick=()=>stepBoard(1e9);
 $('panel').addEventListener('click',e=>{const tk=e.target.closest('[data-tk]');if(tk){tailPlay(+tk.dataset.tk);return;}
  if(e.target.id==='tPlay'){if(TB){BL=TB;TB=null;BK=BL.length;drawBoard();}else tailPlay();return;}
  const g=e.target.closest('[data-goto]');if(g){const t=NODES[+g.dataset.goto];goTo(g.dataset.keep&&mode==='n'&&t.lines.length?t.lines[0].nnode:t);return;}
  const li=e.target.closest('[data-line]');if(li&&tr.sel){BL=tr.sel.lines[+li.dataset.line].uci;BK=BL.length;TB=null;renderTail(BL);$('pMoves').querySelectorAll('li').forEach(x=>x.classList.toggle('on',x===li));renderTrans();drawBoard();}});
 $('panel').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-line]'))e.target.click();});
-$('pFold').onclick=()=>{const S=tr.sel;if(!S||!baseKids(S).length)return;if(ROUTE){S.open=true;setRoute(null);relayout(S);select(S);return;}toggle(S);select(S);};
+$('pFold').onclick=()=>{const S=tr.sel;if(S&&S.kids.length){toggle(S);select(S);}};
 $('pSwap').onclick=()=>{if(tr.sel)setMode(mode==='n'?'m':'n',true);};
 $('pCopy').onclick=()=>{if(!BL||!BL.length)return;const t=numbered(posSan(BL));copyText(t).then(ok=>toast(ok?'Moves copied: '+t:'Copy is blocked here. The moves: '+t));};
 $('pPoster').onclick=()=>poster(tr.sel&&tr.sel.kids.length&&tr.sel.open?tr.sel:null);
@@ -2987,7 +2981,7 @@ $('pClose').onclick=()=>select(null);
    else the last place that was still on the named lines. Arrows and the list under the board are the named moves from
    the position shown. A named line has no promotions, so a pawn reaching the last rank becomes a queen. */
 const LV={sel:null,drag:null};
-function liveSet(on){document.body.classList.toggle('lv',on);if(!on&&setRoute(null))relayout();store.set('atlas_live',on);draw();}
+function liveSet(on){document.body.classList.toggle('lv',on);store.set('atlas_live',on);draw();}
 document.body.classList.toggle('lv',store.get('atlas_live',true));
 // the board is part of the tree: it sits left of the root and moves with it, at a size set by the window (see liveK)
 const LVW=330,liveShown=()=>document.body.classList.contains('lv'),LVEL=$('live');
@@ -3026,8 +3020,18 @@ function placeOf(uci,k){const u=uci.slice(0,k);if(!u.length)return {n:MROOT,exac
  if(same.length)return {n:same.slice().sort((a,b)=>(b.lines.length>0)-(a.lines.length>0)||b.count-a.count)[0],trans:true};
  for(let j=u.length-1;j>=0;j--){const r=placeOf(u,j);if(r.out==null)return {n:r.n,trans:r.trans,out:j};}
  return {n:MROOT,out:0};}
-function follow(play){if(!BL)return;const r=revealPath(),P=placeOf(BL,BK),t=mode==='m'?P.n:nodeFor(P.n,'n');
- if(t&&(t!==tr.sel||r||play)){const g=(play||ROUTE)&&setRoute(t),a=openPath(t);if(a||g||r)relayout();select(t,true);if(liveShown())liveCam(t);else focusNode(t,Math.min(V.s,1)||0.9);}}
+/* The tree grows from the move you play: everything below it opens up, a few moves deep (master moves included), so
+   each move sprouts its branches. What grew from the moves before closes again unless it is on your path, so the tree
+   stays readable around where you are instead of piling up. */
+const GROW_D=3,GROW_MAX=260;let GROWN=new Set();
+function grow(t){let ch=false;const keep=new Set();for(let m=t;m;m=m.parent)keep.add(m);
+ for(const m of GROWN)if(!keep.has(m)&&m.open){m.open=false;ch=true;}GROWN=new Set();
+ let level=[t],n=0;for(let d=0;d<GROW_D&&level.length;d++){const nx=[];
+  for(const m of level){if(!m.kids.length)continue;if(n+m.kids.length>GROW_MAX&&d>0)continue;if(!m.open){m.open=true;GROWN.add(m);ch=true;}n+=m.kids.length;nx.push(...m.kids);}
+  level=nx;}
+ return ch;}
+function follow(){if(!BL)return;const r=revealPath(),P=placeOf(BL,BK),t=mode==='m'?P.n:nodeFor(P.n,'n');
+ if(t&&(t!==tr.sel||r)){const a=openPath(t),g=grow(t);if(a||g||r)relayout();select(t,true);if(liveShown())liveCam(t);else focusNode(t,Math.min(V.s,1)||0.9);}}
 /* After a move on the board, the board stays on screen (it is what you are playing on) and the camera takes in the tree
    from the root up to the new place when it fits; deeper places sit off to the right along the highlighted path (the
    panel names them). The board keeps its size, so zooming out to fit the tree never shrinks it. */
@@ -3041,7 +3045,7 @@ function liveCam(t){const r=tr.root,k=liveK(),bw=LVW*k,AW=viewW(),left0=bw+liveG
  if(fit>=0.45){const left=bw+liveGap(fit)+30,lo=Math.min(0,B.y0-r.y),hi=Math.max(0,B.y1-r.y);flyTo(r.x,r.y,fit,left,H/2-(lo+hi)/2*fit,520);return;}  // the gap at the zoom we fly to, so the board ends where it was
  // a line too long to fit: a readable zoom on the latest moves, the root off to the left (the board waits at the edge)
  flyTo(t.x,(B.y0+B.y1)/2,0.8,Math.max(bw+200,Math.min(AW-260,AW-200-(B.x1-t.x)*0.8)),H/2,520);}
-function livePlay(u){if(!BL)BL=[];if(BL[BK]===u)BK++;else{BL=BL.slice(0,BK).concat(u);BK=BL.length;TB=null;}LV.sel=null;drawBoard();follow(true);}
+function livePlay(u){if(!BL)BL=[];if(BL[BK]===u)BK++;else{BL=BL.slice(0,BK).concat(u);BK=BL.length;TB=null;}LV.sel=null;drawBoard();follow();}
 const bc=$('board');
 function sqAt(e){const r=bc.getBoundingClientRect(),f=Math.floor((e.clientX-r.left)/r.width*8),rk=7-Math.floor((e.clientY-r.top)/r.height*8);return f<0||f>7||rk<0||rk>7?-1:rk*16+f;}
 const livePos=()=>posAfter(BL||[],BK).p;
@@ -3054,7 +3058,7 @@ function liveDrop(e){const d=LV.drag;LV.drag=null;if(!d)return;if(d.moved&&e.typ
 bc.addEventListener('pointerup',liveDrop);bc.addEventListener('pointercancel',liveDrop);
 $('lvNext').addEventListener('click',e=>{const b=e.target.closest('[data-lvu]');if(b)livePlay(b.dataset.lvu);});
 // the named moves from the position on the board (none once it has left the named lines)
-function liveKids(){const P=placeOf(BL||[],BK);return P.out==null?(baseKids(P.n).length||!P.n.allKids?baseKids(P.n):P.n.allKids).slice().sort((a,b)=>b.count-a.count||gamesOf(b)-gamesOf(a)):[];}
+function liveKids(){const P=placeOf(BL||[],BK);return P.out==null?(P.n.kids.length||!P.n.allKids?P.n.kids:P.n.allKids).slice().sort((a,b)=>b.count-a.count||gamesOf(b)-gamesOf(a)):[];}
 function arrow(x,S,u,w,col){const c=s=>[(s.charCodeAt(0)-97+.5)*S,(8-+s[1]+.5)*S],[x0,y0]=c(u.slice(0,2)),[x1,y1]=c(u.slice(2,4)),a=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0)-S*.18,hl=Math.min(S*.42,L*.5),hw=w*2.4;
  x.save();x.translate(x0,y0);x.rotate(a);x.fillStyle=col;x.beginPath();x.moveTo(S*.12,-w/2);x.lineTo(L-hl,-w/2);x.lineTo(L-hl,-hw/2);x.lineTo(L,0);x.lineTo(L-hl,hw/2);x.lineTo(L-hl,w/2);x.lineTo(S*.12,w/2);x.closePath();x.fill();x.restore();}
 function liveOverlay(c){const x=c.getContext('2d'),S=c.width/8,p=livePos(),sqXY=sq=>[(sq&7)*S,(7-(sq>>4))*S];
@@ -3444,7 +3448,7 @@ window.__atlas={MY,myTally,myPlace,sansToUci,myFromPgn,mineOpenDlg,NODES,LINES,T
   if(!counted){v=await call('hit','visitors');if(v!=null)try{localStorage.setItem('atlas_counted_v1','1');}catch(e){}}
   if(v==null)v=await call('get','visitors');show('visitors',v);show('loves',await call('get','loves'));},800);})();
 // CLICK ME on the logo: shown until What's new has been opened once for this update (bump UPDATE with each new item)
-(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-05d',K='atlas_whatsnew_v1';if(!b)return;
+(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-05e',K='atlas_whatsnew_v1';if(!b)return;
  let seen=false;try{seen=localStorage.getItem(K)===UPDATE;}catch(e){}
  if(seen){b.remove();return;}
  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{localStorage.setItem(K,UPDATE);}catch(x){}
