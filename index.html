@@ -279,7 +279,8 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
  <h2>Chess Atlas</h2><div class="small" id="helpStats"></div>
  <button type="button" class="pbtn phonly" id="hTheme" style="margin-top:10px">Light / dark</button>
  <section id="whatsNew" aria-label="What's new"><h3>What's new</h3><ul>
-<li><b>Studies</b>: a study’s <b>⋯</b> menu sets the side you play, so every folder in it opens from that side. In a drill, <b>◀ ▶</b> step back through the moves so far. A line’s <b>⋯</b> menu has <b>Practise this line</b>.</li>
+<li><b>My studies, six new things</b>: lines you have not named are listed as <b>Variant 1, 2…</b>; a chapter’s circle shows or hides its lines; each study has its own link (study <b>⋯</b> › <b>Copy link</b>); <b>Analyse</b> under the board opens the position on the TimeSkipChess board with Stockfish; <b>Drill shuffle chapters…</b> mixes the lines of the chapters you tick; and the bookmark button keeps a position under <b>Bookmarks</b> on My studies.</li>
+  <li><b>Studies</b>: a study’s <b>⋯</b> menu sets the side you play, so every folder in it opens from that side. In a drill, <b>◀ ▶</b> step back through the moves so far. A line’s <b>⋯</b> menu has <b>Practise this line</b>.</li>
   <li><b>Stop at the end of each line</b> (a switch in Practice and Drill shuffle): the drill waits when a line ends, and <b>Redo</b> tests you on that same line again before you go on.</li>
   <li><b>A bigger board you can size</b>: the board is about twice as big. Drag its bottom-right corner to make it any size; double-click the corner to put it back.</li>
   <li><b>Stockfish in the tree</b>: when Stockfish carries a line on past the named moves, its moves show in the tree as a dotted blue branch that follows the board. Play your own move anywhere along it and it becomes your branch.</li>
@@ -1186,6 +1187,8 @@ dialog.srp{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-wid
 .srp-f:hover{background:var(--panel2)}.srp-f.on{background:var(--panel2)}
 .srp-f .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
 .srp-f.on .nm{color:var(--text)}
+.srp-fx{flex:none;width:22px;height:22px;margin:0 -6px 0 -6px;border:0;border-radius:50%;background:none;display:grid;place-items:center;cursor:pointer;padding:0}.srp-fx:not(:disabled):hover{background:var(--line)}.srp-fx:focus-visible{outline:2px solid var(--acc)}.srp-fx:disabled{cursor:inherit}
+.srp-fx[aria-expanded=true] .srp-dot{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--acc)}
 .srp-dot{width:10px;height:10px;border-radius:50%;flex:none;border:1px solid #8a94a3}.srp-dot.w{background:#f4f1ea;border-color:#c9c3b6}.srp-dot.b{background:#1b1f25}
 .srp-cnt{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}.srp-cnt b{color:var(--acc);font-weight:600}
 .srp-dots{border:0;background:none;width:28px;height:28px;border-radius:8px;cursor:pointer;color:var(--muted);opacity:0;flex:none;display:grid;place-items:center}
@@ -1227,6 +1230,14 @@ dialog.srp{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-wid
 .srp-svg .hit{pointer-events:all;cursor:pointer}
 .srp-promo{position:absolute;z-index:8;width:12.5%;display:flex;flex-direction:column;background:var(--panel);border-radius:6px;box-shadow:var(--sh);overflow:hidden}
 .srp-promo button{border:0;background:none;aspect-ratio:1;padding:6%;cursor:pointer}.srp-promo button:hover{background:var(--panel2)}.srp-promo img{width:100%;height:100%;display:block}
+.srp-an{text-decoration:none;color:inherit}.srp-an[aria-disabled=true]{opacity:.45;pointer-events:none}
+.srp-mp{display:flex;flex-direction:column;gap:2px;padding:4px 10px;max-height:260px;overflow:auto}.srp-mp .srp-sw{padding:5px 0}.srp-mp .srp-sw span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srp-mp small{color:var(--muted);font-size:12px}.srp-mp .srp-sw:has(input:disabled){opacity:.5;cursor:default}.srp-mpb{padding:8px 10px 6px}
+.srp-bmb[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}.srp-bmb[aria-pressed=true] svg{fill:currentColor}.srp-hh h2 svg{width:22px;height:22px}
+.srp-bmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.srp-bmc{position:relative;display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel);cursor:pointer;transition:border-color .15s}.srp-bmc:hover,.srp-bmc:focus-visible{border-color:var(--acc);outline:none}
+.srp-bmc .srp-th{width:100%;height:auto;aspect-ratio:1}.srp-bmt{display:flex;flex-direction:column;min-width:0;padding-right:22px}.srp-bmt b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.srp-bmt small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srp-bmc .srp-dots{position:absolute;right:6px;bottom:8px;width:24px;height:24px}.srp-bmc:hover .srp-dots{opacity:1}
+@media(max-width:600px){.srp-bmg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 .srp-nav{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;max-width:100%}
 .srp-nav .srp-b.ic{width:38px}
 .srp-tr{font-size:12.5px;color:var(--muted);min-height:18px;text-align:center}
@@ -1381,6 +1392,8 @@ const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pieces=()=>H.pieces||window.TSC_PIECES||window.ATLAS_PIECES||{};
 const openings=()=>H.openings||window.TSC_OPENINGS||window.ATLAS_OPENINGS||[];
 const ICON={
+ bm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>',
+ ext:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
  pen:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
  dots:'<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></svg>',
@@ -1404,6 +1417,7 @@ function loadAll(){
  try{ix=raw?JSON.parse(raw):null;if(ix&&typeof ix!=='object')ix=null;}catch(e){ix=null;lsSet(KEY+':broken:index:'+Date.now(),raw);BROKEN=true;}
  IDX=Object.assign({v:1,order:[],cur:null,trash:[]},ix||{});
  if(!Array.isArray(IDX.order))IDX.order=[];if(!Array.isArray(IDX.trash))IDX.trash=[];
+ IDX.bm=(Array.isArray(IDX.bm)?IDX.bm:[]).filter(x=>x&&typeof x.f==='string'&&typeof x.k==='string');
  IDX.ui=Object.assign({arrows:true,graphH:230,tab:'moves',last:null,lastSide:'w'},IDX.ui||{});
  FO.clear();const ok=[];
  for(const id of IDX.order){if(FO.has(id))continue;const f=readF(id);if(f){FO.set(id,f);ok.push(id);}}
@@ -1423,6 +1437,10 @@ function fixStudies(){
  if(JSON.stringify(IDX.studies)!==before)saveIdx();
 }
 const stById=id=>IDX.studies.find(x=>x.id===id)||null;
+// each study has its own link, #/its-name-xxxxx (the last part is from its id, so a rename keeps old links working)
+const stSlug=st=>((st.name||'study').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'study')+'-'+st.id.slice(-5);
+const stByLink=v=>{v=String(v||'').toLowerCase();return IDX.studies.find(x=>stSlug(x)===v)||IDX.studies.find(x=>v.endsWith('-'+x.id.slice(-5).toLowerCase()))||null;};
+const stUrl=st=>(S.base||location.pathname+location.search)+'#/'+stSlug(st);
 const stOf=fid=>IDX.studies.find(x=>x.fids.includes(fid))||null;
 const curSt=()=>stById(IDX.study)||(fo&&stOf(fo.id))||null;
 const stFolders=st=>st?st.fids.map(id=>FO.get(id)).filter(Boolean):[];
@@ -1531,7 +1549,7 @@ function soloTop(leaf){let x=leaf;while(x._p&&x._p._p&&kids(x._p).length===1)x=x
 function pruneLine(f,leaf){const x=soloTop(leaf),p=x._p;if(!p)return;p.k.splice(p.k.indexOf(x),1);if(!p.k.length)delete p.k;
  for(const key of Object.keys(f.prac))if(key===x._key||key.startsWith(x._key+'.'))delete f.prac[key];}
 function fixCn(){if(!cn||!fo)return;let k=cn._key,n=null;for(;;k=k.slice(0,Math.max(0,k.lastIndexOf('.')))){n=fo._by.get(k);if(n||!k)break;}cn=n||fo.root;}
-function delLine(key){const n=fo&&fo._by.get(key);if(!n||!n._p)return;pushU();const t=lineTitle(n);pruneLine(fo,n);reindex(fo);saveF(fo);fixCn();S.lay=-1;renderAll();
+function delLine(key){const n=fo&&fo._by.get(key);if(!n||!n._p)return;pushU();const t=lineName(n);pruneLine(fo,n);reindex(fo);saveF(fo);fixCn();S.lay=-1;renderAll();
  toast('Deleted ‘'+t+'’.',[{t:'Undo',f:()=>undo()}]);}
 // undo: a stack of whole-folder snapshots, 60 deep
 function U(f){let u=UND.get(f.id);if(!u){u={u:[],r:[]};UND.set(f.id,u);}return u;}
@@ -1556,6 +1574,8 @@ function plyNo(ply,f){const s=stInfo(f),i=ply-1+(s.b?1:0);return{no:s.full+Math.
 function mover(ply,f){return plyNo(ply,f).w?'w':'b';}
 function lab(n,f,force){const q=plyNo(n._ply,f);return (q.w?q.no+'.':force===false?'':q.no+'…')+n.s;}
 function numbered(nodes,f){return nodes.map((n,i)=>{const q=plyNo(n._ply,f);return q.w?q.no+'.'+n.s:(i===0?q.no+'…'+n.s:n.s);}).join(' ');}
+// a line's name as the list shows it (its own name, or Variant N)
+function lineName(leaf,f){const l=linesOf(f||fo).find(x=>x.n===leaf);return l?l.t:lineTitle(leaf,f);}
 function lineTitle(leaf,f){
  f=f||fo;if(leaf.nm)return leaf.nm;const p=pathOf(leaf);if(!p.length)return 'Start';
  const o=opName(leaf,f);
@@ -1572,6 +1592,8 @@ function linesOf(f){
   for(const x of g){const px=pathOf(x.n);let best=0;
    for(const y of g){if(y===x)continue;const py=pathOf(y.n);let i=0;while(i<px.length&&i<py.length&&px[i]===py[i])i++;best=Math.max(best,i);}
    if(px[best])x.t+=' · '+lab(px[best],f);}}
+ // a line you haven't named is listed by number, in tree order (easier to track than long opening names); the opening name stays as its subtitle
+ out.forEach((x,i)=>{x.op=x.t;if(!x.n.nm)x.t='Variant '+(i+1);});
  def(f,'_lines',out);return out;
 }
 function hasMine(leaf,f){for(let x=leaf;x&&x._p;x=x._p)if(mover(x._ply,f)===f.side)return true;return false;}
@@ -1717,7 +1739,7 @@ function pgnOf(f){
 }
 // ---------- board (the window's own; the host's board is never touched)
 let fo=null,cn=null,PR=null;
-const S={view:'study',hq:'',newSt:false,edit:null,flip:false,lay:-1,exp:new Set(),noteU:false,newRow:false,newSide:null,renaming:false,bar:false,from:null,notes:true,stT:0,opener:null,pushed:false,big:false,sum:null};
+const S={fx:new Map(),view:'study',hq:'',newSt:false,edit:null,flip:false,lay:-1,exp:new Set(),noteU:false,newRow:false,newSide:null,renaming:false,bar:false,from:null,notes:true,stT:0,opener:null,pushed:false,big:false,sum:null};
 const BD={el:null,sqs:[],pc:new Map(),pos:null,legal:[],flip:null,sel:-1,last:null,marks:[],arrows:[],drag:null,promo:null,lp:0,input:true};
 const GLYPH={wK:'♔',wQ:'♕',wR:'♖',wB:'♗',wN:'♘',wP:'♙',bK:'♚',bQ:'♛',bR:'♜',bB:'♝',bN:'♞',bP:'♟'};
 const MC={G:'#15781b',R:'#c0392b',B:'#1d5fbf',Y:'#e68f00'};
@@ -1864,8 +1886,8 @@ function renderCursor(an){showCur(an);renderMoves();renderNotes();renderOp();ren
 function renderAll(an){
  if(!D)return;if(fo&&cn&&fo.last!==cn._key){fo.last=cn._key;pend.add(fo.id);schedule();}
  D.classList.toggle('light',H.theme&&H.theme()==='light');
- D.classList.toggle('home',S.view==='home');
- if(S.view==='home'){renderHome();return;}
+ D.classList.toggle('home',S.view==='home');syncUrl();
+ if(S.view==='home'){if(S.bm)renderBm();else renderHome();return;}
  D.dataset.tab=IDX.ui.tab||'moves';
  q('.srp-mem').hidden=!MEM;
  renderTop();renderLeft();
@@ -1892,17 +1914,19 @@ function renderTop(){
  const op=q('[data-a=open]');op.textContent=H.openLabel||'Open on board';op.hidden=!H.openLine||!fo;
 }
 function folderRow(f){
- const L=linesOf(f),due=dueCount(f),on=f===fo&&!!f;
- let h='<div class="srp-f'+(on?' on':'')+'" data-f="'+f.id+'" role="button" tabindex="0" aria-current="'+on+'"><span class="srp-dot '+f.side+'" title="'+(f.side==='w'?'You play White':'You play Black')+'"></span><span class="nm">'+esc(f.name)+'</span>'+
+ const L=linesOf(f),due=dueCount(f),on=f===fo&&!!f,open=fOpen(f)&&!!L.length,ph=isPhone();
+ let h='<div class="srp-f'+(on?' on':'')+'" data-f="'+f.id+'" role="button" tabindex="0" aria-current="'+on+'">'+(ph?'<span class="srp-dot '+f.side+'" title="'+(f.side==='w'?'You play White':'You play Black')+'"></span>':'<button type="button" class="srp-fx" data-fx="'+f.id+'" aria-expanded="'+open+'"'+(L.length?'':' disabled')+' aria-label="'+(open?'Hide':'Show')+' its lines" title="'+(f.side==='w'?'You play White':'You play Black')+(L.length?' · '+(open?'hide':'show')+' its lines':'')+'"><span class="srp-dot '+f.side+'"></span></button>')+'<span class="nm">'+esc(f.name)+'</span>'+
   '<span class="srp-cnt">'+L.length+(due?' · <b>'+due+' due</b>':'')+'</span><button type="button" class="srp-dots" data-fm="'+f.id+'" aria-label="Folder menu" title="Folder menu">'+ICON.dots+'</button></div>';
- if(on&&!isPhone())h+=linesHTML(f);
+ if(open&&!isPhone())h+=linesHTML(f);
  return h;
 }
+// a folder's lines show under it while it is the open folder; its circle shows or hides them by hand (kept until you open that folder again)
+function fOpen(f){return S.fx.has(f.id)?S.fx.get(f.id):f===fo;}
 const rin=(t,id,v,lbl)=>'<input class="srp-in srp-rin" data-rin="'+t+'|'+esc(id)+'" maxlength="80" value="'+esc(v)+'" aria-label="'+lbl+'">';
-function lineRow(f,l){const st=l.mine?lstate(f,l.key):null;
- if(S.edit&&S.edit.t==='ln'&&S.edit.id===l.key)return '<div class="srp-ln ed">'+rin('ln',l.key,l.n.nm||l.t,'Line name')+'</div>';
- return '<div class="srp-ln'+(cn&&cn._key===l.key?' on':'')+'" data-l="'+esc(l.key)+'" role="button" tabindex="0" title="'+esc(numbered(pathOf(l.n),f))+'"><span class="t">'+esc(l.t)+'</span>'+(st?'<span class="srp-pill '+st.s+'">'+st.t+'</span>':'')+
-  '<button type="button" class="srp-dots" data-lm="'+esc(l.key)+'" aria-label="Line menu" title="Rename or delete">'+ICON.dots+'</button></div>';}
+function lineRow(f,l){const st=l.mine?lstate(f,l.key):null,cur=f===fo;
+ if(cur&&S.edit&&S.edit.t==='ln'&&S.edit.id===l.key)return '<div class="srp-ln ed">'+rin('ln',l.key,l.n.nm||l.t,'Line name')+'</div>';
+ return '<div class="srp-ln'+(cur&&cn&&cn._key===l.key?' on':'')+'" data-l="'+esc(l.key)+'"'+(cur?'':' data-lf="'+f.id+'"')+' role="button" tabindex="0" title="'+esc((l.op!==l.t?l.op+'\n':'')+numbered(pathOf(l.n),f))+'"><span class="t">'+esc(l.t)+'</span>'+(st?'<span class="srp-pill '+st.s+'">'+st.t+'</span>':'')+
+  (cur?'<button type="button" class="srp-dots" data-lm="'+esc(l.key)+'" aria-label="Line menu" title="Rename or delete">'+ICON.dots+'</button>':'')+'</div>';}
 function linesHTML(f){return linesOf(f).map(l=>lineRow(f,l)).join('');}
 function renderLeft(){
  const L=q('.srp-left');let h='<div class="srp-rail"><button type="button" data-a="drawer" title="Folders" aria-label="Folders">'+ICON.folder.replace('<svg','<svg width="18" height="18"')+'</button>'+
@@ -1922,13 +1946,13 @@ function renderLeft(){
 }
 function bindRin(){const inp=D.querySelector('.srp-rin');if(!inp||inp.dataset.b)return;inp.dataset.b=1;
  const [t,id]=inp.dataset.rin.split('|');let done=false;
- const fin=ok=>{if(done)return;done=true;const v=inp.value;S.edit=null;if(ok){if(t==='st')renameSt(id,v);else{const n=fo&&fo._by.get(id);if(n&&v.trim()!==lineTitle(n))nameLine(n,v);}}if(t==='st')renderHome();else renderLeft();};
+ const fin=ok=>{if(done)return;done=true;const v=inp.value;S.edit=null;if(ok){if(t==='st')renameSt(id,v);else{const n=fo&&fo._by.get(id);if(n&&v.trim()!==lineName(n)&&v.trim()!==lineTitle(n))nameLine(n,v);}}if(t==='st')renderHome();else renderLeft();};
  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();fin(true);}else if(e.key==='Escape'){e.preventDefault();fin(false);}});
  inp.addEventListener('blur',()=>fin(true));setTimeout(()=>{inp.focus();inp.select();},0);}
 function lineMenu(key,anchor){const n=fo&&fo._by.get(key);if(!n)return;
  const l=linesOf(fo).find(x=>x.key===key),mine=!!(l&&l.mine);
- pop(anchor,[{t:'Practise this line',dis:!mine,title:mine?'Test yourself on just this line':'No moves of yours in this line yet',f:()=>{if(PR)prStop(true);S.from=null;prStart('one',null,key);}},{t:'Rename',f:()=>{S.edit={t:'ln',id:key};renderLeft();}},{sep:1},{t:'Delete line',dng:1,f:()=>delLine(key)}],{head:esc(lineTitle(n))});}
-function hlLines(){for(const e of D.querySelectorAll('.srp-ln[data-l]'))e.classList.toggle('on',!!cn&&e.dataset.l===cn._key);}
+ pop(anchor,[{t:'Practise this line',dis:!mine,title:mine?'Test yourself on just this line':'No moves of yours in this line yet',f:()=>{if(PR)prStop(true);S.from=null;prStart('one',null,key);}},{t:'Rename',f:()=>{S.edit={t:'ln',id:key};renderLeft();}},{sep:1},{t:'Delete line',dng:1,f:()=>delLine(key)}],{head:esc(lineName(n))+(n.nm?'':' · '+esc(lineTitle(n)))});}
+function hlLines(){for(const e of D.querySelectorAll('.srp-ln[data-l]:not([data-lf])'))e.classList.toggle('on',!!cn&&e.dataset.l===cn._key);}
 function renderOp(){
  const e=q('.srp-op');if(!fo){e.textContent='';return;}
  let t='';if(!fo.start){const o=opName(cn);if(o)t=o.eco+' · '+o.name+(o.past?' · '+pl(o.past,'move')+' past the book name':'');}
@@ -1941,11 +1965,33 @@ function renderOp(){
   if(o.length){const x=o[0],pp=pathOf(x);tr.innerHTML='Same position as '+esc(numbered(pp.slice(-4)))+(pp.length>4?'':'')+' · <button type="button" data-go="'+esc(x._key)+'">Go</button>';}}
  if(!PR&&!fo.root.k)tr.textContent='Play the first moves of your opening, or paste a PGN.';
 }
+// the position on the board, on the TimeSkipChess board in a new tab (moves from the start; a folder with its own start position goes as a game from there)
+function anUrl(n){const base=H.site==='tsc'&&/^https?:/.test(location.protocol)?location.origin+location.pathname:'https://timeskipchess.github.io/',u=uciOf(n);
+ return fo.start?base+'#game='+encodeURIComponent(fo.start.replace(/ /g,'_'))+'~'+u.join('.'):base+(u.length?'#line='+u.join('.'):'');}
+// ---------- bookmarks: positions you keep (a folder and the moves to it), all in one place on My studies
+const bmHas=(f,n)=>IDX.bm.some(x=>x.f===f.id&&x.k===n._key);
+function bmLive(){return IDX.bm.filter(x=>{const f=FO.get(x.f);return f&&x.k&&f._by.get(x.k);});}
+function bmToggle(){if(!fo)return;const n=PR?(PR.view||PR.node):cn;if(!n||!n._p)return;const i=IDX.bm.findIndex(x=>x.f===fo.id&&x.k===n._key);
+ if(i>=0){const old=IDX.bm.splice(i,1)[0];saveIdx();renderNav();toast('Bookmark removed.',[{t:'Undo',f:()=>{IDX.bm.splice(i,0,old);saveIdx();renderNav();}}],4000);return;}
+ IDX.bm.unshift({f:fo.id,k:n._key,t:now()});saveIdx();renderNav();toast('Bookmarked '+lab(n)+'. Find it under Bookmarks on My studies.',[],3500);}
+function thumbAt(n,f){let pos;try{pos=posOf(n,f);}catch(e){pos=Chess.Pos.fromFEN(Chess.START);}const flip=f.side==='b';let h='';
+ for(let i=0;i<64;i++){const r=i>>3,c=i&7,sq=flip?r*16+(7-c):(7-r)*16+c,p=pos.b[sq];h+='<i class="'+((r+c)&1?'d':'l')+'">'+(p?pcHTML(pcCode(p)):'')+'</i>';}
+ return '<div class="srp-th" aria-hidden="true">'+h+'</div>';}
+function renderBm(){const el=q('.srp-home'),L=bmLive();
+ let h='<div class="srp-hw"><div class="srp-hh"><button type="button" class="srp-b q" data-a="bmback">'+ICON.back+'<span>My studies</span></button><h2>'+ICON.bm+'Bookmarks</h2><span class="srp-sp"></span><button type="button" class="srp-b ic q" data-a="close" aria-label="Close" title="Close (Esc)">'+ICON.x+'</button></div>';
+ if(!L.length)h+='<div class="srp-hempty">'+ICON.bm.replace('<svg','<svg width="34" height="34"')+'<div>No bookmarks yet. In a study, press the bookmark button under the board to keep that position here,<br>so positions that look alike are easy to find and compare.</div></div>';
+ else h+='<div class="srp-bmg">'+L.map(x=>{const f=FO.get(x.f),n=f._by.get(x.k),st=stOf(f.id);
+  return '<div class="srp-bmc" data-bmo="'+esc(x.f+'|'+x.k)+'" role="button" tabindex="0" title="'+esc(numbered(pathOf(n),f))+'">'+thumbAt(n,f)+'<div class="srp-bmt"><b>'+esc(f.name)+'</b><small>'+(st&&st.name!==f.name?esc(st.name)+' · ':'')+esc(lab(n,f))+'</small></div>'+
+   '<button type="button" class="srp-dots" data-bmx="'+esc(x.f+'|'+x.k)+'" aria-label="Remove bookmark" title="Remove bookmark">'+ICON.x.replace('<svg','<svg width="14" height="14"')+'</button></div>';}).join('')+'</div>';
+ el.innerHTML=h+'</div>';}
+function bmOpen(v){const E=ent(v);if(!E.f||!E.f._by.get(E.key))return;const st=stOf(E.f.id);S.view='study';S.bm=false;if(st)IDX.study=st.id;setFolder(E.f,E.key);renderAll();G.v='';gLayout();gFollow(true);}
 function renderNav(){
  const nav=q('.srp-nav');if(!nav.dataset.b){nav.dataset.b=1;
   nav.innerHTML='<button type="button" class="srp-b ic" data-nv="first" aria-label="Start" title="Start (Home)">'+ICON.first+'</button><button type="button" class="srp-b ic" data-nv="prev" aria-label="Back" title="Back (←)">'+ICON.prev+'</button><button type="button" class="srp-b ic" data-nv="next" aria-label="Forward" title="Forward (→)">'+ICON.next+'</button><button type="button" class="srp-b ic" data-nv="last" aria-label="End of line" title="End of line (End)">'+ICON.last+'</button>'+
-   '<button type="button" class="srp-b ic" data-nv="flip" aria-label="Flip the board" title="Flip (F)">'+ICON.flip+'</button><button type="button" class="srp-b srp-hints" data-nv="hints" aria-pressed="true" title="Show the next moves as arrows (A)">Arrows</button><button type="button" class="srp-b" data-nv="board">From the board</button><button type="button" class="srp-b" data-nv="undo" title="Undo (Ctrl+Z)">'+ICON.undo+'Undo</button>';}
+   '<button type="button" class="srp-b ic" data-nv="flip" aria-label="Flip the board" title="Flip (F)">'+ICON.flip+'</button><button type="button" class="srp-b srp-hints" data-nv="hints" aria-pressed="true" title="Show the next moves as arrows (A)">Arrows</button><button type="button" class="srp-b" data-nv="board">From the board</button><button type="button" class="srp-b" data-nv="undo" title="Undo (Ctrl+Z)">'+ICON.undo+'Undo</button><button type="button" class="srp-b ic srp-bmb" data-nv="bm" aria-pressed="false" aria-label="Bookmark this position" title="Bookmark this position (B)">'+ICON.bm+'</button><a class="srp-b srp-an" data-nv="analyse" target="_blank" rel="noopener" title="Try other moves from here on the TimeSkipChess board, with Stockfish (opens a new tab; your folder is not changed)">'+ICON.ext+'Analyse</a>';}
  const ed=!PR&&!!fo,pat=PR&&(PR.view||PR.node);
+ {const m=nav.querySelector('[data-nv=bm]'),at=PR?pat:cn,on=!!(fo&&at&&bmHas(fo,at));m.disabled=!fo||!at||!at._p;m.setAttribute('aria-pressed',String(on));m.title=on?'Bookmarked: press to remove (B)':'Bookmark this position (B)';}
+ {const a=nav.querySelector('[data-nv=analyse]'),at=PR?pat:cn;if(fo&&at){a.href=anUrl(at);a.removeAttribute('aria-disabled');}else{a.removeAttribute('href');a.setAttribute('aria-disabled','true');}}
  for(const b of nav.querySelectorAll('[data-nv]')){const k=b.dataset.nv;
   if(PR&&(k==='first'||k==='prev'))b.disabled=!pat._p;else if(PR&&(k==='next'||k==='last'))b.disabled=!PR.view;
   else if(k==='first'||k==='prev')b.disabled=!ed||!cn._p;else if(k==='next'||k==='last')b.disabled=!ed||!kids(cn).length;else if(k==='undo')b.disabled=!ed||!U(fo).u.length;else if(k==='flip')b.disabled=!fo;else if(k==='hints'){b.disabled=!fo||!!PR;b.setAttribute('aria-pressed',String(!!IDX.ui.arrows));b.title=IDX.ui.arrows?'Arrows show the next moves. Turn off to recall them yourself (A)':'Arrows off: recall the next moves yourself. Turn on to see them (A)';}}
@@ -2020,7 +2066,7 @@ function renderHome(){
  const el=q('.srp-home'),v=S.hq.trim().toLowerCase();
  const L=IDX.studies.filter(st=>!v||st.name.toLowerCase().includes(v)||stFolders(st).some(f=>f.name.toLowerCase().includes(v)));
  let h='<div class="srp-hw"><div class="srp-hh"><h2>'+ICON.folder+'My studies</h2><span class="srp-sp"></span>'+
-  '<button type="button" class="srp-b q dsk" data-a="io">Import</button><button type="button" class="srp-b pri" data-a="newst">+<span> Create a study</span></button>'+
+  '<button type="button" class="srp-b q" data-a="bm" title="Positions you bookmarked">'+ICON.bm+'<span>Bookmarks'+(bmLive().length?' ('+bmLive().length+')':'')+'</span></button><button type="button" class="srp-b q dsk" data-a="io">Import</button><button type="button" class="srp-b pri" data-a="newst">+<span> Create a study</span></button>'+
   '<button type="button" class="srp-b ic q" data-a="close" aria-label="Close" title="Close (Esc)">'+ICON.x+'</button></div>';
  if(S.newSt)h+='<div class="srp-nst"><input class="srp-in srp-nsn" maxlength="60" placeholder="Study name, e.g. English" aria-label="Study name"><button type="button" class="srp-b pri" data-a="mkst">Create</button><button type="button" class="srp-b q" data-a="nost">Cancel</button></div>';
  if(!IDX.studies.length)h+='<div class="srp-hempty">'+ICON.folder.replace('<svg','<svg width="34" height="34"')+'<div>A study holds one opening: its folders, each with your lines.<br>'+
@@ -2034,7 +2080,7 @@ function renderHome(){
  const ns=el.querySelector('.srp-nsn');if(ns){if(nv)ns.value=nv;if(S.newSt==='focus'){S.newSt=true;setTimeout(()=>ns.focus(),0);}}
  bindRin();
 }
-function goHome(){if(PR)prStop(true);popClose();S.view='home';S.newRow=false;renderAll();setTimeout(()=>{const c=q('.srp-sc[data-st="'+(IDX.study||'')+'"]')||q('.srp-sc');if(c)c.focus({preventScroll:false});},0);}
+function goHome(){if(PR)prStop(true);popClose();S.view='home';S.bm=false;S.newRow=false;renderAll();setTimeout(()=>{const c=q('.srp-sc[data-st="'+(IDX.study||'')+'"]')||q('.srp-sc');if(c)c.focus({preventScroll:false});},0);}
 function openStudy(st){if(!st)return;S.view='study';S.hq='';IDX.study=st.id;const fs=stFolders(st);setFolder(fo&&fs.includes(fo)?fo:fs[0]||null);IDX.study=st.id;saveIdx();
  if(!fs.length)S.newRow='focus';renderAll();G.v='';gLayout();G.sx=G.sy=0;gFollow(true);}
 function createStudy(){const inp=q('.srp-nsn');const st=makeStudy(inp?inp.value:'');S.newSt=false;openStudy(st);status('Study made. Now make its first folder.',false,4000);}
@@ -2045,6 +2091,8 @@ function delStudy(st){const fs=stFolders(st),name=st.name,at=IDX.studies.indexOf
   for(const id of ids){const t=IDX.trash.find(x=>x.id===id);if(t){t.st=back.id;t.si=null;}restoreFolder(id);}saveIdx();renderAll();}}],8000);}
 function stMenu(st,anchor){const n=stFolders(st).length,sd=stSide(st),to=sd==='w'?'b':'w';
  pop(anchor,[{t:'Open',f:()=>openStudy(st)},{t:'Rename',f:()=>{S.edit={t:'st',id:st.id};renderHome();}},
+  multiItem(st),
+  {t:'Copy link',small:'#/'+stSlug(st),title:'A link that opens this study (on this device)',f:()=>copy(location.origin.replace(/^null$/,'')+stUrl(st)).then(()=>toast('Link copied.',[],2500))},
   {t:sd==='mix'?'You play both sides':sd==='w'?'You play White':'You play Black',small:sd==='mix'?'all White':'switch to '+(to==='w'?'White':'Black'),title:'Every folder in this study opens with the board from this side',f:()=>setStSide(st,sd==='mix'?'w':to)},{sep:1},{t:'Delete study',small:n?'and its '+pl(n,'folder'):'',dng:1,f:()=>delStudy(st)}],{head:esc(st.name)});}
 // a study's side: the side of its folders (set for all at once from the study menu); new folders in it start on that side
 function stSide(st){if(!st)return IDX.ui.lastSide||'w';const ss=new Set(stFolders(st).map(f=>f.side));return ss.size>1?'mix':ss.size?[...ss][0]:st.side||IDX.ui.lastSide||'w';}
@@ -2235,11 +2283,19 @@ function gEvents(){
  if(window.ResizeObserver)new ResizeObserver(()=>{if(D.open)gPaint();}).observe(q('.srp-graph'));
 }
 // ---------- practice
+// a queue entry is a line key in the open folder, or folderId|key when a drill runs over several chapters
+function ent(e){const i=e.indexOf('|');return i<0?{f:fo,key:e}:{f:FO.get(e.slice(0,i))||null,key:e.slice(i+1)};}
+function entOk(e){const E=ent(e);return !!(E.f&&E.f._by.get(E.key));}
+const qkey=k=>PR&&PR.fids?fo.id+'|'+k:k;
+const shuf=k=>{for(let i=k.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[k[i],k[j]]=[k[j],k[i]];}return k;};
+// keep the drill going while it moves to another chapter's line
+function swapFo(f){fo=f;IDX.cur=f.id;saveIdx();S.flip=false;S.exp.clear();S.lay=-1;cn=f._by.get(f.last)||f.root;}
 function prQueue(scope,from,one){
+ if(scope==='multi')return shuf((one||[]).map(id=>FO.get(id)).filter(Boolean).flatMap(f=>linesOf(f).filter(l=>l.mine).map(l=>f.id+'|'+l.key)));   // every line of the chosen chapters, mixed
  if(scope==='one')return one&&fo._by.get(one)?[one]:[];   // just this line
  const L=linesOf(fo).filter(l=>l.mine&&(!from||isAnc(from,l.n)));
  if(scope==='all')return L.map(l=>l.key);
- if(scope==='shuffle'){const k=L.map(l=>l.key);for(let i=k.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[k[i],k[j]]=[k[j],k[i]];}return k;}   // every line once, random order
+ if(scope==='shuffle')return shuf(L.map(l=>l.key));   // every line once, random order
  const due=L.filter(l=>lstate(fo,l.key).s==='due').sort((a,b)=>fo.prac[a.key].due-fo.prac[b.key].due),nw=L.filter(l=>!fo.prac[l.key]);
  return due.concat(nw).map(l=>l.key);
 }
@@ -2249,14 +2305,14 @@ function prBar(){if(!fo)return;if(PR){prStop();return;}S.sum=null;S.bar=!S.bar;i
 function prStart(scope,from,one){
  if(!fo)return;const queue=prQueue(scope,from,one);if(!queue.length){status(from?'No lines of yours after that move.':'Add at least one move of yours first.',true,3000);return;}
  S.bar=false;S.sum=null;S.scope=scope;S.from=from||null;
- PR={scope,from:from||null,one:one||null,queue,i:0,res:[],slips:0,rq:new Set(),node:fo.root,target:null,miss:0,here:0,between:false,paused:false,timer:0,missed:[],cap:'',capc:'',arrow:null,note:''};
+ PR={scope,from:from||null,one:one||null,fids:scope==='multi'?one:null,queue,i:0,res:[],slips:0,rq:new Set(),node:fo.root,target:null,miss:0,here:0,between:false,paused:false,timer:0,missed:[],cap:'',capc:'',arrow:null,note:''};
  if(isPhone()){IDX.ui.tab='moves';}prLine();
 }
 function prLine(){
  if(!PR)return;clearTimeout(PR.timer);
- while(PR.i<PR.queue.length&&!fo._by.get(PR.queue[PR.i]))PR.i++;
+ while(PR.i<PR.queue.length&&!entOk(PR.queue[PR.i]))PR.i++;
  if(PR.i>=PR.queue.length){prEnd();return;}
- PR.target=fo._by.get(PR.queue[PR.i]);PR.redo=PR.redoKey===PR.queue[PR.i];PR.redoKey=null;PR.node=fo.root;PR.view=null;PR.miss=0;PR.here=0;PR.between=false;PR.paused=false;PR.arrow=null;PR.note='';PR.last=null;
+ {const E=ent(PR.queue[PR.i]);if(E.f!==fo)swapFo(E.f);PR.target=fo._by.get(E.key);}PR.redo=PR.redoKey===PR.queue[PR.i];PR.redoKey=null;PR.node=fo.root;PR.view=null;PR.miss=0;PR.here=0;PR.between=false;PR.paused=false;PR.arrow=null;PR.note='';PR.last=null;
  S.flip=false;PR.cap=sideToMove(fo.root)===fo.side?'Your move.':'';PR.capc='';renderAll();prNext();
 }
 function toward(n,t){return kids(n).find(c=>c===t||isAnc(c,t));}
@@ -2293,7 +2349,7 @@ function prMove(u,slide){
   prNext();return true;
  }
  PR.miss++;PR.here++;PR.slips++;const exp=toward(PR.node,PR.target);
- if(exp&&!PR.missed.includes(exp._key))PR.missed.push(exp._key);
+ if(exp&&!PR.missed.includes(qkey(exp._key)))PR.missed.push(qkey(exp._key));
  const tmp=posOf(PR.node);tmp.make(m);bdDraw(tmp,{});
  PR.cap=PR.here>=2&&exp?'Your move here: '+exp.s:'Not in this folder. Try again.';PR.capc='no';
  if(PR.here>=2&&exp)PR.arrow=exp.m;
@@ -2301,15 +2357,15 @@ function prMove(u,slide){
  return true;
 }
 function prHint(){if(!PR||PR.between)return;const exp=toward(PR.node,PR.target);if(!exp||sideToMove(PR.node)!==fo.side)return;
- if(!PR.arrow){PR.miss++;PR.slips++;if(!PR.missed.includes(exp._key))PR.missed.push(exp._key);}PR.arrow=exp.m;PR.here=Math.max(PR.here,2);PR.cap='Your move here: '+exp.s;PR.capc='';prShow();}
+ if(!PR.arrow){PR.miss++;PR.slips++;if(!PR.missed.includes(qkey(exp._key)))PR.missed.push(qkey(exp._key));}PR.arrow=exp.m;PR.here=Math.max(PR.here,2);PR.cap='Your move here: '+exp.s;PR.capc='';prShow();}
 function prDone(){
- const key=PR.target._key,clean=PR.miss===0,t=now();
+ const key=PR.target._key,qk=qkey(key),clean=PR.miss===0,t=now();
  const r=Object.assign({step:-1,seen:0,miss:0},fo.prac[key]);
  if(!PR.redo){   // a redo is extra practice: the line's schedule stays as its first go set it
   if(clean){r.step=Math.min(r.step+1,5);r.due=startOfDay(t)+INT[r.step]*DAY;}else{r.step=0;r.due=t+10*60000;r.miss++;}
   r.seen++;r.t=t;fo.prac[key]=r;def(fo,'_lines',null);saveF(fo);}
- PR.res.push({key,ok:clean,miss:PR.miss,redo:PR.redo});
- if(!clean&&!PR.rq.has(key)){PR.queue.push(key);PR.rq.add(key);}
+ PR.res.push({key:qk,ok:clean,miss:PR.miss,redo:PR.redo});
+ if(!clean&&!PR.rq.has(qk)){PR.queue.push(qk);PR.rq.add(qk);}
  PR.between=true;PR.i++;PR.arrow=null;
  const days=clean?INT[r.step]:0;
  PR.chip=PR.redo?(clean?['ok','Clean','']:['no',pl(PR.miss,'slip'),'']):clean?['ok','Clean','Next: in '+pl(days,'day')]:PR.miss===1?['slip','1 slip','Next: in 10 min']:['no','Missed: back in 10 min',''];
@@ -2322,12 +2378,12 @@ function prRedo(){if(!PR||!PR.between||!PR.res.length)return;clearTimeout(PR.tim
  PR.queue.splice(PR.i,0,key);PR.redoKey=key;prLine();
 }
 function prEnd(){
- const res=PR.res,miss=PR.missed.slice(),scope=PR.scope,from=PR.from,one=PR.one;clearTimeout(PR.timer);PR=null;BD.input=true;
+ const res=PR.res,miss=PR.missed.slice(),scope=PR.scope,from=PR.from,one=PR.one,fs=PR.fids?PR.fids.map(id=>FO.get(id)).filter(Boolean):[fo];clearTimeout(PR.timer);PR=null;BD.input=true;
  const firsts=res.filter(r=>!r.redo),clean=firsts.filter(r=>r.ok).length;
  let next=null;const t=now();
- for(const l of linesOf(fo)){const r=fo.prac[l.key];if(l.mine&&r&&r.due>t&&(!next||r.due<next))next=r.due;}
+ for(const f of fs)for(const l of linesOf(f)){const r=f.prac[l.key];if(l.mine&&r&&r.due>t&&(!next||r.due<next))next=r.due;}
  let nx='';if(next){const dd=Math.round((startOfDay(next)-startOfDay(t))/DAY),end=endOfDay(next);
-  const cnt=linesOf(fo).filter(l=>l.mine&&fo.prac[l.key]&&fo.prac[l.key].due<=end).length;
+  const cnt=fs.reduce((c,f)=>c+linesOf(f).filter(l=>l.mine&&f.prac[l.key]&&f.prac[l.key].due<=end).length,0);
   nx=' Next review: '+(dd<=0?'later today':dd===1?'tomorrow':'in '+dd+' days')+', '+pl(cnt,'line')+'.';}
  const re=res.length-firsts.length;
  S.sum={text:pl(firsts.length,'line')+' · '+clean+' clean · '+(firsts.length-clean)+' missed'+(re?' · '+pl(re,'redo'):'')+'.'+nx,miss,scope,from,one};
@@ -2336,12 +2392,12 @@ function prEnd(){
 function prStop(silent){if(!PR)return;clearTimeout(PR.timer);if(!silent&&PR.res.length){prEnd();return;}PR=null;BD.input=true;if(!silent)renderAll();}
 function renderPP(){
  const box=q('.srp-pp');if(!fo)return;let h='';
- if(S.sum){h='<h3>'+(S.sum.scope==='shuffle'?'Drill shuffle':S.sum.scope==='one'?'This line':'Practice')+' done</h3><p>'+esc(S.sum.text)+'</p>'+(S.sum.miss.length?'<p>Missed moves:</p><div class="srp-row2">'+S.sum.miss.map(k=>{const n=fo._by.get(k);return n?'<button type="button" class="srp-chip" data-mk="'+esc(k)+'">'+esc(lab(n))+'</button>':'';}).join('')+'</div>':'')+
+ if(S.sum){h='<h3>'+(S.sum.scope==='shuffle'||S.sum.scope==='multi'?'Drill shuffle':S.sum.scope==='one'?'This line':'Practice')+' done</h3><p>'+esc(S.sum.text)+'</p>'+(S.sum.miss.length?'<p>Missed moves:</p><div class="srp-row2">'+S.sum.miss.map(k=>{const E=ent(k),n=E.f&&E.f._by.get(E.key);return n?'<button type="button" class="srp-chip" data-mk="'+esc(k)+'">'+esc(lab(n,E.f))+'</button>':'';}).join('')+'</div>':'')+
   '<div class="srp-row2"><button type="button" class="srp-b pri" data-pr="again">Practice again</button><button type="button" class="srp-b" data-pr="back">Back to folder</button></div>';}
  else if(PR){const n=PR.queue.length,i=Math.min(PR.i+(PR.between?0:1),n);
-  h='<h3>'+(PR.scope==='shuffle'?'Drill shuffle · Line '+i+' of '+n:PR.scope==='one'?'This line'+(n>1?' · try '+i+' of '+n:''):'Line '+i+' of '+n)+(PR.slips?' · '+pl(PR.slips,'slip'):'')+'</h3><div class="srp-pips">'+PR.queue.map((k,j)=>{const r=PR.res[j];return '<i class="'+(r?(r.ok?'ok':'no'):j===PR.i&&!PR.between?'now':'')+'"></i>';}).join('')+'</div>';
+  h='<h3>'+(PR.scope==='shuffle'||PR.scope==='multi'?'Drill shuffle · Line '+i+' of '+n:PR.scope==='one'?'This line'+(n>1?' · try '+i+' of '+n:''):'Line '+i+' of '+n)+(PR.slips?' · '+pl(PR.slips,'slip'):'')+'</h3><div class="srp-pips">'+PR.queue.map((k,j)=>{const r=PR.res[j];return '<i class="'+(r?(r.ok?'ok':'no'):j===PR.i&&!PR.between?'now':'')+'"></i>';}).join('')+'</div>';
   if(PR.from)h+='<span class="srp-chipx">Practising: after '+esc(lab(PR.from))+'<button type="button" data-pr="unscope" aria-label="Practise the whole folder">'+ICON.x.replace('<svg','<svg width="12" height="12"')+'</button></span>';
-  if(PR.target)h+='<p>'+esc(linesOf(fo).find(l=>l.n===PR.target)?.t||'')+'</p>';
+  if(PR.target){const l=linesOf(fo).find(l=>l.n===PR.target);if(l)h+='<p>'+(PR.fids?'<b>'+esc(fo.name)+'</b> · ':'')+esc(l.t)+(l.op!==l.t?' · '+esc(l.op):'')+'</p>';}
   if(PR.between&&PR.chip)h+='<span class="srp-res '+PR.chip[0]+'">'+esc(PR.chip[1])+(PR.chip[2]?'<small>'+esc(PR.chip[2])+'</small>':'')+'</span>';
   h+='<div class="srp-row2">'+(PR.between?'<button type="button" class="srp-b pri" data-pr="next" title="Space">Next line</button><button type="button" class="srp-b" data-pr="redo" title="R: this line again, now">Redo</button>'+(PR.paused||IDX.ui.stopEnd?'':'<button type="button" class="srp-b" data-pr="pause">Pause</button>'):'<button type="button" class="srp-b" data-pr="hint" title="H">Hint</button><button type="button" class="srp-b" data-pr="skip">Skip line</button>')+'<button type="button" class="srp-b q" data-pr="stop" title="Esc">Stop</button></div>';
   h+='<label class="srp-sw"><input type="checkbox" data-pr="notes"'+(S.notes?' checked':'')+'> Show my notes after each move</label>'+'<label class="srp-sw"><input type="checkbox" data-pr="stopend"'+(IDX.ui.stopEnd?' checked':'')+'> Stop at the end of each line</label>';}
@@ -2401,10 +2457,21 @@ function toast(t,acts,ms){
  TO.classList.add('on');clearTimeout(toT);toT=setTimeout(()=>TO.classList.remove('on'),ms||6000);
 }
 // ---------- menus
+// Drill shuffle over several chapters: tick the chapters, then Practise; their lines are mixed into one drill
+function multiItem(st){const fs=stFolders(st).filter(f=>linesOf(f).some(l=>l.mine));
+ return {t:'Drill shuffle chapters…',small:fs.length>1?pl(fs.length,'chapter'):'',dis:!fs.length,keep:1,title:'Pick chapters; every line of yours in them, mixed',f:()=>multiPick(st)};}
+function multiPick(st){const box=POP.el,fs=stFolders(st),n=f=>linesOf(f).filter(l=>l.mine).length;
+ box.innerHTML='<div class="srp-ph">Drill shuffle: pick chapters</div><div class="srp-mp">'+fs.map(f=>'<label class="srp-sw"'+(n(f)?'':' title="No moves of yours in it yet"')+'><input type="checkbox" value="'+f.id+'"'+(n(f)?' checked':' disabled')+'><span>'+esc(f.name)+'</span><small>'+pl(n(f),'line')+'</small></label>').join('')+
+  '</div><div class="srp-row2 srp-mpb"><button type="button" class="srp-b pri" data-mp="go">Practise</button><button type="button" class="srp-b q" data-mp="all">All</button><button type="button" class="srp-b q" data-mp="none">None</button></div>';
+ const ch=()=>[...box.querySelectorAll('.srp-mp input:checked')].map(x=>x.value),upd=()=>{const k=ch(),t=k.reduce((c,id)=>c+n(FO.get(id)),0),g=box.querySelector('[data-mp=go]');g.disabled=!t;g.textContent=t?'Practise '+pl(t,'line'):'Practise';};
+ box.addEventListener('change',upd);upd();(box.querySelector('.srp-mp input:not(:disabled)')||box).focus();
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-mp]');if(!b)return;e.stopPropagation();const a=b.dataset.mp;
+  if(a==='all'||a==='none'){for(const x of box.querySelectorAll('.srp-mp input:not(:disabled)'))x.checked=a==='all';upd();return;}
+  const ids=ch();if(!ids.length)return;popClose();if(PR)prStop(true);S.view='study';IDX.study=st.id;setFolder(FO.get(ids[0]));S.from=null;renderAll();prStart('multi',null,ids);});}
 function folderMenu(f,anchor){
  const fs=stOf(f.id),a=fs?fs.fids:[f.id],i=a.indexOf(f.id);
  pop(anchor,[{t:'Rename',f:()=>{if(f!==fo){setFolder(f);renderAll();}startRename();}},{t:'Switch side',small:f.side==='w'?'to Black':'to White',f:()=>{if(f!==fo){setFolder(f);}setSide(f.side==='w'?'b':'w');}},
-  {t:'Drill shuffle',small:pl(linesOf(f).filter(l=>l.mine).length,'line'),dis:!linesOf(f).some(l=>l.mine),title:'Every line of yours once, in random order',f:()=>{if(f!==fo)setFolder(f);if(PR)prStop(true);S.from=null;prStart('shuffle');}},{sep:1},
+  {t:'Drill shuffle',small:pl(linesOf(f).filter(l=>l.mine).length,'line'),dis:!linesOf(f).some(l=>l.mine),title:'Every line of yours once, in random order',f:()=>{if(f!==fo)setFolder(f);if(PR)prStop(true);S.from=null;prStart('shuffle');}},...(stOf(f.id)&&stFolders(stOf(f.id)).length>1?[multiItem(stOf(f.id))]:[]),{sep:1},
   {t:'Duplicate',f:()=>dupFolder(f)},{t:'Export PGN',f:()=>download(slug(f.name)+'.pgn',pgnOf(f),'application/x-chess-pgn')},
   {t:'Move up',dis:i<=0,f:()=>moveFolder(f,-1)},{t:'Move down',dis:i>=a.length-1,f:()=>moveFolder(f,1)},{t:'Move to study…',f:()=>studyMenu(f,anchor)},{sep:1},{t:'Delete',dng:1,f:()=>delFolder(f)}]);
 }
@@ -2544,7 +2611,7 @@ function onKey(e){
   if(l==='z'&&!PR){e.preventDefault();undo(e.shiftKey);return;}if(l==='y'&&!PR){e.preventDefault();undo(true);return;}return;}
  if(e.altKey||!fo)return;
  let done=true;
- if(PR){if(k==='h'||k==='H')prHint();else if(k===' '){if(PR.between)prLine();}else if(k==='r'||k==='R'){if(PR.between)prRedo();}else if(k==='ArrowLeft')prNav('prev');else if(k==='ArrowRight')prNav('next');else if(k==='Home')prNav('first');else if(k==='End')prNav('last');else done=false;if(done)e.preventDefault();return;}
+ if(PR){if(k==='h'||k==='H')prHint();else if(k===' '){if(PR.between)prLine();}else if(k==='r'||k==='R'){if(PR.between)prRedo();}else if(k==='ArrowLeft')prNav('prev');else if(k==='ArrowRight')prNav('next');else if(k==='Home')prNav('first');else if(k==='End')prNav('last');else if(k==='b'||k==='B')bmToggle();else done=false;if(done)e.preventDefault();return;}
  if(k==='ArrowLeft'){if(cn._p)go(cn._p);}
  else if(k==='ArrowRight'){if(kids(cn).length)go(cn.k[0],[[nSq(cn.k[0].m.slice(0,2)),nSq(cn.k[0].m.slice(2,4))]]);}
  else if(k==='ArrowUp'||k==='ArrowDown'){if(cn._p){const a=cn._p.k,i=a.indexOf(cn)+(k==='ArrowUp'?-1:1);if(a[i])go(a[i]);}}
@@ -2552,6 +2619,7 @@ function onKey(e){
  else if(k==='End'){let n=cn;while(n.k&&n.k.length)n=n.k[0];go(n);}
  else if(k==='Delete'||k==='Backspace'){if(cn._p)delFrom(cn);}
  else if(k==='f'||k==='F'){S.flip=!S.flip;showCur();}
+ else if(k==='b'||k==='B')bmToggle();
  else if(k==='a'||k==='A')setArrows(!IDX.ui.arrows);
  else if(k==='n'||k==='N'){e.preventDefault();if(isPhone()){IDX.ui.tab='moves';D.dataset.tab='moves';}q('.srp-ta').focus();}
  else if(k==='/'){e.preventDefault();if(isPhone()){IDX.ui.tab='moves';D.dataset.tab='moves';}q('.srp-type').focus();}
@@ -2599,7 +2667,7 @@ function build(){
  D.addEventListener('keyup',e=>e.stopPropagation());
  D.addEventListener('cancel',e=>{e.preventDefault();if(performance.now()-(S.escAt||0)>80)escRoute();});
  D.addEventListener('click',onClick);
- D.addEventListener('dblclick',e=>{if(S.view==='home')return;const r=e.target.closest('.srp-f[data-f]');if(r&&!e.target.closest('[data-fm]')){const f=FO.get(r.dataset.f);if(f!==fo){setFolder(f);renderAll();}startRename();}});
+ D.addEventListener('dblclick',e=>{if(S.view==='home')return;const r=e.target.closest('.srp-f[data-f]');if(r&&!e.target.closest('[data-fm],[data-fx]')){const f=FO.get(r.dataset.f);if(f!==fo){setFolder(f);renderAll();}startRename();}});
  D.addEventListener('contextmenu',e=>{const m=e.target.closest('[data-p]');if(m&&fo){e.preventDefault();nodeMenu(fo._by.get(m.dataset.p),{x:e.clientX,y:e.clientY});}
   else if(e.target.closest('.srp-bd'))e.preventDefault();});
  let lpT=0;D.addEventListener('pointerdown',e=>{const m=e.target.closest('[data-p]');if(!m||e.pointerType!=='touch')return;const x=e.clientX,y=e.clientY;clearTimeout(lpT);
@@ -2611,7 +2679,7 @@ function build(){
  const ty=q('.srp-type');ty.addEventListener('input',typeCaption);ty.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();typeCommit();}});
  D.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('srp-nfn')){e.preventDefault();createFolder();}
   else if(e.key==='Enter'&&e.target.classList.contains('srp-nsn')){e.preventDefault();createStudy();}
-  else if((e.key==='Enter'||e.key===' ')&&e.target.matches('.srp-f[data-f],.srp-ln[data-l],.srp-sc[data-st]')){e.preventDefault();e.target.click();}});
+  else if((e.key==='Enter'||e.key===' ')&&e.target.matches('.srp-f[data-f],.srp-ln[data-l],.srp-sc[data-st],.srp-bmc[data-bmo]')){e.preventDefault();e.target.click();}});
  D.addEventListener('change',e=>{const p=e.target.closest('[data-pr]');if(p&&p.type==='checkbox')prClick(p.dataset.pr,p);});
  D.addEventListener('paste',e=>{e.stopPropagation();if(e.target.closest&&e.target.closest('input,textarea'))return;const t=(e.clipboardData||window.clipboardData).getData('text');if(t&&t.trim()){e.preventDefault();importText(t);}});
  D.addEventListener('dragover',e=>{e.preventDefault();e.stopPropagation();});
@@ -2628,23 +2696,28 @@ function onClick(e){
   else if(a==='create')createFolder();else if(a==='prac')prBar();else if(a==='open')openOnBoard();
   else if(a==='io')ioMenu(b);else if(a==='more')moreMenu(b);else if(a==='backup')download('opening-folders-'+isoDay()+'.json',exportAll(),'application/json');
   else if(a==='drawer')q('.srp-left').classList.toggle('drawer');else if(a==='fit')gFit();
+  else if(a==='bm'){S.bm=true;renderAll();}else if(a==='bmback'){S.bm=false;renderAll();}
   else if(a==='home')goHome();else if(a==='newst'){S.newSt='focus';renderHome();}else if(a==='mkst')createStudy();else if(a==='nost'){S.newSt=false;renderHome();}
   return;}
  if((b=t.closest('[data-side]'))){setSide(b.dataset.side);return;}
  if((b=t.closest('[data-ns]'))){S.newSide=b.dataset.ns;for(const x of D.querySelectorAll('[data-ns]'))x.setAttribute('aria-pressed',String(x===b));return;}
  if((b=t.closest('[data-fm]'))){e.stopPropagation();folderMenu(FO.get(b.dataset.fm),b);return;}
  if((b=t.closest('[data-lm]'))){e.stopPropagation();lineMenu(b.dataset.lm,b);return;}
+ if((b=t.closest('[data-bmx]'))){e.stopPropagation();const v=b.dataset.bmx,i=IDX.bm.findIndex(x=>x.f+'|'+x.k===v);if(i>=0){const old=IDX.bm.splice(i,1)[0];saveIdx();renderAll();toast('Bookmark removed.',[{t:'Undo',f:()=>{IDX.bm.splice(i,0,old);saveIdx();renderAll();}}],4000);}return;}
+ if((b=t.closest('[data-bmo]'))){bmOpen(b.dataset.bmo);return;}
  if((b=t.closest('[data-stm]'))){e.stopPropagation();stMenu(stById(b.dataset.stm),b);return;}
  if(t.closest('.srp-rin'))return;
  if((b=t.closest('[data-st]'))){openStudy(stById(b.dataset.st));return;}
- if((b=t.closest('[data-f]'))){const f=FO.get(b.dataset.f);if(f&&f!==fo){setFolder(f);renderAll();}q('.srp-left').classList.remove('drawer');if(b.closest('.srp-rail')&&f)q('.srp-left').classList.remove('drawer');return;}
- if((b=t.closest('[data-l]'))){const n=fo&&fo._by.get(b.dataset.l);if(n){go(n);renderLeft();}return;}
+ if((b=t.closest('[data-fx]'))){e.stopPropagation();const f=FO.get(b.dataset.fx);if(f){S.fx.set(f.id,!fOpen(f));renderLeft();}return;}
+ if((b=t.closest('[data-f]'))){const f=FO.get(b.dataset.f);if(f)S.fx.delete(f.id);if(f&&f!==fo){setFolder(f);renderAll();}else if(f)renderLeft();q('.srp-left').classList.remove('drawer');if(b.closest('.srp-rail')&&f)q('.srp-left').classList.remove('drawer');return;}
+ if((b=t.closest('[data-l]'))){if(b.dataset.lf){if(PR){status('Stop the drill first to open another chapter.',false,3000);return;}const f=FO.get(b.dataset.lf);if(f&&f._by.get(b.dataset.l)){setFolder(f,b.dataset.l);renderAll();}return;}const n=fo&&fo._by.get(b.dataset.l);if(n){go(n);renderLeft();}return;}
  if((b=t.closest('[data-restore]'))){const g=restoreFolder(b.dataset.restore);if(g){setFolder(g);renderAll();status('Restored ‘'+g.name+'’.',false,3000);}return;}
  if((b=t.closest('[data-x]'))){S.exp.add(b.dataset.x);renderMoves();return;}
  if((b=t.closest('[data-p]'))){const n=fo&&fo._by.get(b.dataset.p);if(n&&!PR)go(n);else if(n&&PR&&(n===PR.node||isAnc(n,PR.node))){PR.view=n===PR.node?null:n;prShow();renderMoves();}return;}
  if((b=t.closest('[data-go]'))){const n=fo&&fo._by.get(b.dataset.go);if(n)go(n);return;}
- if((b=t.closest('[data-mk]'))){const n=fo&&fo._by.get(b.dataset.mk);S.sum=null;if(n){cn=n;renderAll();}return;}
+ if((b=t.closest('[data-mk]'))){const E=ent(b.dataset.mk),n=E.f&&E.f._by.get(E.key);S.sum=null;if(n){if(E.f!==fo)setFolder(E.f,E.key);cn=n;renderAll();}return;}
  if((b=t.closest('[data-nv]'))){const a=b.dataset.nv;if(!fo||b.disabled)return;
+  if(a==='bm'){bmToggle();return;}
   if(PR&&(a==='first'||a==='prev'||a==='next'||a==='last')){prNav(a);return;}
   if(a==='first')go(fo.root);else if(a==='prev'){if(cn._p)go(cn._p);}else if(a==='next'){if(kids(cn).length)go(cn.k[0],[[nSq(cn.k[0].m.slice(0,2)),nSq(cn.k[0].m.slice(2,4))]]);}
   else if(a==='last'){let n=cn;while(n.k&&n.k.length)n=n.k[0];go(n);}else if(a==='flip'){S.flip=!S.flip;showCur2();}else if(a==='hints')setArrows(!IDX.ui.arrows);else if(a==='board')fromBoard();else if(a==='undo')undo();return;}
@@ -2656,7 +2729,7 @@ function ensure(){if(!loaded){probe();loadAll();if(!fo){fo=FO.get(IDX.cur)||FO.g
 function memShow(){if(D)q('.srp-mem').hidden=false;}
 function open(o){
  ensure();o=o||{};
- if(D&&D.open){if(o.folder&&FO.get(o.folder)){S.view='study';setFolder(FO.get(o.folder),o.path);renderAll();}else if(o.home)goHome();return;}
+ if(D&&D.open){if(o.folder&&FO.get(o.folder)){S.view='study';setFolder(FO.get(o.folder),o.path);renderAll();}else if(o.home)goHome();else if(o.link){const st=stByLink(o.link);if(st)openStudy(st);}return;}
  if(!D)build();
  S.view=o.folder||o.study===false?'study':'home';S.hq='';S.newSt=false;
  if(o.folder&&FO.get(o.folder))setFolder(FO.get(o.folder),o.path);
@@ -2665,25 +2738,41 @@ function open(o){
  S.opener=document.activeElement;D.style.setProperty('--gh',(IDX.ui.graphH||170)+'px');
  for(const x of D.querySelectorAll('.srp-tabs [data-tab]'))x.setAttribute('aria-selected',String(x.dataset.tab===(IDX.ui.tab||'moves')));
  D.showModal();S.ovf=[document.documentElement.style.overflow,document.body.style.overflow];document.documentElement.style.overflow=document.body.style.overflow='hidden';
- try{history.pushState({srp:1},'',H.homeUrl||location.href);S.pushed=true;}catch(e){S.pushed=false;}
+ S.base=H.homeUrl||location.pathname+location.search;
+ if(o.link)try{history.replaceState(history.state,'',location.pathname+location.search);}catch(e){}   // Back leaves the study for the page, not for the same link
+ try{history.pushState({srp:1},'',S.base);S.pushed=true;}catch(e){S.pushed=false;}
+ if(o.link){const st=stByLink(o.link);if(st){openStudy(st);return;}S.view='home';renderAll();toast('That study is not on this device. Studies are kept in this browser; use Export · Import to move them.',[],7000);return;}
  renderAll();G.v='';gLayout();G.sx=G.sy=0;gFollow(true);
  if(BROKEN){BROKEN=false;status('One folder could not be read; a copy was kept.',true,8000);}
  if(S.view==='home')setTimeout(()=>{const c=q('.srp-sc[data-st="'+(IDX.study||'')+'"]')||q('.srp-sc')||q('.srp-home [data-a=newst]');if(c)c.focus({preventScroll:true});},0);
  else if(!fo){setTimeout(()=>{const b=q('.srp-emptyc [data-a=newf]');if(b)b.focus();},0);}
 }
 function doClose(){
- if(!D||!D.open)return;flush();if(PR)prStop(true);popClose();if(G.tip)G.tip.hidden=true;if(S.renaming&&S.finRename)S.finRename(true);
+ if(!D||!D.open)return;S.bm=false;S.closedAt=performance.now();flush();if(PR)prStop(true);popClose();if(G.tip)G.tip.hidden=true;if(S.renaming&&S.finRename)S.finRename(true);
  q('.srp-left').classList.remove('drawer');S.bar=false;S.sum=null;
  D.close();document.documentElement.style.overflow=(S.ovf||[])[0]||'';document.body.style.overflow=(S.ovf||[])[1]||'';const o=S.opener;S.opener=null;if(o&&o.focus&&document.contains(o))try{o.focus({preventScroll:true});}catch(e){}
 }
 function close(){
  if(!D||!D.open)return;
  if(S.pushed&&history.state&&history.state.srp){S.pushed=false;doClose();history.back();return;}
- S.pushed=false;doClose();
+ S.pushed=false;doClose();stripLink();
 }
-addEventListener('popstate',()=>{if(D&&D.open&&S.pushed){S.pushed=false;doClose();}});
+const stripLink=()=>{if(linkOf())try{history.replaceState(history.state,'',location.pathname+location.search);}catch(e){}};
+addEventListener('popstate',()=>{if(D&&D.open&&S.pushed){
+  // a study link typed into the address is a new page step, not Back: open that study and keep the window
+  const l=linkOf();if(l&&!(history.state&&history.state.srp)){try{history.replaceState({srp:1},'',location.href);}catch(e){}const st=stByLink(l);if(st)openStudy(st);return;}
+  S.pushed=false;doClose();}if(!(D&&D.open)&&performance.now()-(S.closedAt||-1e9)<1000)stripLink();});
 // ---------- api
-function init(h){Object.assign(H,h||{});if(D&&D.open)renderAll();}
+// while the window is open the address shows where you are: My studies, or a study's own link
+function syncUrl(){if(!S.pushed||!D||!D.open)return;const st=S.view==='study'&&curSt(),u=st?stUrl(st):S.base;
+ if(location.pathname+location.search+location.hash!==u)try{history.replaceState(history.state,'',u);}catch(e){}}
+function linkOf(h){const m=/^#\/([a-z0-9-]{3,80})$/i.exec(h==null?location.hash:h);return m?m[1]:null;}
+const LINK0=linkOf();   // read before the host page starts using the address for its own things
+let linked=false;
+addEventListener('hashchange',()=>{const l=linkOf();if(!l||!loaded||performance.now()-(S.closedAt||-1e9)<1000)return;if(D&&D.open){try{history.replaceState({srp:1},'',location.href);}catch(e){}S.pushed=true;}open({link:l});});
+function init(h){Object.assign(H,h||{});if(D&&D.open)renderAll();
+ // opened with a study's link: open it once the page has started (and any start-up cover is gone)
+ if(!linked&&(linkOf()||LINK0)){linked=true;const t0=Date.now(),go=()=>{const l=linkOf()||LINK0;if(!l)return;if(document.getElementById('boot')&&Date.now()-t0<30000){setTimeout(go,200);return;}open({link:l});};setTimeout(go,0);}}
 function addLine(uci,o){
  ensure();o=o||{};const line={start:o.start&&o.start!==Chess.START?normFen(o.start):null,uci:(uci||[]).slice()};
  if(!line.uci.length){toast('Pick a line first.');return;}
@@ -3729,7 +3818,7 @@ if(window.SITE_REP)SITE_REP.init({site:'atlas',
   if(mode!=='m')setMode('m');goTo(n);BL=uci.slice();BK=uci.length;TB=null;drawBoard();
   if(k<uci.length)toast('Shown up to move '+k+'. The rest is past the tree, on the board.');return true;}});
 // /my-openings/ (and /my-studies/) land here as ?my-openings: open My studies over the atlas
-if(window.SITE_REP&&/[?&]my-(openings|studies)(&|=|$)/.test(location.search)){try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}setTimeout(()=>SITE_REP.open(),0);}
+if(window.SITE_REP&&/[?&]my-(openings|studies)(&|=|$)/.test(location.search)){try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}if(!/^#\//.test(location.hash))setTimeout(()=>SITE_REP.open(),0);}   // a study's own link (#/name-xxxxx) is opened by the studies window itself
 window.__atlas={MY,myTally,myPlace,sansToUci,myFromPgn,mineOpenDlg,NODES,LINES,TREES,NROOT,MROOT,KEYS,get V(){return V;},get mode(){return mode;},select,fit,relayout,toggle,openPath,goTo,setMode,mnodeAt,parseSan,poster,quizOpen,dailyOpen,dailySet,dayNo,nodeFor,hit:(x,y)=>hit(x,y)};
 })();
 // NEW sticker on How it ends (2026-12-04h; the ones on Your games and the TimeSkipChess link retired): until the first use
@@ -3762,7 +3851,7 @@ window.__atlas={MY,myTally,myPlace,sansToUci,myFromPgn,mineOpenDlg,NODES,LINES,T
   if(!counted){v=await call('hit','visitors');if(v!=null)try{localStorage.setItem('atlas_counted_v1','1');}catch(e){}}
   if(v==null)v=await call('get','visitors');show('visitors',v);show('loves',await call('get','loves'));},800);})();
 // CLICK ME on the logo: shown until What's new has been opened once for this update (bump UPDATE with each new item)
-(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-05q',K='atlas_whatsnew_v1';if(!b)return;
+(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-06a',K='atlas_whatsnew_v1';if(!b)return;
  let seen=false;try{seen=localStorage.getItem(K)===UPDATE;}catch(e){}
  if(seen){b.remove();return;}
  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{localStorage.setItem(K,UPDATE);}catch(x){}
