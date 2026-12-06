@@ -279,7 +279,8 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
  <h2>Chess Atlas</h2><div class="small" id="helpStats"></div>
  <button type="button" class="pbtn phonly" id="hTheme" style="margin-top:10px">Light / dark</button>
  <section id="whatsNew" aria-label="What's new"><h3>What's new</h3><ul>
-<li><b>Stop at the end of each line</b> (a switch in Practice and Drill shuffle): the drill waits when a line ends, and <b>Redo</b> tests you on that same line again before you go on.</li>
+<li><b>Studies</b>: a study’s <b>⋯</b> menu sets the side you play, so every folder in it opens from that side. In a drill, <b>◀ ▶</b> step back through the moves so far. A line’s <b>⋯</b> menu has <b>Practise this line</b>.</li>
+  <li><b>Stop at the end of each line</b> (a switch in Practice and Drill shuffle): the drill waits when a line ends, and <b>Redo</b> tests you on that same line again before you go on.</li>
   <li><b>A bigger board you can size</b>: the board is about twice as big. Drag its bottom-right corner to make it any size; double-click the corner to put it back.</li>
   <li><b>Stockfish in the tree</b>: when Stockfish carries a line on past the named moves, its moves show in the tree as a dotted blue branch that follows the board. Play your own move anywhere along it and it becomes your branch.</li>
   <li><b>Every move ahead</b>: the move you are on now fans out into all its known next moves, the named ones and, dashed, what masters played. The board lists them too, and the <b>Named only</b> switch is gone: you no longer need it.</li>
@@ -1415,7 +1416,7 @@ function loadAll(){
 function sid(){return 's'+now().toString(36)+Math.random().toString(36).slice(2,7);}
 function fixStudies(){
  const before=JSON.stringify(IDX.studies||null),seen=new Set();
- IDX.studies=(Array.isArray(IDX.studies)?IDX.studies:[]).filter(x=>x&&typeof x.id==='string').map(x=>({id:x.id,name:String(x.name||'Study').slice(0,60),
+ IDX.studies=(Array.isArray(IDX.studies)?IDX.studies:[]).filter(x=>x&&typeof x.id==='string').map(x=>({id:x.id,name:String(x.name||'Study').slice(0,60),...(x.side==='w'||x.side==='b'?{side:x.side}:{}),
   fids:(Array.isArray(x.fids)?x.fids:[]).filter(id=>FO.has(id)&&!seen.has(id)&&!!seen.add(id))}));
  for(const id of IDX.order)if(!seen.has(id)){seen.add(id);IDX.studies.push({id:sid(),name:FO.get(id).name,fids:[id]});}
  if(!IDX.studies.some(x=>x.id===IDX.study))IDX.study=null;
@@ -1907,7 +1908,7 @@ function renderLeft(){
  const L=q('.srp-left');let h='<div class="srp-rail"><button type="button" data-a="drawer" title="Folders" aria-label="Folders">'+ICON.folder.replace('<svg','<svg width="18" height="18"')+'</button>'+
   stFolders(curSt()).map(f=>{const id=f.id;return '<button type="button" data-f="'+id+'" class="'+(f===fo?'on':'')+'" title="'+esc(f.name)+'">'+esc(f.name.trim().slice(0,2))+'</button>';}).join('')+'</div>';
  h+='<div class="srp-fl"><button type="button" class="srp-b srp-new" data-a="newf">+ New folder</button>';
- if(S.newRow){const sd=S.newSide||IDX.ui.lastSide||'w';
+ if(S.newRow){const sd=S.newSide||newSide();
   h+='<div class="srp-nf"><input class="srp-in srp-nfn" maxlength="60" placeholder="Opening name, e.g. Najdorf" aria-label="Folder name"><div class="srp-row"><span class="srp-seg" role="group" aria-label="Your side"><button type="button" data-ns="w" aria-pressed="'+(sd==='w')+'">White</button><button type="button" data-ns="b" aria-pressed="'+(sd==='b')+'">Black</button></span><button type="button" class="srp-b pri" data-a="create">Create</button></div></div>';}
  for(const f of stFolders(curSt()))h+=folderRow(f);
  const st0=curSt(),tr=IDX.trash.filter(t=>!st0||!t.st||t.st===st0.id||!stById(t.st));
@@ -1925,7 +1926,8 @@ function bindRin(){const inp=D.querySelector('.srp-rin');if(!inp||inp.dataset.b)
  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();fin(true);}else if(e.key==='Escape'){e.preventDefault();fin(false);}});
  inp.addEventListener('blur',()=>fin(true));setTimeout(()=>{inp.focus();inp.select();},0);}
 function lineMenu(key,anchor){const n=fo&&fo._by.get(key);if(!n)return;
- pop(anchor,[{t:'Rename',f:()=>{S.edit={t:'ln',id:key};renderLeft();}},{sep:1},{t:'Delete line',dng:1,f:()=>delLine(key)}],{head:esc(lineTitle(n))});}
+ const l=linesOf(fo).find(x=>x.key===key),mine=!!(l&&l.mine);
+ pop(anchor,[{t:'Practise this line',dis:!mine,title:mine?'Test yourself on just this line':'No moves of yours in this line yet',f:()=>{if(PR)prStop(true);S.from=null;prStart('one',null,key);}},{t:'Rename',f:()=>{S.edit={t:'ln',id:key};renderLeft();}},{sep:1},{t:'Delete line',dng:1,f:()=>delLine(key)}],{head:esc(lineTitle(n))});}
 function hlLines(){for(const e of D.querySelectorAll('.srp-ln[data-l]'))e.classList.toggle('on',!!cn&&e.dataset.l===cn._key);}
 function renderOp(){
  const e=q('.srp-op');if(!fo){e.textContent='';return;}
@@ -1943,9 +1945,10 @@ function renderNav(){
  const nav=q('.srp-nav');if(!nav.dataset.b){nav.dataset.b=1;
   nav.innerHTML='<button type="button" class="srp-b ic" data-nv="first" aria-label="Start" title="Start (Home)">'+ICON.first+'</button><button type="button" class="srp-b ic" data-nv="prev" aria-label="Back" title="Back (←)">'+ICON.prev+'</button><button type="button" class="srp-b ic" data-nv="next" aria-label="Forward" title="Forward (→)">'+ICON.next+'</button><button type="button" class="srp-b ic" data-nv="last" aria-label="End of line" title="End of line (End)">'+ICON.last+'</button>'+
    '<button type="button" class="srp-b ic" data-nv="flip" aria-label="Flip the board" title="Flip (F)">'+ICON.flip+'</button><button type="button" class="srp-b srp-hints" data-nv="hints" aria-pressed="true" title="Show the next moves as arrows (A)">Arrows</button><button type="button" class="srp-b" data-nv="board">From the board</button><button type="button" class="srp-b" data-nv="undo" title="Undo (Ctrl+Z)">'+ICON.undo+'Undo</button>';}
- const ed=!PR&&!!fo;
+ const ed=!PR&&!!fo,pat=PR&&(PR.view||PR.node);
  for(const b of nav.querySelectorAll('[data-nv]')){const k=b.dataset.nv;
-  if(k==='first'||k==='prev')b.disabled=!ed||!cn._p;else if(k==='next'||k==='last')b.disabled=!ed||!kids(cn).length;else if(k==='undo')b.disabled=!ed||!U(fo).u.length;else if(k==='flip')b.disabled=!fo;else if(k==='hints'){b.disabled=!fo||!!PR;b.setAttribute('aria-pressed',String(!!IDX.ui.arrows));b.title=IDX.ui.arrows?'Arrows show the next moves. Turn off to recall them yourself (A)':'Arrows off: recall the next moves yourself. Turn on to see them (A)';}}
+  if(PR&&(k==='first'||k==='prev'))b.disabled=!pat._p;else if(PR&&(k==='next'||k==='last'))b.disabled=!PR.view;
+  else if(k==='first'||k==='prev')b.disabled=!ed||!cn._p;else if(k==='next'||k==='last')b.disabled=!ed||!kids(cn).length;else if(k==='undo')b.disabled=!ed||!U(fo).u.length;else if(k==='flip')b.disabled=!fo;else if(k==='hints'){b.disabled=!fo||!!PR;b.setAttribute('aria-pressed',String(!!IDX.ui.arrows));b.title=IDX.ui.arrows?'Arrows show the next moves. Turn off to recall them yourself (A)':'Arrows off: recall the next moves yourself. Turn on to see them (A)';}}
  const fb=nav.querySelector('[data-nv=board]'),bl=hostLine();fb.hidden=!ed||!bl||!bl.uci.length;
  if(bl&&fo){const same=(bl.start||null)===(fo.start||null);fb.disabled=!same;fb.title=same?'Add the moves on the main board to this folder':'This folder starts from a different position';}
 }
@@ -1968,7 +1971,7 @@ function renderMoves(){
 function depthOf(n){let d=0;while(n){d++;n=n.k&&n.k[0];}return d;}
 function cmHTML(n){return n.c?'<span class="srp-cm">'+esc(n.c)+'</span>':'';}
 function mvHTML(n,force,onp){const q2=plyNo(n._ply);
- return '<span class="srp-mv'+(n===cn||(PR&&n===PR.node)?' cur':'')+(onp?'':' off')+'" data-p="'+esc(n._key)+'">'+(q2.w?'<span class="srp-num">'+q2.no+'.</span>':force?'<span class="srp-num">'+q2.no+'…</span>':'')+esc(n.s)+(n.g?'<span class="srp-sym">'+esc(n.g)+'</span>':'')+'</span>'+(PR?'':cmHTML(n));}
+ return '<span class="srp-mv'+(n===cn||(PR&&n===(PR.view||PR.node))?' cur':'')+(onp?'':' off')+'" data-p="'+esc(n._key)+'">'+(q2.w?'<span class="srp-num">'+q2.no+'.</span>':force?'<span class="srp-num">'+q2.no+'…</span>':'')+esc(n.s)+(n.g?'<span class="srp-sym">'+esc(n.g)+'</span>':'')+'</span>'+(PR?'':cmHTML(n));}
 function renderNotes(){
  if(!fo||PR)return;
  const ta=q('.srp-ta'),root=!cn._p;
@@ -2040,12 +2043,18 @@ function delStudy(st){const fs=stFolders(st),name=st.name,at=IDX.studies.indexOf
  for(const f of fs)trashFolder(f);IDX.studies.splice(IDX.studies.indexOf(st),1);if(IDX.study===st.id)IDX.study=null;if(fo&&ids.includes(fo.id))setFolder(null);saveIdx();renderAll();
  toast('Deleted ‘'+name+'’'+(ids.length?' and its '+pl(ids.length,'folder'):'')+'.',[{t:'Undo',f:()=>{const back={id:st.id,name:st.name,fids:[]};IDX.studies.splice(Math.min(at,IDX.studies.length),0,back);
   for(const id of ids){const t=IDX.trash.find(x=>x.id===id);if(t){t.st=back.id;t.si=null;}restoreFolder(id);}saveIdx();renderAll();}}],8000);}
-function stMenu(st,anchor){const n=stFolders(st).length;
- pop(anchor,[{t:'Open',f:()=>openStudy(st)},{t:'Rename',f:()=>{S.edit={t:'st',id:st.id};renderHome();}},{sep:1},{t:'Delete study',small:n?'and its '+pl(n,'folder'):'',dng:1,f:()=>delStudy(st)}],{head:esc(st.name)});}
+function stMenu(st,anchor){const n=stFolders(st).length,sd=stSide(st),to=sd==='w'?'b':'w';
+ pop(anchor,[{t:'Open',f:()=>openStudy(st)},{t:'Rename',f:()=>{S.edit={t:'st',id:st.id};renderHome();}},
+  {t:sd==='mix'?'You play both sides':sd==='w'?'You play White':'You play Black',small:sd==='mix'?'all White':'switch to '+(to==='w'?'White':'Black'),title:'Every folder in this study opens with the board from this side',f:()=>setStSide(st,sd==='mix'?'w':to)},{sep:1},{t:'Delete study',small:n?'and its '+pl(n,'folder'):'',dng:1,f:()=>delStudy(st)}],{head:esc(st.name)});}
+// a study's side: the side of its folders (set for all at once from the study menu); new folders in it start on that side
+function stSide(st){if(!st)return IDX.ui.lastSide||'w';const ss=new Set(stFolders(st).map(f=>f.side));return ss.size>1?'mix':ss.size?[...ss][0]:st.side||IDX.ui.lastSide||'w';}
+function newSide(){const sd=stSide(curSt());return sd==='mix'?IDX.ui.lastSide||'w':sd;}
+function setStSide(st,s){st.side=s;for(const f of stFolders(st))if(f.side!==s){if(f===fo)pushU();f.side=s;reindex(f);saveF(f);}
+ IDX.ui.lastSide=s;saveIdx();if(fo&&stFolders(st).includes(fo)){S.flip=false;S.lay=-1;}renderAll();toast('‘'+st.name+'’: you play '+(s==='w'?'White':'Black')+'. Its folders open from that side.',[],3000);}
 function setSide(s){if(!fo||fo.side===s)return;pushU();fo.side=s;IDX.ui.lastSide=s;reindex(fo);saveF(fo);S.flip=false;S.lay=-1;renderAll();}
 function renameF(f,v){v=(v||'').trim().slice(0,60);if(!v||v===f.name)return;if(f===fo)pushU();f.name=v;reindex(f);saveF(f);renderAll();}
 function createFolder(){
- const inp=q('.srp-nfn');const f=makeFolder(inp?inp.value:'',S.newSide||IDX.ui.lastSide||'w');S.newRow=false;S.newSide=null;q('.srp-left').classList.remove('drawer');
+ const inp=q('.srp-nfn');const f=makeFolder(inp?inp.value:'',S.newSide||newSide());S.newRow=false;S.newSide=null;q('.srp-left').classList.remove('drawer');
  setFolder(f,'');renderAll();status('Folder made. Play the first moves of your opening, or paste a PGN.',false,4000);return f;}
 function dupFolder(f){flush();const g=fixF(JSON.parse(JSON.stringify({name:uniqName(f.name+' copy'),side:f.side,start:f.start,root:f.root,prac:{},created:now()})),newId());
  FO.set(g.id,g);IDX.order.splice(IDX.order.indexOf(f.id)+1,0,g.id);const st=stOf(f.id);if(st)putIn(st,g.id,st.fids.indexOf(f.id)+1);else fixStudies();saveF(g);saveIdx();setFolder(g,'');renderAll();status('Made "'+g.name+'".',false,3000);}
@@ -2226,7 +2235,8 @@ function gEvents(){
  if(window.ResizeObserver)new ResizeObserver(()=>{if(D.open)gPaint();}).observe(q('.srp-graph'));
 }
 // ---------- practice
-function prQueue(scope,from){
+function prQueue(scope,from,one){
+ if(scope==='one')return one&&fo._by.get(one)?[one]:[];   // just this line
  const L=linesOf(fo).filter(l=>l.mine&&(!from||isAnc(from,l.n)));
  if(scope==='all')return L.map(l=>l.key);
  if(scope==='shuffle'){const k=L.map(l=>l.key);for(let i=k.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[k[i],k[j]]=[k[j],k[i]];}return k;}   // every line once, random order
@@ -2236,38 +2246,44 @@ function prQueue(scope,from){
 function prCounts(from){return{due:prQueue('due',from).length,all:prQueue('all',from).length};}
 function prBar(){if(!fo)return;if(PR){prStop();return;}S.sum=null;S.bar=!S.bar;if(S.bar){const c=prCounts(S.from);S.scope=c.due?'due':'all';}renderAll();
  if(S.bar&&isPhone()){IDX.ui.tab='moves';D.dataset.tab='moves';}}
-function prStart(scope,from){
- if(!fo)return;const queue=prQueue(scope,from);if(!queue.length){status(from?'No lines of yours after that move.':'Add at least one move of yours first.',true,3000);return;}
+function prStart(scope,from,one){
+ if(!fo)return;const queue=prQueue(scope,from,one);if(!queue.length){status(from?'No lines of yours after that move.':'Add at least one move of yours first.',true,3000);return;}
  S.bar=false;S.sum=null;S.scope=scope;S.from=from||null;
- PR={scope,from:from||null,queue,i:0,res:[],slips:0,rq:new Set(),node:fo.root,target:null,miss:0,here:0,between:false,paused:false,timer:0,missed:[],cap:'',capc:'',arrow:null,note:''};
+ PR={scope,from:from||null,one:one||null,queue,i:0,res:[],slips:0,rq:new Set(),node:fo.root,target:null,miss:0,here:0,between:false,paused:false,timer:0,missed:[],cap:'',capc:'',arrow:null,note:''};
  if(isPhone()){IDX.ui.tab='moves';}prLine();
 }
 function prLine(){
  if(!PR)return;clearTimeout(PR.timer);
  while(PR.i<PR.queue.length&&!fo._by.get(PR.queue[PR.i]))PR.i++;
  if(PR.i>=PR.queue.length){prEnd();return;}
- PR.target=fo._by.get(PR.queue[PR.i]);PR.redo=PR.redoKey===PR.queue[PR.i];PR.redoKey=null;PR.node=fo.root;PR.miss=0;PR.here=0;PR.between=false;PR.paused=false;PR.arrow=null;PR.note='';PR.last=null;
+ PR.target=fo._by.get(PR.queue[PR.i]);PR.redo=PR.redoKey===PR.queue[PR.i];PR.redoKey=null;PR.node=fo.root;PR.view=null;PR.miss=0;PR.here=0;PR.between=false;PR.paused=false;PR.arrow=null;PR.note='';PR.last=null;
  S.flip=false;PR.cap=sideToMove(fo.root)===fo.side?'Your move.':'';PR.capc='';renderAll();prNext();
 }
 function toward(n,t){return kids(n).find(c=>c===t||isAnc(c,t));}
 function prNext(){
  if(!PR)return;const n=PR.node;
  if(n===PR.target||!kids(n).length){prDone();return;}
- if(sideToMove(n)!==fo.side){const c=toward(n,PR.target)||n.k[0];prShow();PR.timer=setTimeout(()=>{if(!PR)return;const pos=posOf(PR.node);PR.node=c;PR.here=0;PR.arrow=null;PR.cap='Your move.';PR.capc='';prShow(animOf(pos,c.m));renderMoves();gPaint();gFollow();prNext();},420);return;}
+ if(sideToMove(n)!==fo.side){const c=toward(n,PR.target)||n.k[0];prShow();PR.timer=setTimeout(()=>{if(!PR)return;const pos=posOf(PR.node);PR.node=c;PR.here=0;PR.arrow=null;PR.cap='Your move.';PR.capc='';prShow(PR.view?null:animOf(pos,c.m));renderMoves();gPaint();gFollow();prNext();},420);return;}
  PR.cap=PR.cap||'Your move.';prShow();
 }
 function prShow(an){
- if(!PR)return;const n=PR.node,mine=!PR.between&&sideToMove(n)===fo.side&&kids(n).length>0&&n!==PR.target;BD.input=mine;
- const last=n._p?[nSq(n.m.slice(0,2)),nSq(n.m.slice(2,4))]:null;
- bdDraw(posOf(n),{last,marks:PR.notes!==false&&S.notes&&PR.note?(n.a||[]):[],arrows:PR.arrow?[{u:PR.arrow,col:'var(--acc)',op:.9,w:.085}]:[],anim:an});
- const cap=q('.srp-pcap');cap.textContent=PR.cap||'';cap.className='srp-pcap'+(PR.capc?' '+PR.capc:'');
+ if(!PR)return;const n=PR.node,v=PR.view,mine=!v&&!PR.between&&sideToMove(n)===fo.side&&kids(n).length>0&&n!==PR.target;BD.input=mine;
+ const at=v||n,last=at._p?[nSq(at.m.slice(0,2)),nSq(at.m.slice(2,4))]:null;
+ bdDraw(posOf(at),{last,marks:!v&&PR.notes!==false&&S.notes&&PR.note?(n.a||[]):[],arrows:!v&&PR.arrow?[{u:PR.arrow,col:'var(--acc)',op:.9,w:.085}]:[],anim:an});
+ const cap=q('.srp-pcap');cap.textContent=v?'Looking back. ▶ or → returns to '+(PR.between?'the end of the line.':'your move.'):PR.cap||'';cap.className='srp-pcap'+(!v&&PR.capc?' '+PR.capc:'');
+ renderNav();
  q('.srp-pnote').textContent=S.notes&&PR.note?PR.note:'';
  renderPP();
 }
+function prNav(a){if(!PR)return;const n=PR.node,at=PR.view||n;let v=PR.view;
+ if(a==='first')v=n===fo.root?null:fo.root;else if(a==='prev'){if(at._p)v=at._p;}else if(a==='last')v=null;
+ else if(a==='next'&&v){const c=kids(v).find(x=>x===n||isAnc(x,n));v=!c||c===n?null:c;}
+ if(v===PR.view)return;const from=PR.view||n,fwd=a==='next'&&v!==from._p;PR.view=v;
+ const to=v||n;prShow(fwd&&to._p===from?animOf(posOf(from),to.m):null);renderMoves();}
 function glow(s,cls,ms){const i=s2d(s),e=BD.sqs[i];if(!e)return;e.classList.add(cls);setTimeout(()=>e.classList.remove(cls),ms);}
 function firstPick(c){const ls=leaves(c).filter(l=>hasMine(l,fo));for(const l of ls){const s=lstate(fo,l._key).s;if(s==='due'||s==='new')return l;}return ls[0]||firstLeaf(c);}
 function prMove(u,slide){
- if(!PR||PR.between||sideToMove(PR.node)!==fo.side)return false;
+ if(!PR||PR.between||PR.view||sideToMove(PR.node)!==fo.side)return false;
  const pos=posOf(PR.node),m=Chess.findMove(pos,u);if(!m)return false;
  const c=kids(PR.node).find(x=>x.m===u),to=nSq(u.slice(2,4)),fr=nSq(u.slice(0,2));
  if(c){
@@ -2306,7 +2322,7 @@ function prRedo(){if(!PR||!PR.between||!PR.res.length)return;clearTimeout(PR.tim
  PR.queue.splice(PR.i,0,key);PR.redoKey=key;prLine();
 }
 function prEnd(){
- const res=PR.res,miss=PR.missed.slice(),scope=PR.scope,from=PR.from;clearTimeout(PR.timer);PR=null;BD.input=true;
+ const res=PR.res,miss=PR.missed.slice(),scope=PR.scope,from=PR.from,one=PR.one;clearTimeout(PR.timer);PR=null;BD.input=true;
  const firsts=res.filter(r=>!r.redo),clean=firsts.filter(r=>r.ok).length;
  let next=null;const t=now();
  for(const l of linesOf(fo)){const r=fo.prac[l.key];if(l.mine&&r&&r.due>t&&(!next||r.due<next))next=r.due;}
@@ -2314,16 +2330,16 @@ function prEnd(){
   const cnt=linesOf(fo).filter(l=>l.mine&&fo.prac[l.key]&&fo.prac[l.key].due<=end).length;
   nx=' Next review: '+(dd<=0?'later today':dd===1?'tomorrow':'in '+dd+' days')+', '+pl(cnt,'line')+'.';}
  const re=res.length-firsts.length;
- S.sum={text:pl(firsts.length,'line')+' · '+clean+' clean · '+(firsts.length-clean)+' missed'+(re?' · '+pl(re,'redo'):'')+'.'+nx,miss,scope,from};
+ S.sum={text:pl(firsts.length,'line')+' · '+clean+' clean · '+(firsts.length-clean)+' missed'+(re?' · '+pl(re,'redo'):'')+'.'+nx,miss,scope,from,one};
  renderAll();
 }
 function prStop(silent){if(!PR)return;clearTimeout(PR.timer);if(!silent&&PR.res.length){prEnd();return;}PR=null;BD.input=true;if(!silent)renderAll();}
 function renderPP(){
  const box=q('.srp-pp');if(!fo)return;let h='';
- if(S.sum){h='<h3>'+(S.sum.scope==='shuffle'?'Drill shuffle':'Practice')+' done</h3><p>'+esc(S.sum.text)+'</p>'+(S.sum.miss.length?'<p>Missed moves:</p><div class="srp-row2">'+S.sum.miss.map(k=>{const n=fo._by.get(k);return n?'<button type="button" class="srp-chip" data-mk="'+esc(k)+'">'+esc(lab(n))+'</button>':'';}).join('')+'</div>':'')+
+ if(S.sum){h='<h3>'+(S.sum.scope==='shuffle'?'Drill shuffle':S.sum.scope==='one'?'This line':'Practice')+' done</h3><p>'+esc(S.sum.text)+'</p>'+(S.sum.miss.length?'<p>Missed moves:</p><div class="srp-row2">'+S.sum.miss.map(k=>{const n=fo._by.get(k);return n?'<button type="button" class="srp-chip" data-mk="'+esc(k)+'">'+esc(lab(n))+'</button>':'';}).join('')+'</div>':'')+
   '<div class="srp-row2"><button type="button" class="srp-b pri" data-pr="again">Practice again</button><button type="button" class="srp-b" data-pr="back">Back to folder</button></div>';}
  else if(PR){const n=PR.queue.length,i=Math.min(PR.i+(PR.between?0:1),n);
-  h='<h3>'+(PR.scope==='shuffle'?'Drill shuffle · ':'')+'Line '+i+' of '+n+(PR.slips?' · '+pl(PR.slips,'slip'):'')+'</h3><div class="srp-pips">'+PR.queue.map((k,j)=>{const r=PR.res[j];return '<i class="'+(r?(r.ok?'ok':'no'):j===PR.i&&!PR.between?'now':'')+'"></i>';}).join('')+'</div>';
+  h='<h3>'+(PR.scope==='shuffle'?'Drill shuffle · Line '+i+' of '+n:PR.scope==='one'?'This line'+(n>1?' · try '+i+' of '+n:''):'Line '+i+' of '+n)+(PR.slips?' · '+pl(PR.slips,'slip'):'')+'</h3><div class="srp-pips">'+PR.queue.map((k,j)=>{const r=PR.res[j];return '<i class="'+(r?(r.ok?'ok':'no'):j===PR.i&&!PR.between?'now':'')+'"></i>';}).join('')+'</div>';
   if(PR.from)h+='<span class="srp-chipx">Practising: after '+esc(lab(PR.from))+'<button type="button" data-pr="unscope" aria-label="Practise the whole folder">'+ICON.x.replace('<svg','<svg width="12" height="12"')+'</button></span>';
   if(PR.target)h+='<p>'+esc(linesOf(fo).find(l=>l.n===PR.target)?.t||'')+'</p>';
   if(PR.between&&PR.chip)h+='<span class="srp-res '+PR.chip[0]+'">'+esc(PR.chip[1])+(PR.chip[2]?'<small>'+esc(PR.chip[2])+'</small>':'')+'</span>';
@@ -2350,7 +2366,7 @@ function prClick(a,el){
  else if(a==='stop')prStop();
  else if(a==='pause'){if(PR){PR.paused=true;clearTimeout(PR.timer);renderPP();}}
  else if(a==='next'){if(PR)prLine();}
- else if(a==='again'){const s=S.sum;S.sum=null;prStart(s.scope,s.from);}
+ else if(a==='again'){const s=S.sum;S.sum=null;prStart(s.scope,s.from,s.one);}
  else if(a==='back'){S.sum=null;renderAll();}
  else if(a==='unscope'){S.from=null;if(PR){const sc=PR.scope;clearTimeout(PR.timer);PR=null;prStart(sc,null);}else renderPP();}
 }
@@ -2490,7 +2506,7 @@ function restoreBackup(o){
   FO.set(f.id,f);IDX.order.push(f.id);saveF(f);add.push(f.id);if(x.id)ids.set(String(x.id),f.id);lines+=linesOf(f).length;}
  // the backup's studies: restored folders go back into theirs (a study here with the same id, or a new one); the rest get one each
  for(const x of (Array.isArray(o.studies)?o.studies:[])){if(!x||!Array.isArray(x.fids))continue;const fids=x.fids.map(id=>ids.get(String(id))).filter(Boolean);if(!fids.length)continue;
-  const st=stById(x.id)||makeStudy(String(x.name||'Study'));for(const id of fids)putIn(st,id);}
+  const st=stById(x.id)||makeStudy(String(x.name||'Study'));if((x.side==='w'||x.side==='b')&&!st.side)st.side=x.side;for(const id of fids)putIn(st,id);}
  fixStudies();saveIdx();if(add.length)setFolder(FO.get(add[0]));if(D&&D.open){S.lay=-1;renderAll();}
  toast((add.length?'Added '+pl(add.length,'folder')+'.':'Nothing new.')+(have?' '+(have===1?'1 was':have+' were')+' already here.':''),add.length?[{t:'Undo',f:()=>{for(const id of add){const f=FO.get(id);if(f)dropFolder(f);}setFolder(FO.get(IDX.cur)||FO.get(IDX.order[0])||null);if(D&&D.open)renderAll();}}]:[],6000);
  return{added:add.length,lines,skipped:[],folders:add,already:have};
@@ -2528,7 +2544,7 @@ function onKey(e){
   if(l==='z'&&!PR){e.preventDefault();undo(e.shiftKey);return;}if(l==='y'&&!PR){e.preventDefault();undo(true);return;}return;}
  if(e.altKey||!fo)return;
  let done=true;
- if(PR){if(k==='h'||k==='H')prHint();else if(k===' '){if(PR.between)prLine();}else if(k==='r'||k==='R'){if(PR.between)prRedo();}else done=false;if(done)e.preventDefault();return;}
+ if(PR){if(k==='h'||k==='H')prHint();else if(k===' '){if(PR.between)prLine();}else if(k==='r'||k==='R'){if(PR.between)prRedo();}else if(k==='ArrowLeft')prNav('prev');else if(k==='ArrowRight')prNav('next');else if(k==='Home')prNav('first');else if(k==='End')prNav('last');else done=false;if(done)e.preventDefault();return;}
  if(k==='ArrowLeft'){if(cn._p)go(cn._p);}
  else if(k==='ArrowRight'){if(kids(cn).length)go(cn.k[0],[[nSq(cn.k[0].m.slice(0,2)),nSq(cn.k[0].m.slice(2,4))]]);}
  else if(k==='ArrowUp'||k==='ArrowDown'){if(cn._p){const a=cn._p.k,i=a.indexOf(cn)+(k==='ArrowUp'?-1:1);if(a[i])go(a[i]);}}
@@ -2625,10 +2641,11 @@ function onClick(e){
  if((b=t.closest('[data-l]'))){const n=fo&&fo._by.get(b.dataset.l);if(n){go(n);renderLeft();}return;}
  if((b=t.closest('[data-restore]'))){const g=restoreFolder(b.dataset.restore);if(g){setFolder(g);renderAll();status('Restored ‘'+g.name+'’.',false,3000);}return;}
  if((b=t.closest('[data-x]'))){S.exp.add(b.dataset.x);renderMoves();return;}
- if((b=t.closest('[data-p]'))){const n=fo&&fo._by.get(b.dataset.p);if(n&&!PR)go(n);return;}
+ if((b=t.closest('[data-p]'))){const n=fo&&fo._by.get(b.dataset.p);if(n&&!PR)go(n);else if(n&&PR&&(n===PR.node||isAnc(n,PR.node))){PR.view=n===PR.node?null:n;prShow();renderMoves();}return;}
  if((b=t.closest('[data-go]'))){const n=fo&&fo._by.get(b.dataset.go);if(n)go(n);return;}
  if((b=t.closest('[data-mk]'))){const n=fo&&fo._by.get(b.dataset.mk);S.sum=null;if(n){cn=n;renderAll();}return;}
  if((b=t.closest('[data-nv]'))){const a=b.dataset.nv;if(!fo||b.disabled)return;
+  if(PR&&(a==='first'||a==='prev'||a==='next'||a==='last')){prNav(a);return;}
   if(a==='first')go(fo.root);else if(a==='prev'){if(cn._p)go(cn._p);}else if(a==='next'){if(kids(cn).length)go(cn.k[0],[[nSq(cn.k[0].m.slice(0,2)),nSq(cn.k[0].m.slice(2,4))]]);}
   else if(a==='last'){let n=cn;while(n.k&&n.k.length)n=n.k[0];go(n);}else if(a==='flip'){S.flip=!S.flip;showCur2();}else if(a==='hints')setArrows(!IDX.ui.arrows);else if(a==='board')fromBoard();else if(a==='undo')undo();return;}
  if((b=t.closest('[data-g]'))){setSym(b.dataset.g);return;}
@@ -2685,7 +2702,7 @@ const _t={
  play:u=>userMove(u,false),
  go:p=>{const k=Array.isArray(p)?p.join('.'):String(p);const n=fo&&fo._by.get(k);if(n)go(n);return !!n;},
  nodeXY:p=>{if(!fo)return null;gLayout();const k=Array.isArray(p)?p.join('.'):String(p),n=fo._by.get(k),e=n&&G.pos.get(n);if(!e)return null;gSize();const r=G.cv.getBoundingClientRect();return{x:r.left+gx(e.ply),y:r.top+gy(e.lane)};},
- prac:()=>fo?{on:!!PR,i:PR&&PR.i,n:PR&&PR.queue.length,queue:PR&&PR.queue.slice(),target:PR&&PR.target&&PR.target._key,node:PR&&PR.node._key,miss:PR&&PR.miss,here:PR&&PR.here,slips:PR&&PR.slips,between:PR&&PR.between,arrow:PR&&PR.arrow,res:PR&&PR.res.slice(),sum:S.sum&&S.sum.text,rec:JSON.parse(JSON.stringify(fo.prac))}:null,
+ prac:()=>fo?{on:!!PR,i:PR&&PR.i,n:PR&&PR.queue.length,queue:PR&&PR.queue.slice(),target:PR&&PR.target&&PR.target._key,node:PR&&PR.node._key,view:PR&&PR.view?PR.view._key:null,miss:PR&&PR.miss,here:PR&&PR.here,slips:PR&&PR.slips,between:PR&&PR.between,arrow:PR&&PR.arrow,res:PR&&PR.res.slice(),sum:S.sum&&S.sum.text,rec:JSON.parse(JSON.stringify(fo.prac))}:null,
  lines:()=>fo?linesOf(fo).map(l=>({key:l.key,t:l.t,mine:l.mine,state:lstate(fo,l.key).s})):[],
  pgn:()=>fo?pgnOf(fo):'',
  parse:(t,o)=>{const r=parseGames(t,o||{});return{games:r.games.map(g=>({tags:g.tags,start:g.start,root:canon(g.root)})),skipped:r.skipped,bad:r.bad};},
@@ -3745,7 +3762,7 @@ window.__atlas={MY,myTally,myPlace,sansToUci,myFromPgn,mineOpenDlg,NODES,LINES,T
   if(!counted){v=await call('hit','visitors');if(v!=null)try{localStorage.setItem('atlas_counted_v1','1');}catch(e){}}
   if(v==null)v=await call('get','visitors');show('visitors',v);show('loves',await call('get','loves'));},800);})();
 // CLICK ME on the logo: shown until What's new has been opened once for this update (bump UPDATE with each new item)
-(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-05p',K='atlas_whatsnew_v1';if(!b)return;
+(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-05q',K='atlas_whatsnew_v1';if(!b)return;
  let seen=false;try{seen=localStorage.getItem(K)===UPDATE;}catch(e){}
  if(seen){b.remove();return;}
  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{localStorage.setItem(K,UPDATE);}catch(x){}
