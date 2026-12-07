@@ -279,6 +279,7 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
  <h2>Chess Atlas</h2><div class="small" id="helpStats"></div>
  <button type="button" class="pbtn phonly" id="hTheme" style="margin-top:10px">Light / dark</button>
  <section id="whatsNew" aria-label="What's new"><h3>What's new</h3><ul>
+<li><b>Book that means theory</b>: a master move is graded Book when masters really play it there (20+ games and 5% of the games from that position), the same rule as TimeSkipChess. Also fixed: Stockfish’s line after a move order that transposes, and old branches now fold away after switching trees.</li>
 <li><b>Known moves next to Stockfish</b>: in the tree, moves that join a named line or master position by another move order now branch off where you are, dashed in that line’s colour and named after it. When Stockfish’s best move is one of them, it is marked <b>Stockfish’s pick</b> there.</li>
   <li><b>Other move orders</b>: the moves under the board now include ones that reach a named line or master position by a different order, marked <b>→</b> with the line they join. Play one and the tree jumps to that line.</li>
   <li><b>Board and pieces</b> (the board button in the toolbar): three looks for every board, Tournament, Classic flat pieces, or Blue marble with icy pieces. The same choice is on TimeSkipChess.</li>
@@ -1214,6 +1215,96 @@ const SITE_FILM=(function(){
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',welcomeOnce);else welcomeOnce();
  return{open,close};
 })();
+</script>
+<script>/* The grading rules, shared: TimeSkipChess's board (app.js) and TimeSkipChess for Discord (its grade.js, through the
+   site.js bundle) both use this one file, so a move gets the same grade and a game the same accuracy everywhere.
+   Pure rules only: the searches themselves stay with each page's own Stockfish. Needs Chess (vendor/chess.js). */
+const TSC_GRADE=(function(){
+'use strict';
+// how deep a review searches. Checked against Lichess's server analysis and native Stockfish 19 at depth 22 on real
+// games: depth 12 left accuracy 3 points off on average (7 at worst) and missed tactics; 16 is within about 1.
+const REV_D=16;
+/* A few sharp middlegames make a depth-16 search explode (one took 3.5 minutes in the browser, against 1-3 seconds for
+   a normal position). A node limit stops those, and unlike a time limit it gives the same answer every time on any
+   machine: the engine stops at whichever comes first, depth or nodes. The checks of close calls (depth 17) get the same. */
+const REV_NODES=6e6,REV_GO='depth '+REV_D+' nodes '+REV_NODES,CONF_D=17,CONF_GO='depth '+CONF_D+' nodes '+(REV_NODES*2);
+// winning chances (0-100) for the side to move, from a Stockfish line (Lichess's curve)
+const WIN=l=>l.type==='mate'?(l.val>0?100:0):50+50*(2/(1+Math.exp(-.00368208*l.val))-1);
+// big scores squashed so +30 and +40 are not 10 pawns apart in a decided game
+function squash(v){const a=Math.abs(v),c=Math.min(a,1500)+Math.max(0,Math.min(a,9000)-1500)*0.25;return v<0?-c:c;}
+/* Forced mates: a slower mate (or, for the side being mated, a sooner one) costs 1 move Excellent, 2-3 Good, more
+   Inaccuracy; letting a mate go while still 15 pawns up is an Inaccuracy. */
+function mateClass(B,P){const k=x=>x===1?'excellent':x<=3?'good':'inaccuracy';
+ if(B.m!=null&&B.m>0){if(P.m!=null&&P.m>B.m)return k(P.m-B.m);if(P.m==null&&P.cp>=1500)return 'inaccuracy';return null;}
+ if(B.m!=null&&B.m<0&&P.m!=null&&P.m<0&&P.m>B.m)return k(P.m-B.m);
+ return null;}
+// the grade from the drop in winning chances (Chess.com's bands: 2, 5, 10, 20)
+const byDrop=d=>d<=0.5?'best':d<=2?'excellent':d<=5?'good':d<=10?'inaccuracy':d<=20?'mistake':'blunder';
+/* In a decided game the winning-chances curve is flat (hanging the queen at -9 is "3% to 0%"), so the pawns thrown away
+   count too (2.5 pawns or more is a mistake), capped at mistake since the result does not change. Under 2 pawns is search
+   noise at those scores: a +16 that comes back as +14 is not an inaccuracy. */
+const decidedDrop=(rawDrop,cpLoss,decided)=>decided&&cpLoss>=2?Math.max(rawDrop,Math.min(19.5,cpLoss*4)):rawDrop;
+// Great: the only good move (20+ points better than the second best), in a game that is still open, and not a return to
+// a position already seen
+/* Miss: a mistake or blunder that answers the opponent's mistake or blunder without punishing it, while the mover had
+   the better of it (60%+ with the best move), as Chess.com counts it. A move's grade on the board, in a review and on
+   the Future Sight cards all go through this one rule, so a move never shows Blunder in one place and Miss in another.
+   prev: the grade of the move before it (null when there is none). */
+const missOf=(cls,wBest,prev)=>(cls==='mistake'||cls==='blunder')&&wBest>=60&&(prev==='mistake'||prev==='blunder'||prev==='miss')?'miss':cls;
+/* Book from master games: a move is theory when masters play it as a real choice there, in 20 or more games and in at
+   least 5% of the master games from that position. A rare sideline that happens to reach 20 games is graded like any
+   other move, so a review is not a wall of Book. Used by TimeSkipChess's board and Future Sight cards and by Chess
+   Atlas's move grades. moves: [[uci, games], ...] for the position; returns the move's games, or 0 when not Book. */
+const BOOK_GAMES=20,BOOK_SHARE=0.05;
+function masterBookOf(moves,u){let all=0,me=0;for(const [x,g] of moves){all+=g;if(x===u)me=g;}return me>=BOOK_GAMES&&me>=all*BOOK_SHARE?me:0;}
+const isGreat=(isBest,gap,wBest,over,rep)=>isBest&&gap>=20&&wBest>=15&&wBest<=92&&!over&&!rep;
+
+/* Threefold repetition. key: board, side to move, castling and en passant (chess.js keeps the en passant square only
+   when a capture is possible, as the rules and Lichess do). Times the position after move u came up before, given the
+   positions before each move up to and including the one u is played from (0: new; 2: this is the third time, a draw). */
+const key=f=>f.split(' ').slice(0,4).join(' ');
+function repeats(fensUpTo,u){if(!fensUpTo||!fensUpTo.length)return 0;const before=fensUpTo[fensUpTo.length-1],q=Chess.Pos.fromFEN(before),m=Chess.findMove(q,u);if(!m)return 0;q.make(m);
+ const k=key(q.toFEN());let n=0;for(const f of fensUpTo)if(key(f)===k)n++;return n;}
+
+/* Endgame tablebase: seven pieces or fewer, the Lichess tablebase (free, no key) knows the exact result of every move.
+   Its move list is best first, each move's category seen from the opponent's side. The fifty-move rule counts: a win
+   that comes too late (cursed) is a draw. */
+const TB=new Map(),pieces=f=>(f.split(' ')[0].match(/[a-z]/gi)||[]).length;
+function tb(fen){const k=key(fen);if(TB.has(k))return TB.get(k);
+ const p=fetch('https://tablebase.lichess.ovh/standard?fen='+encodeURIComponent(k+' 0 1')).then(r=>{if(!r.ok)throw new Error('tablebase '+r.status);return r.json();});
+ p.catch(()=>TB.delete(k));TB.set(k,p);return p;}
+const tbValue=c=>['win','maybe-win'].includes(c)?100:['loss','maybe-loss'].includes(c)?0:50;
+// the grade from a tablebase answer: keeping the result is right (the fastest win Best, a slower one Excellent); turning a
+// win into a draw or a draw into a loss is a blunder. rep 2: the move repeats a position for the third time, a draw.
+function tbVerdict(t,u,rep){if(!t||!t.moves||!t.moves.length)return null;const tm=t.moves.map(x=>({u:x.uci,w:100-tbValue(x.category)})),me=tm.find(x=>x.u===u),top=tm[0];
+ if(!me&&rep<2)return null;const wp=rep>=2?50:me.w,keepers=tm.filter(x=>x.w===top.w).length;
+ const cls=wp<top.w?'blunder':u===top.u?(keepers===1&&tm.length>1&&top.w>=50?'great':'best'):top.w===50?'best':'excellent';
+ return {wBest:top.w,wPlay:wp,drop:top.w-wp,cls,best:top.u,category:t.category};}
+
+/* Accuracy, exactly as Lichess computes it (lila AccuracyPercent.gameAccuracy; checked against Lichess's own numbers on
+   50 analysed games: 99 of 100 sides match to the whole percent, the other is 0.5 off). From the winning chances after
+   every move (scores capped at 10 pawns, a forced mate counts as 10 pawns), each move's accuracy comes from how much the
+   mover's chances fell (+1 for the uncertainty of any analysis). A side's accuracy is the average of two means: one
+   weighted by how sharp the game was around the move (the spread of the chances in a window of moves), and the harmonic
+   mean, so one blunder counts without erasing a good game. gs: per move {side, wPlay (mover's chances after it)}. */
+const W_CAP=50+50*(2/(1+Math.exp(-0.00368208*1000))-1),wCap=w=>Math.max(100-W_CAP,Math.min(W_CAP,w));
+function moveAccs(gs,startW){const W=[wCap(startW)];for(const g of gs)W.push(wCap(g.side>0?g.wPlay:100-g.wPlay));
+ const n=gs.length,ws=Math.max(2,Math.min(8,Math.floor(n/10))),win=[];
+ for(let k=0;k<Math.min(ws,W.length)-2;k++)win.push(W.slice(0,ws));
+ if(W.length<=ws)win.push(W.slice());else for(let k=0;k+ws<=W.length;k++)win.push(W.slice(k,k+ws));
+ const sd=x=>{const m=x.reduce((a,b)=>a+b,0)/x.length;return Math.sqrt(x.reduce((a,b)=>a+(b-m)*(b-m),0)/x.length);};
+ return gs.map((g,i)=>{const b=g.side>0?W[i]:100-W[i],a=g.side>0?W[i+1]:100-W[i+1];
+  const acc=a>=b?100:Math.max(0,Math.min(100,103.1668100711649*Math.exp(-0.04354415386753951*(b-a))-3.166924740191411+1));
+  return {a:acc,w:Math.max(0.5,Math.min(12,sd(win[Math.min(i,win.length-1)])))};});}
+// the start: Lichess's +0.15 for the normal start, else Stockfish's verdict on the set-up position (White's chances)
+const accStart=(g0,std)=>std||!g0?50+50*(2/(1+Math.exp(-0.00368208*15))-1):(g0.side>0?g0.wBest:100-g0.wBest);
+function accOf(list){list=list.filter(x=>x&&x.a!=null);if(!list.length)return null;const ws=list.reduce((s,x)=>s+x.w,0),wm=list.reduce((s,x)=>s+x.a*x.w,0)/ws,hm=list.length/list.reduce((s,x)=>s+1/Math.max(1,x.a),0);return (wm+hm)/2;}
+// both sides' accuracy for a whole game (null for a side with no moves)
+function gameAccuracy(gs,std){const MA=moveAccs(gs,accStart(gs[0],std)),of=sd=>accOf(gs.map((g,i)=>g.side===sd?MA[i]:null));return {w:of(1),b:of(-1),moves:MA};}
+
+return {REV_D,REV_NODES,REV_GO,CONF_D,CONF_GO,WIN,squash,mateClass,byDrop,decidedDrop,missOf,BOOK_GAMES,BOOK_SHARE,masterBookOf,isGreat,key,repeats,tb,pieces,tbValue,tbVerdict,W_CAP,wCap,moveAccs,accStart,accOf,gameAccuracy};
+})();
+if(typeof module!=='undefined')module.exports=TSC_GRADE;
 </script>
 <script>/* Opening folders: one folder per opening, for one side. Play, type or paste its lines into it; they grow into one tree
    (a move list with variations, a graph of every branch underneath) with notes, symbols and arrows on any move. Practice
@@ -2970,6 +3061,7 @@ function inView(t){let m=t;while(m.ext&&m.parent&&m.parent.ext)m=m.parent;return
 function attachMasters(M,done){const paths=Object.keys(M).sort((a,b)=>(a?a.split(' ').length:0)-(b?b.split(' ').length:0));let i=0;
  (function slice(){const t0=performance.now();
   while(i<paths.length&&performance.now()-t0<14){const pth=paths[i++],pu=pth?pth.split(' '):[],parent=mnodeAll(pu);if(!parent)continue;const base=parent.fen||(parent.fen=posAfter(pu,pu.length).p.toFEN());   // each new move keeps its position, so its own moves don't replay the line
+   parent.mb=M[pth].map(([u,,w,d,b])=>[u,w+d+b]);   // every master move here with its games, for the Book rule (gradecore.js masterBookOf)
    for(const [u,san,w,d,b] of M[pth]){const was=kidOf(parent,u);if(was){if(was.own){was.own=false;was.ext={w,d,b,g:w+d+b};EXT++;}continue;}const q=Chess.Pos.fromFEN(base),m=Chess.findMove(q,u);if(!m)continue;q.make(m);
     const c=mk('m',plyLabel(pu.length,san),null,'ply');c.parent=parent;c.depth=parent.depth+1;c.allKids=c.kids;parent.allKids.push(c);
     c.fen=q.toFEN();c.u=u;c.san=san;c.ply=pu.length;c.key=c.fen.split(' ').slice(0,3).join(' ');c.ext={w,d,b,g:w+d+b};EXT++;
@@ -3387,7 +3479,9 @@ const GB={book:'Book',brilliant:'Brilliant',great:'Great',best:'Best',excellent:
 function gradeAt(j){if(j<0||!BL||j>=BL.length)return null;
  if(TB&&(j>=TB.length||!sfIsLive())){if(j<TB.length)return {g:'book'};if(sfIsLive())return {g:'best'};const T=tailOf(TB),i=j-TB.length;if(!T)return null;const mk=T.m[i],a=T.alt&&T.alt[i];
   return {g:mk==='b'?'brilliant':mk==='g'?'great':'best',l:a?a[1]:null,ls:a?a[0]:null};}
- const P=placeOf(BL,j+1);return P.out==null&&!P.n.own?{g:'book'}:null;}   // named lines and master moves are Book (as Chess.com counts its master games); your own moves and a move off the tree have no grade
+ const P=placeOf(BL,j+1);if(P.out!=null||P.n.own)return null;
+ if(P.n.ext&&P.n.parent&&P.n.parent.mb&&!TSC_GRADE.masterBookOf(P.n.parent.mb,P.n.u))return null;
+ return {g:'book'};}   // named lines are Book, and master moves by the shared rule (20+ games and 5%+ of the position's, as TimeSkipChess grades); your own moves, rare master moves and a move off the tree have no grade
 function badge(x,S,sq,g,left,small){const f=sq.charCodeAt(0)-97,r=8-+sq[1],R=S*(small?.15:.2);
  const cx=left?f*S+R+S*.02:f*S+S-R-S*.02-(small?S*.42:0),cy=r*S+R+S*.02;
  x.beginPath();x.arc(cx,cy,R+S*.02,0,7);x.fillStyle='#fff';x.fill();TSC_GI.draw(x,g,cx,cy,R);}
@@ -3513,7 +3607,9 @@ function liveCam(t){if(liveShown())liveSize();const r=tr.root,k=liveK(),bw=LVW*k
  // a line too long to fit (or so small its move names would vanish): a readable zoom on the latest moves, the root off to the left (the board waits at the edge)
  flyTo(t.x,(B.y0+B.y1)/2,0.8,Math.max(bw+200,Math.min(AW-260,AW-200-(B.x1-t.x)*0.8)),H/2,520);}
 // the first k moves on the board: any of Stockfish's among them become yours (you played them, or branched off after them)
-function sfMine(k){let m=MROOT;for(let j=0;j<k&&m;j++){m=kidOf(m,BL[j]);if(m&&m.sf){m.sf=false;m.own=true;OWN.add(uciOf(m).join(' '));}}store.set(OWNK,[...OWN]);}
+// the tree node of the position after these moves, by whatever move order they reach it (null past the known lines)
+function placed(u){const P=placeOf(u,u.length);return P.out==null?P.n:null;}
+function sfMine(k){for(let j=1;j<=k;j++){const m=placed(BL.slice(0,j));if(m&&m.sf){m.sf=false;m.own=true;OWN.add(uciOf(m).join(' '));}}store.set(OWNK,[...OWN]);}
 function livePlay(u){SFL.skip=null;if(!BL)BL=[];
  if(BL[BK]===u&&TB&&BK>=TB.length){sfMine(BK+1);BL=BL.slice(0,BK+1);BK++;TB=null;}   // Stockfish's move, played by you: yours, and it thinks again from there
  else if(BL[BK]===u)BK++;else{BL=BL.slice(0,BK).concat(u);BK=BL.length;TB=null;}LV.sel=null;ownGrow();drawBoard();follow(true);}
@@ -3532,7 +3628,7 @@ let OWNT=0;
 let SF=null;
 function sfSync(){const want=TB&&BL?BL.join(' '):'';if((SF?SF.key:'')===want)return;
  if(SF)for(const n of SF.nodes.slice().reverse())if(n.sf&&n.parent&&n.parent.allKids.includes(n))detach(n);SF=null;
- if(want){let at=mnodeAll(TB);const made=[],t=performance.now();
+ if(want){let at=placed(TB);const made=[],t=performance.now();
   for(let j=TB.length;at&&j<BL.length;j++){const had=kidOf(at,BL[j]);if(had){at=had;continue;}const c=ownMake(at,BL[j],'sf');if(!c)break;c.born=t+Math.min(made.length,40)*45;made.push(c);at=c;}
   SF={key:want,nodes:made};OWNT=Math.max(OWNT,t+Math.min(made.length,40)*45+800);}
  applyNamed();if(tr===TREES.m)relayout();}   // own branches still growing in until then: the frame loop keeps drawing
@@ -3565,7 +3661,7 @@ function sfPredict(){if(!BL||!BK||TB||BL.length!==BK||!liveShown())return;const 
  if(P.out!=null||liveKids().length||Chess.status(posAfter(BL,BK).p).over)return;
  if(BL.join(' ')===SFL.skip)return;
  if(SFL.pickAt===BL.join(' '))return;
- const T=tailOf(BL);if(T){if(T.t&&!sfJoin(BL,T.t.split(' ')[0])){TB=BL.slice();BL=TB.concat(T.t.split(' '));drawBoard();follow(true);}return;}
+ const T=tailOf(BL)||tailOf(uciOf(P.n));if(T){if(T.t&&!sfJoin(BL,T.t.split(' ')[0])){TB=BL.slice();BL=TB.concat(T.t.split(' '));drawBoard();follow(true);}return;}
  const line=BL.slice(),key=line.join(' ');if(SFL.wait===key)return;SFL.wait=key;SFL.fail=false;
  sfLine(line).then(r=>{if(SFL.wait===key)SFL.wait=null;
    if(r&&r.length&&!TB&&BL.length===line.length&&BL.join(' ')===key&&!sfJoin(line,r[0])){TB=line;SFL.tb=line;BL=line.concat(r);drawBoard();follow(true);}else liveInfo();},
@@ -3626,7 +3722,7 @@ function liveOverlay(c){const x=c.getContext('2d'),S=c.width/8,p=livePos(),sqXY=
   if(d){const r=bc.getBoundingClientRect(),v=p.b[LV.sel],im=BIMG[(v>0?'w':'b')+' PNBRQK'[Math.abs(v)]],k=c.width/r.width;if(im)x.drawImage(im,(LV.drag.cx-r.left)*k-S/2,(LV.drag.cy-r.top)*k-S/2,S,S);}}}
 function liveInfo(){const P=placeOf(BL||[],BK),n=P.n;let h;
  const named=m=>m.lines.length?m.lines[0].eco+' · '+m.lines[0].name:null,inside=m=>{const a=namedAbove(m);return a?family(a.lines[0].name):null;};
- if(TB&&BK>TB.length)h='<b>Stockfish’s line</b>, move '+(BK-TB.length)+' of '+(BL.length-TB.length)+' after '+esc(named(mnodeAll(TB))||numbered(posSan(TB).slice(-1),TB.length-1))+'. It is in the tree, dotted. Step on with ▶, or play your own move to branch off.';
+ if(TB&&BK>TB.length)h='<b>Stockfish’s line</b>, move '+(BK-TB.length)+' of '+(BL.length-TB.length)+' after '+esc((placed(TB)&&named(placed(TB)))||numbered(posSan(TB).slice(-1),TB.length-1))+'. It is in the tree, dotted. Step on with ▶, or play your own move to branch off.';
  else if(P.out!=null)h='<b>Off the named lines</b> since '+esc(numbered(posSan(BL.slice(0,P.out+1)).slice(P.out),P.out))+'. The tree stays on the last named place'+(named(n)?', '+esc(named(n)):'')+'. Step back or play a named move to rejoin it.';
  else if(!BK)h='<b>Start position.</b> Play a move: the tree follows.';
  else if(n.own)h='<b>Your move</b>, past the known lines'+(inside(n)?', inside '+esc(inside(n)):'')+'. It has its own branch in the tree, kept on this device.'+(P.trans?' (By another move order.)':'');
@@ -3678,6 +3774,8 @@ function linesEnding(k){const f=END_KINDS.find(x=>x[0]===k);if(!f)return [];cons
 
 // ================= modes, links, toolbar =================
 function setMode(m,carry){if(m===mode&&tr.ready)return;const from=tr.sel;mode=m;tr=TREES[m];V=tr.V;
+ // the folding to your path belongs to one tree: switching trees moves it over, so the other tree is never left fully open
+ if(ROUTE&&ROUTE.tree!==m)setRoute(carry&&from?nodeFor(from,m):tr.sel||tr.root,true);
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
  if(!tr.ready){tr.ready=true;layout(tr);snap();fit(tr.root,true);}else{layout(tr);snap();}
  miniDirty=true;HOV=null;peek(null);
@@ -3985,7 +4083,7 @@ if(window.SITE_REP)SITE_REP.init({site:'atlas',
   if(k<uci.length)toast('Shown up to move '+k+'. The rest is past the tree, on the board.');return true;}});
 // /my-openings/ (and /my-studies/) land here as ?my-openings: open My studies over the atlas
 if(window.SITE_REP&&/[?&]my-(openings|studies)(&|=|$)/.test(location.search)){try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}if(!/^#\//.test(location.hash))setTimeout(()=>SITE_REP.open(),0);}   // a study's own link (#/name-xxxxx) is opened by the studies window itself
-window.__atlas={Chess,MY,myTally,myPlace,sansToUci,myFromPgn,mineOpenDlg,NODES,LINES,TREES,NROOT,MROOT,KEYS,get V(){return V;},get mode(){return mode;},select,fit,relayout,toggle,openPath,goTo,setMode,mnodeAt,parseSan,poster,quizOpen,dailyOpen,dailySet,dayNo,nodeFor,hit:(x,y)=>hit(x,y)};
+window.__atlas={Chess,MY,myTally,myPlace,sansToUci,myFromPgn,mineOpenDlg,NODES,LINES,TREES,NROOT,MROOT,KEYS,get V(){return V;},get mode(){return mode;},select,fit,relayout,toggle,openPath,goTo,setMode,mnodeAt,parseSan,poster,quizOpen,dailyOpen,dailySet,dayNo,nodeFor,hit:(x,y)=>hit(x,y),gradeAt,get mloaded(){return MLOADED;}};
 })();
 // NEW sticker on How it ends (2026-12-04h; the ones on Your games and the TimeSkipChess link retired): until the first use
 (function(){const sel=document.getElementById('tEnd'),st=sel&&sel.parentElement.querySelector('.stk-new'),K='atlas_ends_new_seen';if(!st)return;
@@ -4017,7 +4115,7 @@ window.__atlas={Chess,MY,myTally,myPlace,sansToUci,myFromPgn,mineOpenDlg,NODES,L
   if(!counted){v=await call('hit','visitors');if(v!=null)try{localStorage.setItem('atlas_counted_v1','1');}catch(e){}}
   if(v==null)v=await call('get','visitors');show('visitors',v);show('loves',await call('get','loves'));},800);})();
 // CLICK ME on the logo: shown until What's new has been opened once for this update (bump UPDATE with each new item)
-(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-06d',K='atlas_whatsnew_v1';if(!b)return;
+(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-06e',K='atlas_whatsnew_v1';if(!b)return;
  let seen=false;try{seen=localStorage.getItem(K)===UPDATE;}catch(e){}
  if(seen){b.remove();return;}
  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{localStorage.setItem(K,UPDATE);}catch(x){}
