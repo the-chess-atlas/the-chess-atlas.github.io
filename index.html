@@ -200,8 +200,8 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
 /* Phones: everything in one row. The search shrinks to a magnifier that opens as a full-width box over the header,
    the tool buttons tighten, and Light/dark moves into Help (the .phonly button there). */
 .phonly{display:none}
-@media(max-width:440px){header{gap:4px;padding:0 6px}.tsc{margin-right:4px;padding:6px 7px}#tEnd{width:32px;max-width:32px}.search{flex:0 0 32px;width:32px;min-width:32px;max-width:32px}.search #q{height:32px;padding:0;color:transparent;cursor:pointer;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8a33d' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='M15 15l5 5'/%3E%3C/svg%3E") center/18px no-repeat}.search #q::placeholder{color:transparent}.search #q::-webkit-search-cancel-button{display:none}.search:focus-within{position:fixed;left:6px;right:6px;top:10px;width:auto;max-width:none;z-index:8}.search:focus-within #q{height:38px;padding:8px 12px 8px 36px;color:var(--text);cursor:text;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8a33d' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='M15 15l5 5'/%3E%3C/svg%3E") 10px 50%/18px no-repeat;box-shadow:var(--shadow)}.search:focus-within #q::placeholder{color:var(--muted)}.tools{gap:2px}.tools button{padding:6px 7px}#tTheme{display:none}.phonly{display:inline-flex}header:has(.search:focus-within) .stk-new{visibility:hidden}}
-@media(max-width:340px){.tools button{padding:6px 5px}.tsc{padding:6px 5px}}
+@media(max-width:440px){header{gap:4px;padding:0 6px}.tsc{margin-right:4px;padding:6px 7px}#tEnd{width:32px;max-width:32px}.search{flex:0 0 32px;width:32px;min-width:32px;max-width:32px}.search #q{height:32px;padding:0;color:transparent;cursor:pointer;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8a33d' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='M15 15l5 5'/%3E%3C/svg%3E") center/18px no-repeat}.search #q::placeholder{color:transparent}.search #q::-webkit-search-cancel-button{display:none}.search:focus-within{position:fixed;left:6px;right:6px;top:10px;width:auto;max-width:none;z-index:8}.search:focus-within #q{height:38px;padding:8px 12px 8px 36px;color:var(--text);cursor:text;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8a33d' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='M15 15l5 5'/%3E%3C/svg%3E") 10px 50%/18px no-repeat;box-shadow:var(--shadow)}.search:focus-within #q::placeholder{color:var(--muted)}.tools{gap:2px}.tools button{padding:6px 7px}#tTheme,#tNewMoves{display:none}.phonly{display:inline-flex}header:has(.search:focus-within) .stk-new{visibility:hidden}}
+@media(max-width:380px){.tools button{padding:6px 5px}.tsc{padding:6px 5px}}
 
 /* your games on the map */
 .tools .mine{position:relative}.tools .mine.on{border-color:color-mix(in srgb,var(--ok) 60%,var(--line));color:var(--ok)}
@@ -248,6 +248,7 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
   <button type="button" id="tColour" aria-label="Colour by first move" title="Colour by first move (C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="9" r="4"/><circle cx="16" cy="9" r="4"/><circle cx="12" cy="15.5" r="4"/></svg></button>
   <button type="button" id="tNames" aria-label="Opening names on moves" title="Opening names on moves (N)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="2"/><path d="M10 9h10M10 15h6"/></svg></button>
   <button type="button" id="tLook" aria-label="Board and pieces" title="Board and pieces"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 4h8v8H4zM12 12h8v8h-8z" fill="currentColor" stroke="none" opacity=".6"/></svg></button>
+  <button type="button" id="tNewMoves" aria-label="New moves" title="New moves you played: the log and its exports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M4 12h10M4 17h6"/><path d="M18 13v8M14 17h8"/></svg></button>
   <button type="button" id="tTheme" aria-label="Light or dark" title="Light or dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
   <button type="button" id="tHelp" aria-label="Help and shortcuts" title="Help and shortcuts (?)">?</button>
  </div>
@@ -279,6 +280,8 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
  <h2>Chess Atlas</h2><div class="small" id="helpStats"></div>
  <button type="button" class="pbtn phonly" id="hTheme" style="margin-top:10px">Light / dark</button>
  <section id="whatsNew" aria-label="What's new"><h3>What's new</h3><ul>
+<li><b>New moves</b>: your first move off the tree in a game is logged, with the opening it left, what you played after it and Stockfish's grade. The list button in the toolbar shows them; click one to go back to it, or export them all as PGN, CSV or JSON. TimeSkipChess logs them too.</li>
+<li><b>Fixed</b>: Stockfish’s other choices sometimes showed one move instead of two, when its thinking time ran out partway through a search. It now reads its lines the same way TimeSkipChess does.</li>
 <li><b>Stockfish’s other choices</b>: past the known lines the tree fans out into Stockfish’s best, 2nd and 3rd moves, each with its evaluation; click one to play it and the tree keeps going from there. And <b>Board and pieces</b> now picks the board and the set apart, so any set goes on any board.</li>
 <li><b>Two new piece sets</b>: <b>Gold marble</b> and <b>Ruby</b>, hand-made by CasualHero, in Board and pieces. TimeSkipChess has them too.</li>
 <li><b>Book that means theory</b>: a master move is graded Book when masters really play it there (20+ games and 5% of the games from that position), the same rule as TimeSkipChess. Also fixed: Stockfish’s line after a move order that transposes, and old branches now fold away after switching trees.</li>
@@ -1100,10 +1103,10 @@ window.TSC_SKIN=(function(){
   // the picker: the boards, then the piece sets, each shown with the other half as chosen; opened from a site's own button
   open(){let d=document.getElementById('skinDlg');
    if(!d){d=document.createElement('dialog');d.id='skinDlg';d.setAttribute('aria-labelledby','skinT');
-    d.innerHTML='<div class="sk-dlg"><button type="button" class="sk-x" aria-label="Close">&times;</button><h2 id="skinT">Board and pieces</h2><p class="sk-n">Every board on the site uses them. Any set goes on any board. Kept on this device.</p>'+
+    d.innerHTML='<div class="sk-dlg"><button type="button" class="sk-x" aria-label="Close">&times;</button><h2 id="skinT" tabindex="-1">Board and pieces</h2><p class="sk-n">Every board on the site uses them. Any set goes on any board. Kept on this device.</p>'+
      '<h3 id="skB">Board</h3><div class="sk-l sk-b" role="radiogroup" aria-labelledby="skB"></div><h3 id="skP">Pieces</h3><div class="sk-l sk-p" role="radiogroup" aria-labelledby="skP"></div></div>';
     const st=document.createElement('style');st.textContent='#skinDlg{border:1px solid var(--line,#3a4048);border-radius:14px;padding:0;background:var(--panel,#161b20);color:var(--text,#e6e6e3);max-width:min(600px,94vw)}#skinDlg::backdrop{background:#0006}'+
-     '.sk-dlg{padding:20px 22px 22px;position:relative}.sk-dlg h2{margin:0 0 4px;font:800 18px system-ui}.sk-dlg h3{margin:14px 0 8px;font:700 11px system-ui;letter-spacing:.14em;text-transform:uppercase;opacity:.7}.sk-n{margin:0 0 4px;font-size:13px;opacity:.75}.sk-x{position:absolute;right:12px;top:10px;border:0;background:none;font-size:22px;color:inherit;opacity:.7;cursor:pointer}'+
+     '.sk-dlg{padding:20px 22px 22px;position:relative}.sk-dlg h2{margin:0 0 4px;font:800 18px system-ui;outline:none}.sk-dlg h3{margin:14px 0 8px;font:700 11px system-ui;letter-spacing:.14em;text-transform:uppercase;opacity:.7}.sk-n{margin:0 0 4px;font-size:13px;opacity:.75}.sk-x{position:absolute;right:12px;top:10px;border:0;background:none;font-size:22px;color:inherit;opacity:.7;cursor:pointer}'+
      '.sk-l{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.sk-l button{appearance:none;border:2px solid transparent;border-radius:10px;padding:5px 5px 7px;background:none;color:inherit;cursor:pointer;font:inherit;text-align:center;transition:border-color .12s}'+
      '.sk-l button:hover{border-color:#8888}.sk-l button[aria-checked=true]{border-color:var(--accent,#e8b34a)}.sk-l canvas{width:100%;aspect-ratio:1;border-radius:6px;display:block;margin-bottom:5px}.sk-l b{display:block;font-size:13px}.sk-l small{display:block;font-size:11px;opacity:.65;line-height:1.25}'+
      '@media(max-width:520px){.sk-l{grid-template-columns:repeat(3,1fr);gap:6px}.sk-l small{display:none}}';
@@ -1115,7 +1118,7 @@ window.TSC_SKIN=(function(){
    // each tile shows its choice with the other half as it stands, so the previews change with every pick
    function fill(){const B=d.querySelector('.sk-b'),P=d.querySelector('.sk-p');B.textContent='';P.textContent='';
     for(const b of BOARDS)tile(B,'board',b,b.id,cur.pieces);for(const p of PIECES)tile(P,'pieces',p,cur.board,p.id);}
-   fill();d.showModal();}
+   fill();d.showModal();d.querySelector('#skinT').focus();}
  };
  let saved='tournament';try{saved=localStorage.getItem(KEY)||saved;}catch(e){}
  apply(saved);
@@ -1324,9 +1327,172 @@ function accOf(list){list=list.filter(x=>x&&x.a!=null);if(!list.length)return nu
 // both sides' accuracy for a whole game (null for a side with no moves)
 function gameAccuracy(gs,std){const MA=moveAccs(gs,accStart(gs[0],std)),of=sd=>accOf(gs.map((g,i)=>g.side===sd?MA[i]:null));return {w:of(1),b:of(-1),moves:MA};}
 
-return {REV_D,REV_NODES,REV_GO,CONF_D,CONF_GO,WIN,squash,mateClass,byDrop,decidedDrop,missOf,BOOK_GAMES,BOOK_SHARE,masterBookOf,isGreat,key,repeats,tb,pieces,tbValue,tbVerdict,W_CAP,wCap,moveAccs,accStart,accOf,gameAccuracy};
+/* A search stopped by its time limit leaves MultiPV lines from two depths: the top lines from the unfinished
+   depth, the rest from the one before. Mixing them can list one move twice (so a board showed 3 moves, not 4)
+   and puts scores from different depths side by side. Use the deepest finished depth, with the newer top lines in front. */
+// j: {byD: depth -> lines by MultiPV slot, bnd: bound-only reports, lines: newest per slot, multipv}
+function mergeLines(j){const ds=Object.keys(j.byD).map(Number).sort((a,b)=>b-a);if(!ds.length)return [];
+ const cnt=d=>j.byD[d].filter(Boolean).length,want=Math.max(...ds.map(cnt));
+ const full=ds.find(d=>cnt(d)===want&&j.byD[d].slice(0,want).every(Boolean));if(full==null){const seen=new Set();return j.lines.filter(l=>l&&!seen.has(l.pv[0])&&seen.add(l.pv[0]));}
+ const out=[],seen=new Set(),add=l=>{if(l&&l.pv&&l.pv[0]&&!seen.has(l.pv[0])&&out.length<want){seen.add(l.pv[0]);out.push(l);}};
+ const newer=ds.filter(d=>d>full)[ds.filter(d=>d>full).length-1];   // the first unfinished depth just above the finished one
+ if(newer!=null){const nl=j.byD[newer];for(let k=0;k<nl.length&&nl[k];k++)add(nl[k]);}
+ for(const l of j.byD[full])add(l);
+ // Busy machine: a line may only ever have been reported as a bound. Fill up from older depths, then bound lines.
+ if(out.length<j.multipv){const n0=out.length;const top=j.multipv;const more=[];for(const d of ds)for(const l of j.byD[d])if(l)more.push(l);more.push(...j.bnd.slice().reverse());
+  for(const l of more){if(out.length>=top)break;if(l&&l.pv&&l.pv[0]&&!seen.has(l.pv[0])){seen.add(l.pv[0]);out.push(l);}}}
+ return out;}
+return {REV_D,REV_NODES,REV_GO,CONF_D,CONF_GO,WIN,squash,mateClass,byDrop,decidedDrop,missOf,BOOK_GAMES,BOOK_SHARE,masterBookOf,isGreat,key,repeats,tb,pieces,tbValue,tbVerdict,W_CAP,wCap,moveAccs,accStart,accOf,gameAccuracy,mergeLines};
 })();
 if(typeof module!=='undefined')module.exports=TSC_GRADE;
+</script>
+<script>/* New moves (shared with Chess Atlas, copied into its build like skin.js). A new move is the first move of a game that
+   leaves every named line and master game: the position before it is known, the move is not. Each one is kept on this
+   device with the line that led to it, what was played after it (up to AFTER plies), how often it came up and, once an
+   engine has looked, how good it was. Sites call log() / extend() / note(); open() shows the list and its exports
+   (PGN with the novelty mark $146, CSV, JSON). Needs Chess (chess.js) and TSC_GRADE (gradecore.js). */
+const TSC_NEWMOVES=(function(){
+ const KEY='tsc_newmoves_v1',ON_KEY='tsc_newmoves_on_v1',MAX=2000,AFTER=16;
+ // read again before every change, so two tabs of the site never write over each other's moves
+ let L=[];const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');L=Array.isArray(v)?v:[];}catch(e){}};load();
+ let on=true;try{on=localStorage.getItem(ON_KEY)!=='off';}catch(e){}
+ const subs=[],save=()=>{try{localStorage.setItem(KEY,JSON.stringify(L));}catch(e){}},emit=x=>{for(const f of subs)try{f(x);}catch(e){}};
+ const byId=id=>L.find(e=>e.id===id)||null;
+ // SAN for a line of UCI moves from the start, and the position before its last move; null if a move is illegal
+ function walk(uci,from){const p=Chess.Pos.fromFEN(from||Chess.START),san=[];let fen=p.toFEN();
+  for(let i=0;i<uci.length;i++){if(i===uci.length-1)fen=p.toFEN();const m=Chess.findMove(p,uci[i]);if(!m)return null;san.push(Chess.san(p,m));p.make(m);}
+  return {san,fen,end:p.toFEN()};}
+ const num=(san,from)=>san.map((s,i)=>{const k=i+from;return (k%2===0?(k/2+1)+'. ':i===0?Math.floor(k/2)+1+'... ':'')+s;}).join(' ');
+ const evTxt=(v,ascii)=>!v?'':v.mate!=null?(v.mate<0?'-':'')+'#'+Math.abs(v.mate):(v.cp>=0?'+':ascii?'-':'−')+(Math.abs(v.cp)/100).toFixed(1);
+ const NAMES={best:'Best',excellent:'Excellent',good:'Good',inaccuracy:'Inaccuracy',mistake:'Mistake',blunder:'Blunder',miss:'Miss',great:'Great',brilliant:'Brilliant',book:'Book'};
+
+ /* o: {site, line (UCI from the start, ending with the new move), by ('you' | 'bot' | 'opponent'), eco, opening (the
+    last named line it passed), games (master games at the position before)}. The same new move again counts up. */
+ function log(o){if(!on||!o||!o.line||!o.line.length)return null;load();const id=o.line.join(' '),now=new Date().toISOString();let e=byId(id);
+  if(e){e.n++;e.t1=now;if(o.by==='you')e.by='you';L.splice(L.indexOf(e),1);L.unshift(e);save();emit({type:'again',e});return e;}
+  const w=walk(o.line);if(!w)return null;
+  e={id,site:o.site||'',by:o.by||'you',t0:now,t1:now,n:1,ply:o.line.length-1,line:o.line.slice(),san:w.san,fen:w.fen,eco:o.eco||'',opening:o.opening||'',games:o.games||0,after:[],afterSan:[]};
+  L.unshift(e);if(L.length>MAX)L.length=MAX;save();emit({type:'new',e});return e;}
+ // what was played after the new move (the latest game's, up to AFTER plies)
+ function extend(id,more){load();const e=byId(id);if(!e||!more)return;more=more.slice(0,AFTER);if(more.join(' ')===e.after.join(' '))return;
+  if(more.length<e.after.length&&e.after.slice(0,more.length).join(' ')===more.join(' '))return;   // a shorter stretch of the same game: keep the longer
+  const w=walk(more,walk(e.line).end);if(!w)return;e.after=more.slice();e.afterSan=w.san;save();emit({type:'extend',e});}
+ /* an engine's word on it. x.before / x.after: {cp, mate} from White's side, the best line before the move and the
+    position after it; or x.g (a site's own grade) with x.wBest / x.wPlay (the mover's winning chances, 0-100). */
+ function note(id,x){load();const e=byId(id);if(!e||!x)return;
+  if(x.before)e.best=x.before;if(x.after)e.ev=x.after;
+  if(x.g){e.g=x.g;if(x.wBest!=null){e.wBest=Math.round(x.wBest);e.wPlay=Math.round(x.wPlay);}else{delete e.wBest;delete e.wPlay;}e.gBy='site';}
+  else if(e.gBy!=='site'&&e.best&&e.ev){const s=e.ply%2?-1:1,W=v=>TSC_GRADE.WIN(v.mate!=null?{type:'mate',val:s*v.mate}:{type:'cp',val:s*v.cp});
+   e.wBest=Math.round(W(e.best));e.wPlay=Math.round(W(e.ev));e.g=TSC_GRADE.byDrop(Math.max(0,e.wBest-e.wPlay));e.gBy='engine';}
+  save();emit({type:'note',e});}
+ function remove(id){load();const i=L.findIndex(e=>e.id===id);if(i<0)return;L.splice(i,1);save();emit({type:'remove'});}
+ function clear(){L=[];save();emit({type:'clear'});}
+
+ // ---- exports
+ const day=t=>(t||'').slice(0,10).replace(/-/g,'.')||'????.??.??';
+ const esc=s=>String(s).replace(/[\\"]/g,'\\$&');
+ function about(e){const b=[];b.push('New move'+(e.by==='bot'?' (Stockfish, playing you)':e.by==='opponent'?' (your opponent)':''));
+  if(e.n>1)b.push('played '+e.n+' times');if(e.games)b.push(e.games+' master games reached the position before');
+  if(e.g)b.push((NAMES[e.g]||e.g)+(e.ev?' '+evTxt(e.ev,1):''));else if(e.ev)b.push('Stockfish '+evTxt(e.ev,1));return b.join('; ');}
+ // lines of at most 80 characters, never parting a move number from its move
+ function wrap(t){const out=[];let line='';for(const w of t.split(' ').reduce((a,x)=>{if(a.length&&/^\d+\.(\.\.)?$/.test(a[a.length-1]))a[a.length-1]+=' '+x;else a.push(x);return a;},[])){if(line&&line.length+1+w.length>79){out.push(line);line=w;}else line=line?line+' '+w:w;}if(line)out.push(line);return out.join('\n');}
+ function pgnOf(e){const h=[['Event','New move'],['Site',e.site||'?'],['Date',day(e.t0)],['Round','-'],['White','?'],['Black','?'],['Result','*']];
+  if(e.eco)h.push(['ECO',e.eco]);if(e.opening)h.push(['Opening',e.opening]);h.push(['PlyCount',String(e.line.length+e.after.length)]);
+  const u=e.san.concat(e.afterSan).map((s,i)=>(i%2===0?(i/2+1)+'. ':'')+s),k=e.ply+1;
+  u[e.ply]+=' $146 {'+about(e).replace(/[{}]/g,'')+'}';
+  if(k<u.length&&k%2===1)u[k]=Math.floor(k/2)+1+'... '+u[k];   // after a comment, Black's move takes its number again
+  const body=u.concat('*').join(' ');
+  return h.map(([k,v])=>'['+k+' "'+esc(v)+'"]').join('\n')+'\n\n'+wrap(body)+'\n';}
+ const pgn=list=>(list||L).map(pgnOf).join('\n');
+ const cell=v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+ function csv(list){const cols=['first_seen','last_seen','times','site','played_by','eco','opening','move_number','new_move','line','line_uci','fen_before','master_games_before','grade','eval_after','mate_after','win_before','win_after','played_after'];
+  const rows=(list||L).map(e=>[e.t0,e.t1,e.n,e.site,e.by,e.eco,e.opening,Math.floor(e.ply/2)+1,num([e.san[e.ply]],e.ply),num(e.san,0),e.line.join(' '),e.fen,e.games,e.g?NAMES[e.g]||e.g:'',e.ev&&e.ev.mate==null?(e.ev.cp/100).toFixed(2):'',e.ev&&e.ev.mate!=null?e.ev.mate:'',e.wBest,e.wPlay,e.afterSan.length?num(e.afterSan,e.ply+1):'']);
+  return '\ufeff'+[cols].concat(rows).map(r=>r.map(cell).join(',')).join('\r\n')+'\r\n';}
+ const json=list=>JSON.stringify({format:'newmoves',version:1,exported:new Date().toISOString(),moves:list||L},null,1);
+ function download(text,ext,type){const name='new-moves-'+new Date().toISOString().slice(0,10)+'.'+ext,a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return name;}
+
+ // ---- the little notice when one is logged (click: the list)
+ let pillT=0;
+ function pill(e){let p=document.getElementById('nmPill');
+  if(!p){p=document.createElement('button');p.type='button';p.id='nmPill';p.setAttribute('aria-live','polite');p.addEventListener('click',()=>{p.classList.remove('on');S.open();});document.body.appendChild(p);css();}
+  p.innerHTML='<i></i><span>New move logged: <b></b></span><u>View</u>';p.querySelector('b').textContent=num([e.san[e.ply]],e.ply);
+  const bar=document.querySelector('header')||document.getElementById('top');p.style.top=Math.max(8,Math.round(bar?bar.getBoundingClientRect().bottom+8:8))+'px';   // just under the site's top bar: it covers no panel text
+  p.classList.add('on');clearTimeout(pillT);pillT=setTimeout(()=>p.classList.remove('on'),4200);}
+
+ let styled=false;
+ function css(){if(styled)return;styled=true;const st=document.createElement('style');st.textContent=
+  '#nmDlg{border:1px solid var(--line,#3a4048);border-radius:14px;padding:0;background:var(--panel,#161b20);color:var(--text,#e6e6e3);width:min(680px,94vw);max-height:86vh}#nmDlg::backdrop{background:#0006}'+
+  '.nm-dlg{padding:20px 22px 18px;position:relative;display:flex;flex-direction:column;gap:10px;max-height:calc(86vh - 2px);box-sizing:border-box}.nm-dlg h2{margin:0;font:800 18px system-ui;outline:none}.nm-n{margin:0;font-size:13px;opacity:.75;line-height:1.4}'+
+  '.nm-x{position:absolute;right:12px;top:10px;border:0;background:none;font-size:22px;color:inherit;opacity:.7;cursor:pointer}'+
+  '.nm-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.nm-bar button,.nm-row button{appearance:none;border:1px solid var(--line,#3a4048);border-radius:8px;background:none;color:inherit;font:600 12.5px system-ui;padding:6px 10px;cursor:pointer;transition:border-color .12s,background .12s}'+
+  '.nm-bar button:hover,.nm-row button:hover{border-color:var(--accent,#e8b34a)}.nm-bar button:disabled{opacity:.4;cursor:default;border-color:var(--line,#3a4048)}.nm-bar .nm-sp{flex:1}.nm-bar .nm-warn{border-color:#d0623f;color:#e07a55}'+
+  '.nm-on{display:flex;align-items:center;gap:7px;font:600 13px system-ui;cursor:pointer}.nm-on input{accent-color:var(--accent,#e8b34a);width:16px;height:16px;margin:0}'+
+  '.nm-list{overflow:auto;min-height:60px;border-top:1px solid var(--line,#3a4048);margin:0;padding:0;list-style:none}'+
+  '.nm-row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:10px 2px;border-bottom:1px solid var(--line,#3a404880)}.nm-row .nm-m{font:700 15px system-ui;cursor:pointer}.nm-row .nm-m:hover{color:var(--accent,#e8b34a)}'+
+  '.nm-row .nm-l{grid-column:1;font:12.5px ui-monospace,Consolas,monospace;opacity:.72;overflow-wrap:anywhere}.nm-row .nm-l b{opacity:1;color:var(--text,#e6e6e3);font-weight:800}.nm-row .nm-i{grid-column:1;font-size:12px;opacity:.65}'+
+  '.nm-row .nm-a{grid-column:2;grid-row:1/4;display:flex;flex-direction:column;align-items:flex-end;gap:6px}.nm-row .nm-a button{padding:3px 8px;font-size:12px}'+
+  '.nm-g{display:inline-block;font:700 11px system-ui;letter-spacing:.04em;border-radius:5px;padding:2px 6px;margin-left:8px;vertical-align:2px;background:#8883}'+
+  '.nm-g.best,.nm-g.excellent,.nm-g.great,.nm-g.brilliant{background:#3d9a5a33;color:#5cc27c}.nm-g.good{background:#5b8fd933;color:#7ea8ea}.nm-g.inaccuracy{background:#d9b44a33;color:#e0bf5a}.nm-g.mistake,.nm-g.miss{background:#e0884033;color:#ec9a55}.nm-g.blunder{background:#d0503f33;color:#ea6b5a}'+
+  '.nm-empty{padding:26px 6px;text-align:center;opacity:.65;font-size:13.5px;line-height:1.5}'+
+  '#nmPill{position:fixed;left:50%;top:72px;max-width:calc(100vw - 24px);z-index:9999;display:flex;align-items:center;gap:10px;border:1px solid var(--line,#3a4048);border-radius:999px;background:var(--panel,#161b20);color:var(--text,#e6e6e3);font:13px system-ui;padding:8px 14px 8px 12px;box-shadow:0 6px 22px #0005;cursor:pointer;opacity:0;transform:translate(-50%,-10px);pointer-events:none;white-space:nowrap;transition:opacity .18s,transform .18s}'+
+  '#nmPill.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#nmPill i{width:9px;height:9px;border-radius:50%;background:var(--accent,#e8b34a);box-shadow:0 0 0 4px #e8b34a33}#nmPill u{text-decoration:none;font-weight:700;color:var(--accent,#e8b34a)}'+
+  '@media(max-width:520px){.nm-bar .nm-sp{flex-basis:100%;height:0}.nm-row .nm-a{grid-row:auto;grid-column:1;flex-direction:row;align-items:center}}'+
+  '@media(prefers-reduced-motion:reduce){#nmPill{transition:none}}';
+  document.head.appendChild(st);}
+
+ // ---- the list
+ const S={
+  log,extend,note,remove,clear,pgn,csv,json,list:()=>L.slice(),get:byId,
+  get enabled(){return on;},setOn(v){on=!!v;try{localStorage.setItem(ON_KEY,on?'on':'off');}catch(e){}emit({type:'on'});},
+  on(f){subs.push(f);},
+  onOpen:null,   // a site's way to show a new move's line on its board: (uci) => true when it did
+  notify(e){if(e&&e.by==='you')pill(e);},
+  open(){css();let d=document.getElementById('nmDlg');
+   if(!d){d=document.createElement('dialog');d.id='nmDlg';d.setAttribute('aria-labelledby','nmT');
+    d.innerHTML='<div class="nm-dlg"><button type="button" class="nm-x" aria-label="Close">&times;</button><h2 id="nmT" tabindex="-1">New moves</h2>'+
+     '<p class="nm-n">Moves played past every named line and master game: the first move of a game that leaves known theory, with the line before it and what followed. Kept on this device. Export them as PGN for any chess program, or as CSV or JSON for a spreadsheet or script.</p>'+
+     '<div class="nm-bar"><label class="nm-on"><input type="checkbox" class="nm-tg"> Log new moves</label><span class="nm-sp"></span>'+
+     '<button type="button" data-x="pgn">Download PGN</button><button type="button" data-x="csv">CSV</button><button type="button" data-x="json">JSON</button><button type="button" data-x="copy">Copy PGN</button><button type="button" data-x="clear">Clear</button></div>'+
+     '<ul class="nm-list"></ul></div>';
+    document.body.appendChild(d);
+    d.querySelector('.nm-tg').addEventListener('change',e=>S.setOn(e.target.checked));
+    d.addEventListener('close',()=>{clearArm();});
+    d.addEventListener('click',e=>{if(e.target===d||e.target.closest('.nm-x'))return d.close();
+     const x=e.target.closest('[data-x]');if(x){act(x);return;}
+     const r=e.target.closest('[data-del]');if(r){remove(r.dataset.del);fill();return;}
+     const o=e.target.closest('[data-open]');if(o)show(o);});
+    d.addEventListener('keydown',e=>{const o=e.key==='Enter'||e.key===' '?e.target.closest('[data-open]'):null;if(o){e.preventDefault();show(o);}});}
+   function show(o){const en=S.onOpen&&byId(o.dataset.open);if(en&&S.onOpen(en.line.concat(en.after))!==false)d.close();}
+   let armT=0;function clearArm(){const c=d.querySelector('[data-x=clear]');if(c){c.textContent='Clear';c.classList.remove('nm-warn');delete c.dataset.armed;}clearTimeout(armT);}
+   function act(b){const x=b.dataset.x;if(!L.length)return;
+    if(x==='pgn')download(pgn(),'pgn','application/x-chess-pgn');else if(x==='csv')download(csv(),'csv','text/csv');else if(x==='json')download(json(),'json','application/json');
+    else if(x==='copy'){const t=pgn(),done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy PGN',1400);};
+     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>download(t,'pgn','application/x-chess-pgn'));else download(t,'pgn','application/x-chess-pgn');}
+    else if(x==='clear'){if(b.dataset.armed){clear();clearArm();fill();return;}   // a second click within 3 s clears; nothing else asks
+     b.dataset.armed='1';b.textContent='Clear all '+L.length+'? Click again';b.classList.add('nm-warn');clearTimeout(armT);armT=setTimeout(clearArm,3000);}}
+   function fill(){const ul=d.querySelector('.nm-list');d.querySelector('.nm-tg').checked=on;
+    d.querySelectorAll('.nm-bar [data-x]').forEach(b=>b.disabled=!L.length);
+    d.querySelector('#nmT').textContent=L.length?'New moves ('+L.length+')':'New moves';
+    if(!L.length){ul.innerHTML='<li class="nm-empty">None yet. Play on past the known moves and the first move that leaves them lands here.</li>';return;}
+    const h=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    ul.innerHTML=L.map(e=>{const mv=num([e.san[e.ply]],e.ply),from=Math.max(0,e.ply-6),more=e.afterSan.length>6;
+     // one numbered line: the last few moves before it, the new move in bold, the first few after it
+     const seq=e.san.slice(from).concat(e.afterSan.slice(0,6)).map((x,i)=>{const k=i+from;return (k%2===0?(k/2+1)+'. ':i===0?Math.floor(k/2)+1+'... ':'')+x;}),
+      at=e.ply-from,line=(from?'… ':'')+seq.map((x,i)=>i===at?'<b>'+h(x)+'</b>':h(x)).join(' ')+(more?' …':'');
+     const g=e.g?'<span class="nm-g '+h(e.g)+'">'+h(NAMES[e.g]||e.g)+(e.ev?' '+evTxt(e.ev):'')+'</span>':e.ev?'<span class="nm-g">'+evTxt(e.ev)+'</span>':'';
+     const info=[e.opening?h((e.eco?e.eco+' ':'')+e.opening):'',e.by==='bot'?'Stockfish played it':e.by==='opponent'?'Your opponent played it':'',e.n>1?'played '+e.n+' times':'',e.games?e.games.toLocaleString()+' master games before it':'',h(e.site),h(new Date(e.t1).toLocaleDateString())].filter(Boolean).join(' · ');
+     return '<li class="nm-row"><span class="nm-m"'+(S.onOpen?' data-open="'+h(e.id)+'" role="button" tabindex="0" title="Show it on the board"':'')+'>'+h(mv)+g+'</span>'+
+      '<span class="nm-l">'+line+'</span><span class="nm-i">'+info+'</span>'+
+      '<span class="nm-a"><button type="button" data-del="'+h(e.id)+'" aria-label="Remove '+h(mv)+'">Remove</button></span></li>';}).join('');}
+   d._fill=fill;fill();if(!d.open){d.showModal();d.querySelector('#nmT').focus();}}   // focus on the title: the close button is not lit up on opening
+ };
+ // the list stays current while it is open
+ subs.push(()=>{const d=document.getElementById('nmDlg');if(d&&d.open&&d._fill)d._fill();});
+ // another tab changed the list or the switch: this one follows
+ if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('storage',e=>{if(e.key===KEY){load();emit({type:'sync'});}else if(e.key===ON_KEY){on=e.newValue!=='off';emit({type:'on'});}});
+ return S;})();
+if(typeof module!=='undefined')module.exports=TSC_NEWMOVES;
 </script>
 <script>/* Opening folders: one folder per opening, for one side. Play, type or paste its lines into it; they grow into one tree
    (a move list with variations, a graph of every branch underneath) with notes, symbols and arrows on any move. Practice
@@ -3061,8 +3227,13 @@ const OWNK='atlas_own_v1';let OWN=new Set(store.get(OWNK,[]));
 function ownMake(parent,u,kind){const pu=uciOf(parent),p=posAfter(pu,pu.length).p,m=Chess.findMove(p,u);if(!m)return null;const san=Chess.san(p,m);p.make(m);
  const c=mk('m',plyLabel(pu.length,san),parent,'ply');c.allKids=c.kids;if(parent.allKids!==parent.kids)parent.allKids.push(c);
  c.u=u;c.san=san;c.ply=pu.length;c.own=kind!=='sf';c.sf=kind==='sf';c.hue=parent.hue;c.key=p.toFEN().split(' ').slice(0,3).join(' ');const a=KEYS.get(c.key);a?a.push(c):KEYS.set(c.key,[c]);return c;}
-for(const k of [...OWN].sort((a,b)=>a.split(' ').length-b.split(' ').length)){const u=k.split(' '),par=mnodeAll(u.slice(0,-1));
- if(!par||par.allKids.some(x=>x.u===u[u.length-1])||!ownMake(par,u[u.length-1]))OWN.delete(k);}
+// One past a master move has nowhere to go until the masters file is in: it waits (OWN_WAIT) and stays saved meanwhile.
+const OWN_WAIT=[];
+function ownRestore(keys){let gone=false;for(const k of keys.sort((a,b)=>a.split(' ').length-b.split(' ').length)){const u=k.split(' '),par=mnodeAll(u.slice(0,-1));
+  if(!par&&!MLOADED){OWN_WAIT.push(k);continue;}
+  if(!par||par.allKids.some(x=>x.u===u[u.length-1])||!ownMake(par,u[u.length-1])){OWN.delete(k);gone=true;}}
+ if(gone)store.set(OWNK,[...OWN]);}
+ownRestore([...OWN]);
 /* With Named only on, a game played on the board past the names still pulls the tree along: the master moves on the
    board's line (and what grows from where you are) come into the tree, and leave it again as soon as the board goes back
    (undo, start, a new game). REVEAL holds the master moves on the board's line. */
@@ -3094,17 +3265,17 @@ const YIELD=(()=>{const ch=new MessageChannel(),q=[];ch.port1.onmessage=()=>q.sh
 function mastersReady(){
  for(const n of NODES)if(n.tree==='m'&&n.allKids&&n.allKids.some(k=>k.ext))n.allKids.sort((a,b)=>b.count-a.count||gamesOf(b)-gamesOf(a)||a.san.localeCompare(b.san));
  for(const n of NODES)if(n.ext){let k=0;(function walk(m){for(const x of m.kids){k++;walk(x);}})(n);n.extN=k;}
- mcount(MROOT);MLOADED=true;REVEAL=new Set();revealPath();applyNamed();miniDirty=true;relayout();
+ MLOADED=true;ownRestore(OWN_WAIT.splice(0));mcount(MROOT);REVEAL=new Set();revealPath();applyNamed();miniDirty=true;relayout();nmReady();
  // opened with a link to a master move: go there now, unless you have moved on since
  const h=HASH0.startsWith('#m=')?fromHash(HASH0):null;if(h&&h.ext&&tr.sel===START_SEL){if(NAMED)setNamed(false,true);goTo(h);}
  else{if(BL&&BK){joinSync();follow();}if(tr.sel)select(tr.sel,true);}
  if(UF_PEND){UF_PEND=false;loadMasters.wait=false;unfoldAll();}
  if(loadMasters.wait){loadMasters.wait=false;toast('Every move: '+EXT.toLocaleString()+' master moves added to the named lines.');}
  draw();}
-function loadMasters(){if(MLOADED||loadMasters.busy||!window.ATLAS_MASTERS_SRC||!EXT_N)return;loadMasters.busy=true;
+function loadMasters(){if(MLOADED||loadMasters.busy)return;if(!window.ATLAS_MASTERS_SRC||!EXT_N){nmSettle();return;}loadMasters.busy=true;
  const sc=document.createElement('script');sc.src=window.ATLAS_MASTERS_SRC;
  sc.onload=()=>{const M=window.ATLAS_MASTERS||{};window.ATLAS_MASTERS=null;MNAMED=window.ATLAS_MNAMED||null;window.ATLAS_MNAMED=null;attachMasters(M,mastersReady);};
- sc.onerror=()=>{loadMasters.busy=false;toast('The master moves could not be loaded (ChessAtlas.masters.js missing next to the page?). The named lines all work.');};
+ sc.onerror=()=>{loadMasters.busy=false;nmSettle();toast('The master moves could not be loaded (ChessAtlas.masters.js missing next to the page?). The named lines all work.');};
  document.head.appendChild(sc);}
 function revealPath(){const R=new Set();if(NAMED&&typeof BL!=='undefined'&&BL){let n=MROOT;for(const u of BL.slice(0,BK)){n=n.allKids&&kidOf(n,u);if(!n)break;if(n.ext)R.add(n);}
   // reached by another move order: the master moves that lead to that position come into view instead
@@ -3441,10 +3612,10 @@ function select(n,keep){if(n&&n.join){livePlay(n.u);return;}if(n&&n.alt&&TB){BK=
  else if(n.kind==='root')mv='<p class="note">'+LINES.length.toLocaleString()+' named lines in '+FAMS+' openings'+(n.tree==='n'?', grouped by White’s first move.':', as one move tree'+(EXT_N?(NAMED?'. The move you are on also shows what masters played next (dashed), from '+EXT_N.toLocaleString()+' master moves.':', with '+EXT_N.toLocaleString()+' more moves from master games (dashed).'):'.'))+' Search above, click any name, or press <b>R</b> for a random line.</p>';
  else if(n.ext)mv='<p class="note">Past the named lines: masters reached this position in <b>'+n.ext.g.toLocaleString()+'</b> games. '+wdl(n.ext)+'. From Lichess’s masters database (over-the-board games between strong players); the dashed branches are the moves they played most.</p>';
  else if(n.sf)mv='<p class="note">Stockfish’s line from the end of the named line: its best move for each side in turn. It stays in the tree while you follow it; play your own move on the board to branch off it.</p>';
- else if(n.own)mv='<p class="note">Your own move: no named line or master game goes this way. You played it on the board, so it stays in the tree on this device.</p><button type="button" class="pbtn" id="pOwnDel">Remove '+(n.kids.length?'this move and what follows':'this move')+'</button>';
+ else if(n.own)mv='<p class="note">Your own move: no named line or master game goes this way. You played it on the board, so it stays in the tree on this device.</p><button type="button" class="pbtn" id="pOwnLog">New moves list</button> <button type="button" class="pbtn" id="pOwnDel">Remove '+(n.kids.length?'this move and what follows':'this move')+'</button>';
  else if(n.tree==='m')mv='<p class="note">No named line ends here: this is a move on the way to '+n.count+' named line'+(n.count>1?'s':'')+'.</p>';
  {const ms=!n.ext&&mstat(n),lu=lineOf(n);if(ms)mv+='<p class="note">Masters played '+esc(numbered(posSan(lu).slice(-1),lu.length-1))+' here in <b>'+ms.g.toLocaleString()+'</b> games: '+wdl(ms)+'.</p>';}
- $('pMoves').innerHTML=mv;{const d=$('pOwnDel');if(d)d.onclick=()=>ownDrop(n);}
+ $('pMoves').innerHTML=mv;{const d=$('pOwnDel');if(d)d.onclick=()=>ownDrop(n);const g=$('pOwnLog');if(g)g.onclick=()=>TSC_NEWMOVES.open();}
  renderPuz(n);
  $('pKids').innerHTML=n.kids.length?'<h3>'+(n.tree==='m'?'Next moves':'Branches')+'</h3><ul>'+n.kids.map(k=>'<li><button type="button" data-goto="'+k.id+'">'+esc(k.name)+(k.join?' <i>→ '+esc(joinName(k.join))+'</i>':k.tree==='m'&&k.lines.length?' <i>'+esc(mName(k))+'</i>':'')+'</button><small>'+(k.join?'another order':k.ext?k.ext.g.toLocaleString()+' games':k.own?'yours':k.sf?'Stockfish':k.count)+'</small></li>').join('')+'</ul>':'';
  $('pFold').hidden=!baseKids(n).length;$('pFold').textContent=n.open&&n.kids.length?'Fold branch':'Unfold branch';
@@ -3631,9 +3802,9 @@ function liveCam(t){if(liveShown())liveSize();const r=tr.root,k=liveK(),bw=LVW*k
 // the first k moves on the board: any of Stockfish's among them become yours (you played them, or branched off after them)
 // the tree node of the position after these moves, by whatever move order they reach it (null past the known lines)
 function placed(u){const P=placeOf(u,u.length);return P.out==null?P.n:null;}
-function sfMine(k){for(let j=1;j<=k;j++){const m=placed(BL.slice(0,j));if(m&&m.sf){m.sf=false;m.own=true;OWN.add(uciOf(m).join(' '));}}store.set(OWNK,[...OWN]);}
+function sfMine(k){for(let j=1;j<=k;j++){const m=placed(BL.slice(0,j));if(m&&m.sf){m.sf=false;m.own=true;OWN.add(uciOf(m).join(' '));nmOwn(m);}}store.set(OWNK,[...OWN]);}
 function livePlay(u){SFL.skip=null;if(!BL)BL=[];
- if(ALT&&TB&&BK===TB.length){const c=ALT.nodes.find(x=>x.u===u);if(c){ALT.nodes.splice(ALT.nodes.indexOf(c),1);c.sf=false;c.own=true;delete c.alt;delete c.ev;OWN.add(uciOf(c).join(' '));store.set(OWNK,[...OWN]);}}   // one of Stockfish's other choices, played: yours, like its best move
+ if(ALT&&TB&&BK===TB.length){const c=ALT.nodes.find(x=>x.u===u);if(c){ALT.nodes.splice(ALT.nodes.indexOf(c),1);c.sf=false;c.own=true;delete c.alt;delete c.ev;OWN.add(uciOf(c).join(' '));store.set(OWNK,[...OWN]);nmOwn(c);}}   // one of Stockfish's other choices, played: yours, like its best move
  if(BL[BK]===u&&TB&&BK>=TB.length){sfMine(BK+1);BL=BL.slice(0,BK+1);BK++;TB=null;}   // Stockfish's move, played by you: yours, and it thinks again from there
  else if(BL[BK]===u)BK++;else{BL=BL.slice(0,BK).concat(u);BK=BL.length;TB=null;}LV.sel=null;ownGrow();drawBoard();follow(true);}
 // a move nothing in the tree has: it becomes a branch of its own, off the place the board was at
@@ -3642,7 +3813,7 @@ function ownGrow(){if(TB||!BL||!BK)return;const P=placeOf(BL,BK);if(P.out==null)
  sfMine(P.out);
  let at=placeOf(BL,P.out).n;if(at.tree!=='m')return;const t=performance.now();
  for(let j=P.out;j<BK;j++){const had=kidOf(at,BL[j]);if(had){at=had;continue;}   // a master move hidden by Named only: not yours
-  const c=ownMake(at,BL[j]);if(!c)return;c.born=t+(j-P.out)*120;OWN.add(uciOf(c).join(' '));if(ROUTE)ROUTE.add(c);at=c;}
+  const c=ownMake(at,BL[j]);if(!c)return;c.born=t+(j-P.out)*120;OWN.add(uciOf(c).join(' '));if(ROUTE)ROUTE.add(c);nmOwn(c);at=c;}
  store.set(OWNK,[...OWN]);applyNamed();OWNT=t+(BK-P.out)*120+800;}
 let OWNT=0;
 /* Stockfish's line in the tree: while its continuation is on the board (TB), its moves are a branch of their own off the
@@ -3674,12 +3845,19 @@ function sfLoad(){return SFL.load||(SFL.load=new Promise((ok,no)=>{if(!window.AT
  const sc=document.createElement('script');sc.src=window.ATLAS_ENGINE_SRC;sc.onload=go;sc.onerror=()=>{SFL.load=null;no();};document.head.appendChild(sc);}));}
 // Stockfish's best line from the position after these moves (uci moves); a search still waiting is skipped once the board has moved on
 // Its top SF_LINES lines, best first: {lines:[{pv,cp,mate}]}, scores from White's side
-function sfSearch(uci){const key=uci.join(' ');if(SFL.cache.has(key))return Promise.resolve(SFL.cache.get(key));
- return SFL.q=SFL.q.catch(()=>{}).then(()=>sfLoad()).then(w=>new Promise(res=>{if(SFL.wait!==key)return res(null);const L=[],sgn=uci.length%2?-1:1;
-  SFL.on=l=>{if(l.startsWith('info ')&&l.includes(' pv ')&&/ score (cp|mate) /.test(l)&&!/ (lower|upper)bound/.test(l)){
-    const i=(+(l.match(/ multipv (\d+)/)||[0,1])[1])-1,cp=l.match(/ score cp (-?\d+)/),mt=l.match(/ score mate (-?\d+)/);
-    L[i]={pv:l.split(' pv ')[1].trim().split(' ').slice(0,SF_PLIES),cp:cp?sgn*+cp[1]:null,mate:mt?sgn*+mt[1]:null};}
-   else if(l.startsWith('bestmove')){SFL.on=null;const r=L[0]?{lines:L.filter(Boolean)}:null;if(r)SFL.cache.set(key,r);res(r);}};
+// force: a search no board move cancels (the New moves log's)
+function sfSearch(uci,force){const key=uci.join(' ');if(SFL.cache.has(key))return Promise.resolve(SFL.cache.get(key));
+ return SFL.q=SFL.q.catch(()=>{}).then(()=>sfLoad()).then(w=>new Promise(res=>{if(!force&&SFL.wait!==key)return res(null);const sgn=uci.length%2?-1:1;
+  // reports by depth: a search its time stops mid-depth leaves lines from two depths, and the shared rule
+  // (TSC_GRADE.mergeLines, TimeSkipChess's too) picks them without listing one move twice
+  const j={multipv:SF_LINES,byD:{},bnd:[],lines:[]};
+  SFL.on=l=>{if(l.startsWith('info ')&&l.includes(' pv ')){const t=l.split(' '),at=k=>t.indexOf(k),mi=at('multipv'),sc=at('score'),pv=at('pv');if(sc<0||pv<0)return;
+    const ln={depth:+t[at('depth')+1],type:t[sc+1],val:+t[sc+2],pv:t.slice(pv+1)};
+    if(t[sc+3]==='lowerbound'||t[sc+3]==='upperbound'){j.bnd.push(ln);return;}
+    const i=mi>=0?+t[mi+1]-1:0;j.lines[i]=ln;(j.byD[ln.depth]=j.byD[ln.depth]||[])[i]=ln;}
+   else if(l.startsWith('bestmove')){SFL.on=null;
+    const L=TSC_GRADE.mergeLines(j).map(x=>({pv:x.pv.slice(0,SF_PLIES),cp:x.type==='cp'?sgn*x.val:null,mate:x.type==='mate'?sgn*x.val:null}));
+    const r=L.length?{lines:L}:null;if(r)SFL.cache.set(key,r);res(r);}};
   w.postMessage('position startpos'+(key?' moves '+key:''));w.postMessage('go movetime '+SF_MS);}));}
 function sfLine(uci){return sfSearch(uci).then(r=>r?r.lines[0].pv:null);}
 // an evaluation as the tree shows it: +0.4, −1.2, #3 (mate in 3 for White), #−2
@@ -3715,6 +3893,30 @@ function altSync(){const tk=TB&&BL?TB.join(' '):null,A=tk!=null&&SFL.alt&&SFL.al
 // Stockfish's move reaches a named or master position by another move order: that line is the way on, so its joining
 // branch is marked as Stockfish's pick instead of growing a dotted line of its own
 function sfJoin(line,u){const j=JN&&JN.nodes.find(c=>c.u===u);if(!j)return false;SFL.pickAt=line.join(' ');SFL.pickU=u;j.pick=true;draw();liveInfo();return true;}
+/* New moves (newmoves.js, shared with TimeSkipChess): the first of your own moves off a named or master move is logged,
+   with the line before it; your moves on from it extend it, and Stockfish's look at the positions before and after it
+   grades it. Until the masters file is in, a move could still be a master's, so it waits (NM_PEND). Own moves kept from
+   before the log existed are added once, quietly, when the masters are in. */
+const NM_PEND=new Set(),NM_OLD='atlas_newmoves_old_v1';let NM_SETTLED=false;   // settled: no masters file is coming, so the named lines decide
+function nmSettle(){NM_SETTLED=true;nmReady();}
+function nmOwn(c,quiet){if(typeof TSC_NEWMOVES==='undefined'||!c||!c.own)return;if(!MLOADED&&!NM_SETTLED){NM_PEND.add(c);return;}
+ let n0=c;while(n0.parent&&n0.parent.own)n0=n0.parent;const u=uciOf(c),u0=uciOf(n0),id=u0.join(' ');
+ if(n0!==c){TSC_NEWMOVES.extend(id,u.slice(u0.length));return;}
+ const par=n0.parent;let L=null;for(let m=par;m&&!L;m=m.parent)if(m.lines&&m.lines.length)L=m.lines[0];
+ const e=TSC_NEWMOVES.log({site:'Chess Atlas',line:u0,by:'you',eco:L?L.eco:'',opening:L?L.name:'',games:par&&par.mb?par.mb.reduce((s,x)=>s+x[1],0):0});
+ if(e&&!quiet){TSC_NEWMOVES.notify(e);nmEval(u0);}}
+function nmEval(u0){const id=u0.join(' '),get=l=>SFL.cache.has(l.join(' '))?Promise.resolve(SFL.cache.get(l.join(' '))):sfSearch(l,true),
+  top=r=>r&&r.lines&&r.lines[0]?{cp:r.lines[0].cp,mate:r.lines[0].mate}:null;
+ get(u0.slice(0,-1)).then(b=>get(u0).then(a=>{const B=top(b),A=top(a);if(B&&A)TSC_NEWMOVES.note(id,{before:B,after:A});})).catch(()=>{});}
+function nmReady(){if(typeof TSC_NEWMOVES==='undefined')return;const live=n=>n.own&&n.parent&&n.parent.allKids.includes(n);
+ let old=false;if(TSC_NEWMOVES.enabled&&MLOADED)try{old=!localStorage.getItem(NM_OLD);localStorage.setItem(NM_OLD,'1');}catch(e){}
+ if(old)for(const n of NODES.filter(live).sort((a,b)=>a.ply-b.ply))if(!NM_PEND.has(n))nmOwn(n,true);
+ for(const n of NM_PEND)if(live(n))nmOwn(n);NM_PEND.clear();}
+// a line of moves from the start: the tree goes to as far as it knows it, the board has all of it
+function showLine(uci){let k=uci.length;while(k>0&&!mnodeAll(uci.slice(0,k)))k--;
+ if(mode!=='m')setMode('m');BL=uci.slice();BK=uci.length;TB=null;drawBoard();follow(true);
+ if(k<uci.length)toast('Shown up to move '+k+'. The rest is past the tree, on the board.');return true;}
+if(typeof TSC_NEWMOVES!=='undefined'){TSC_NEWMOVES.onOpen=showLine;$('tNewMoves').onclick=()=>TSC_NEWMOVES.open();}
 function ownDrop(n){if(!n.own)return;const par=n.parent;detach(n);
  store.set(OWNK,[...OWN]);applyNamed();if(BL&&BK){const P=placeOf(BL,BK);if(P.out!=null)BK=Math.min(BK,P.out);}relayout();select(par);toast('Removed your move '+n.name+(n.allKids.length?' and what came after it':'')+'.');}
 const bc=$('board');
@@ -4122,10 +4324,7 @@ if(window.SITE_REP)SITE_REP.init({site:'atlas',
  theme:()=>document.documentElement.classList.contains('dark')?'dark':'light',
  boardLine:()=>BL&&BL.length?{start:null,uci:BL.slice(0,BK||BL.length)}:null,
  openLabel:'Show in the atlas',
- openLine:(uci,start)=>{if(start)return 'This folder starts from its own position, which is not in the atlas.';
-  let k=uci.length,n=null;while(k>=0&&!(n=mnodeAt(uci.slice(0,k))))k--;
-  if(mode!=='m')setMode('m');goTo(n);BL=uci.slice();BK=uci.length;TB=null;drawBoard();
-  if(k<uci.length)toast('Shown up to move '+k+'. The rest is past the tree, on the board.');return true;}});
+ openLine:(uci,start)=>start?'This folder starts from its own position, which is not in the atlas.':showLine(uci)});
 // /my-openings/ (and /my-studies/) land here as ?my-openings: open My studies over the atlas
 if(window.SITE_REP&&/[?&]my-(openings|studies)(&|=|$)/.test(location.search)){try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}if(!/^#\//.test(location.hash))setTimeout(()=>SITE_REP.open(),0);}   // a study's own link (#/name-xxxxx) is opened by the studies window itself
 window.__atlas={Chess,MY,myTally,myPlace,sansToUci,myFromPgn,mineOpenDlg,NODES,LINES,TREES,NROOT,MROOT,KEYS,get V(){return V;},get mode(){return mode;},select,fit,relayout,toggle,openPath,goTo,setMode,mnodeAt,parseSan,poster,quizOpen,dailyOpen,dailySet,dayNo,nodeFor,hit:(x,y)=>hit(x,y),gradeAt,get mloaded(){return MLOADED;},get dbg(){return {TB,BL,BK,wait:SFL.wait,alt:SFL.alt&&SFL.alt.key,ALT:ALT&&ALT.key,SF:SF&&SF.key};}};
@@ -4160,7 +4359,7 @@ window.__atlas={Chess,MY,myTally,myPlace,sansToUci,myFromPgn,mineOpenDlg,NODES,L
   if(!counted){v=await call('hit','visitors');if(v!=null)try{localStorage.setItem('atlas_counted_v1','1');}catch(e){}}
   if(v==null)v=await call('get','visitors');show('visitors',v);show('loves',await call('get','loves'));},800);})();
 // CLICK ME on the logo: shown until What's new has been opened once for this update (bump UPDATE with each new item)
-(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-07b',K='atlas_whatsnew_v1';if(!b)return;
+(function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-07c',K='atlas_whatsnew_v1';if(!b)return;
  let seen=false;try{seen=localStorage.getItem(K)===UPDATE;}catch(e){}
  if(seen){b.remove();return;}
  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{localStorage.setItem(K,UPDATE);}catch(x){}
