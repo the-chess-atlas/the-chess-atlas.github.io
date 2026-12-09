@@ -1,10 +1,9 @@
-ChessAtlas.app.8ee01372d2.js
-ChessAtlas.data.67834d3b44.js
+ChessAtlas.app.130fe07ee5.js
+ChessAtlas.data.9f91a94049.js
 ChessAtlas.engine.56d0a20814.js
 ChessAtlas.masters.15634d4680.js
-icon-192.png
-icon-512.png
+ChessAtlas.web3d.add5ba8dde.js
 icon.svg
 index.html
-manifest.dc8d785920.webmanifest
+manifest.70b1f3ab09.webmanifest
 sw.js

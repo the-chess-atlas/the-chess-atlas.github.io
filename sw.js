@@ -1,5 +1,5 @@
 /* The service worker (written by webbuild.py): keeps the site on this device so it opens fast and without a network. */
-const CORE=["./", "ChessAtlas.data.67834d3b44.js", "ChessAtlas.app.8ee01372d2.js", "manifest.dc8d785920.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"],VER='2f5a93ddf9',CACHE='chessatlas-'+VER,KEEP='chessatlas-files',ROOT=new URL('./',location).pathname;
+const CORE=["./", "ChessAtlas.data.9f91a94049.js", "ChessAtlas.app.130fe07ee5.js", "manifest.70b1f3ab09.webmanifest", "icon.svg"],VER='676ab6459c',CACHE='chessatlas-'+VER,KEEP='chessatlas-files',ROOT=new URL('./',location).pathname;
 // a file whose name carries the hash of its content (X.1a2b3c4d5e.js): it never changes
 const HASHED=/\.[0-9a-f]{10}(\.\w+)$/,base=x=>new URL(x).pathname.replace(HASHED,'$1');
 // the build a page says it is (<meta name="build">)

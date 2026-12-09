@@ -650,7 +650,7 @@ window.TSC_PIECESETS={"marble":{"bK":"data:image/webp;base64,UklGRnwiAABXRUJQVlA
 /* Board and pieces: one look for every board on the site, picked once and kept on this device. Shared by TimeSkipChess and
    Chess Atlas (the Atlas copies this file, like gicons.js). The board and the pieces are chosen apart, so any set goes on
    any board. Boards: Tan (the tournament board, the default), Blue marble (made here, in this browser), Cream & slate (from
-   CasualHero's piece sheets). Pieces: Staunton (the site's own, the default), Classic (cburnett, by Colin M.L. Burnett,
+   CasualHero's piece sheets), Crimson (crimson and charcoal squares ruled in gold lines, made here). Pieces: Staunton (the site's own, the default), Classic (cburnett, by Colin M.L. Burnett,
    GPL-2.0+ / CC BY-SA 3.0), Icy (Classic in frosted blue and slate), Gold marble and Ruby (made by CasualHero, piecesets.js).
    The old looks (tournament, classic, marble, goldmarble, ruby) still name a board and a set together.
    A site hands over its live piece map with bind(map): the map's entries are swapped in place, so every place that reads
@@ -661,7 +661,8 @@ window.TSC_SKIN=(function(){
  const BOARDS=[
   {id:'tan',name:'Tan',note:'Tournament',l:L0,d:D0},
   {id:'blue',name:'Blue marble',note:'Made in your browser',l:'#dfe8ee',d:'#7f9db6',marble:true},
-  {id:'slate',name:'Cream & slate',note:'Made for the new sets',l:'#ead3a9',d:'#55514b'}];
+  {id:'slate',name:'Cream & slate',note:'Made for the new sets',l:'#ead3a9',d:'#55514b'},
+  {id:'crimson',name:'Crimson',note:'Ruled in gold',l:'#d2314d',d:'#303030',grid:'#efe380'}];
  const PIECES=[
   {id:'own',name:'Staunton',note:'The site’s own'},
   {id:'classic',name:'Classic',note:'Flat and crisp'},
@@ -677,7 +678,7 @@ window.TSC_SKIN=(function(){
   s=k[0]==='w'?s.replace(/#fff\b/gi,'#f3f8fb').replace(/#000\b/gi,'#22384b'):s.replace(/stroke="#000"/gi,'stroke="#243a4d"').replace(/#000\b/gi,'#4d6984').replace(/#(fff|ececec)\b/gi,'#d3e1ec').replace('<svg ','<svg fill="#4d6984" ');
   frost[k]='data:image/svg+xml;base64,'+btoa(s);}
  const PS=window.TSC_PIECESETS||{},SETS={classic:CB,frost,marble:PS.marble,ruby:PS.ruby};
- let live=null,own=null,cur=null,tex=null,mtex=null;const fns=[];
+ let live=null,own=null,cur=null,tex=null,mtex=null,gtex=null;const fns=[];
  /* The marble: smooth value noise, twisted into veins (sin of a turbulent field), on a light and a dark ground. Made once,
     when the look is first chosen, as one picture of the whole board so the veins run on across the squares. */
  function marble(look){const N=768,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),im=x.createImageData(N,N),D=im.data;
@@ -690,7 +691,11 @@ window.TSC_SKIN=(function(){
    k=(y*N+X)*4,tone=dark?-38:-52;
    for(let ch=0;ch<3;ch++)D[k+ch]=Math.max(0,Math.min(255,base[ch]*(1+cloud)+tone*w*(ch===2?.6:1)));D[k+3]=255;}
   x.putImageData(im,0,0);return c;}
- const texOf=b=>b.marble?(mtex||(mtex=marble(b))):null;
+ // the gold-ruled board: the squares with a fine line on every edge, one picture of the whole board like the marble
+ function ruled(look){const N=768,Q=N/8,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');
+  for(let r=0;r<8;r++)for(let f=0;f<8;f++){x.fillStyle=(r+f)%2?look.d:look.l;x.fillRect(f*Q,r*Q,Q,Q);}
+  x.strokeStyle=look.grid;x.lineWidth=N/320;x.beginPath();for(let i=0;i<=8;i++){const v=Math.min(N-x.lineWidth/2,Math.max(x.lineWidth/2,i*Q));x.moveTo(v,0);x.lineTo(v,N);x.moveTo(0,v);x.lineTo(N,v);}x.stroke();return c;}
+ const texOf=b=>b.marble?(mtex||(mtex=marble(b))):b.grid?(gtex||(gtex=ruled(b))):null;
  function apply(id){const [b,p]=parse(id);cur={id:idOf(b.id,p.id),board:b.id,pieces:p.id,l:b.l,d:b.d};tex=texOf(b);
   if(live&&own){const src=p.id==='own'?own:SETS[p.id];for(const k in own)live[k]=src&&src[k]||own[k];}
   const r=document.documentElement.style;r.setProperty('--sq-l',cur.l);r.setProperty('--sq-d',cur.d);r.setProperty('--sq-tex',tex?'url('+tex.toDataURL('image/jpeg',.9)+')':'none');
@@ -3109,15 +3114,21 @@ function mk(tree,name,parent,kind){const n={id:NODES.length,tree,name,parent,kin
 
 // the move tree: one node per move; every named line ends on one of them
 const MROOT=mk('m','Start position',null,'root');
-const KEYS=new Map();   // position (FEN without clocks) -> move-tree nodes that reach it
+const KEYS=new Map();   // position -> move-tree nodes that reach it
+// a position's key: board, side to move, castling, and the en passant square only when a pawn can take there (chess.js
+// writes it only then), Lichess's rule for naming positions: real transpositions still meet, different positions do not
+const posKey=f=>{const s=f.split(' ');return s.slice(0,s[3]!=='-'?4:3).join(' ');};
 const LINES=DATA.map(([eco,name,u],i)=>{const uci=u.split(' '),p=Chess.Pos.fromFEN(Chess.START),san=[];let cur=MROOT;
  for(let k=0;k<uci.length;k++){const m=Chess.findMove(p,uci[k]);if(!m)break;const s=Chess.san(p,m);p.make(m);san.push(s);
   cur.km=cur.km||new Map();let c=cur.km.get(uci[k]);
-  if(!c){c=mk('m',plyLabel(k,s),cur,'ply');cur.km.set(uci[k],c);c.u=uci[k];c.san=s;c.ply=k;c.key=p.toFEN().split(' ').slice(0,3).join(' ');  // board, side, castling: en passant squares would hide real transpositions
+  if(!c){c=mk('m',plyLabel(k,s),cur,'ply');cur.km.set(uci[k],c);c.u=uci[k];c.san=s;c.ply=k;c.key=posKey(p.toFEN());
   const a=KEYS.get(c.key);a?a.push(c):KEYS.set(c.key,[c]);}
   cur=c;}
  const L={i,eco,name,uci:uci.slice(0,san.length),san,mnode:cur};cur.lines.push(L);return L;});
 for(const n of NODES)delete n.km;
+// names go with the position, as on Lichess: a move order that reaches a named position by another way carries its name
+const NAMEDKEY=new Map();for(const L of LINES)if(!NAMEDKEY.has(L.mnode.key))NAMEDKEY.set(L.mnode.key,L);
+function lineAt(n){return n.lines[0]||(n.key&&NAMEDKEY.get(n.key))||null;}
 /* Past the names: what masters played (tools/masters.mjs, from Lichess's masters database). Extra move-tree nodes with
    ext={w,d,b,g} (white wins, draws, black wins, games), drawn dashed and muted so the named theory stays apart. */
 // They come in a file of their own (ChessAtlas.masters.js), loaded once the page is up, so the page opens as fast however
@@ -3137,7 +3148,7 @@ for(const n of NODES)if(n.tree==='m')n.allKids=n.kids;
 const OWNK='atlas_own_v1';let OWN=new Set(store.get(OWNK,[]));
 function ownMake(parent,u,kind){const pu=uciOf(parent),p=posAfter(pu,pu.length).p,m=Chess.findMove(p,u);if(!m)return null;const san=Chess.san(p,m);p.make(m);
  const c=mk('m',plyLabel(pu.length,san),parent,'ply');c.allKids=c.kids;if(parent.allKids!==parent.kids)parent.allKids.push(c);
- c.u=u;c.san=san;c.ply=pu.length;c.own=kind!=='sf';c.sf=kind==='sf';c.hue=parent.hue;c.key=p.toFEN().split(' ').slice(0,3).join(' ');const a=KEYS.get(c.key);a?a.push(c):KEYS.set(c.key,[c]);return c;}
+ c.u=u;c.san=san;c.ply=pu.length;c.own=kind!=='sf';c.sf=kind==='sf';c.hue=parent.hue;c.key=posKey(p.toFEN());const a=KEYS.get(c.key);a?a.push(c):KEYS.set(c.key,[c]);return c;}
 // One past a master move has nowhere to go until the masters file is in: it waits (OWN_WAIT) and stays saved meanwhile.
 const OWN_WAIT=[];
 function ownRestore(keys){let gone=false;for(const k of keys.sort((a,b)=>a.split(' ').length-b.split(' ').length)){const u=k.split(' '),par=mnodeAll(u.slice(0,-1));
@@ -3159,7 +3170,7 @@ function applyNamed(){for(const n of NODES)if(n.tree==='m'||ROUTE||n.base){const
 function setRoute(t,fan){const R=t?new Set():null;if(R){R.tree=t.tree;R.open=fan?t:null;R.add(t);if(fan)t.open=true;for(let m=t.parent;m;m=m.parent){R.add(m);m.open=true;}}
  if(!R&&!ROUTE)return false;ROUTE=R;applyNamed();return true;}
 // a master move is in the tree when its first master ancestor (the one hanging off a named move) is on the board's line
-function inView(t){let m=t;while(m.ext&&m.parent&&m.parent.ext)m=m.parent;return !NAMED||!m.ext||REVEAL.has(m);}
+function inView(t){let m=t;while((m.own||m.sf)&&m.parent)m=m.parent;while(m.ext&&m.parent&&m.parent.ext)m=m.parent;return !NAMED||!m.ext||REVEAL.has(m);}
 /* Attach the master moves: shortest paths first, so each one's parent is already there. Done in slices of a few
    milliseconds, so the page stays responsive while tens of thousands of moves come in. */
 // shortest first by one pass into buckets by length (a sort that splits every key on every comparison took seconds on
@@ -3171,27 +3182,26 @@ function attachMasters(M,done){const by=[];for(const k in M){if(!Object.prototyp
    parent.mb=M[pth].map(([u,,w,d,b])=>[u,w+d+b]);   // every master move here with its games, for the Book rule (gradecore.js masterBookOf)
    for(const [u,san,w,d,b,mr] of M[pth]){const was=kidOf(parent,u);if(was){if(was.own){was.own=false;was.ext={w,d,b,g:w+d+b};EXT++;}if(mr)was.mr=mr;continue;}const q=Chess.Pos.fromFEN(base),m=Chess.findMove(q,u);if(!m)continue;q.make(m);
     const c=mk('m',plyLabel(pu.length,san),null,'ply');c.parent=parent;c.depth=parent.depth+1;c.allKids=c.kids;parent.allKids.push(c);
-    c.fen=q.toFEN();c.u=u;c.san=san;c.ply=pu.length;c.key=c.fen.split(' ').slice(0,3).join(' ');c.ext={w,d,b,g:w+d+b};EXT++;if(mr)c.mr=mr;
+    c.fen=q.toFEN();c.u=u;c.san=san;c.ply=pu.length;c.key=posKey(c.fen);c.ext={w,d,b,g:w+d+b};EXT++;if(mr)c.mr=mr;
     const a=KEYS.get(c.key);a?a.push(c):KEYS.set(c.key,[c]);}}
-  if(i<paths.length)YIELD(slice);else{for(const n of NODES)delete n.fen;done();}})();}
+  if(i<paths.length)YIELD(slice);else{for(const n of NODES)if(n.fen)n.fen=undefined;done();}})();}
 // hand the page back between slices without setTimeout's 4 ms floor
 const YIELD=(()=>{const ch=new MessageChannel(),q=[];ch.port1.onmessage=()=>q.shift()();return f=>{q.push(f);ch.port2.postMessage(0);};})();
 function mastersReady(){
  for(const n of NODES)if(n.tree==='m'&&!n.ext&&!n.mr){const r=MRARE[n.kind==='root'?'':uciOf(n).join(' ')];if(r)n.mr=r;}MRARE=null;
  for(const n of NODES)if(n.tree==='m'&&n.allKids&&n.allKids.some(k=>k.ext))n.allKids.sort((a,b)=>b.count-a.count||gamesOf(b)-gamesOf(a)||a.san.localeCompare(b.san));
- for(const n of NODES)if(n.ext){let k=0;(function walk(m){for(const x of m.kids){k++;walk(x);}})(n);n.extN=k;}
  MLOADED=true;ownRestore(OWN_WAIT.splice(0));mcount(MROOT);REVEAL=new Set();revealPath();applyNamed();miniDirty=true;relayout();nmReady();if(BL)drawBoard();
  // opened with a link to a master move: go there now, unless you have moved on since
  const h=HASH0.startsWith('#m=')?fromHash(HASH0):null;if(h&&h.ext&&tr.sel===START_SEL){if(NAMED)setNamed(false,true);goTo(h);}
  else{if(BL&&BK){joinSync();follow();}if(tr.sel)select(tr.sel,true);}
- if(UF_PEND){UF_PEND=false;loadMasters.wait=false;unfoldAll();}
+ if(UF_PEND){const f=UF_PEND;UF_PEND=false;loadMasters.wait=false;f();}
  if(loadMasters.wait){loadMasters.wait=false;toast('Every move: '+EXT.toLocaleString()+' master moves added to the named lines.');}
  draw();if(mastersReady.hold){mastersReady.hold();mastersReady.hold=null;}for(const f of MX_WAIT.splice(0))f();}
 // the master games at a position, for My studies' Database box (from mfacts): {white,draws,black,total,moves:[{uci,san,white,draws,black}]}, or null.
 // Asking loads the master games if they are not in yet.
 const MX_WAIT=[];
-function mastersAt(fen){const key=fen.split(' ').slice(0,3).join(' ');
- const X=key===Chess.START.split(' ').slice(0,3).join(' ')?MROOT:(KEYS.get(key)||[]).find(x=>x.mr);
+function mastersAt(fen){const key=posKey(fen);
+ const X=key===posKey(Chess.START)?MROOT:(KEYS.get(key)||[]).find(x=>x.mr);
  const f=X&&mfacts(X);if(!f||!f.list.length)return null;const p=Chess.Pos.fromFEN(fen),o={white:0,draws:0,black:0,total:f.tot,moves:[]};
  for(const [uci,,w,d,b] of f.list){const m=Chess.findMove(p,uci);if(!m)continue;o.moves.push({uci,san:Chess.san(p,m),white:w,draws:d,black:b});o.white+=w;o.draws+=d;o.black+=b;}
  return o.moves.length?o:null;}
@@ -3199,12 +3209,12 @@ function mastersFor(fen){if(MLOADED||!window.ATLAS_MASTERS_SRC||!EXT_N)return Pr
  return new Promise(ok=>{const t=setTimeout(()=>ok(null),20000);MX_WAIT.push(()=>{clearTimeout(t);ok(mastersAt(fen));});loadMasters();});}
 function loadMasters(){if(MLOADED||loadMasters.busy)return;if(!window.ATLAS_MASTERS_SRC||!EXT_N){nmSettle();return;}loadMasters.busy=true;
  const sc=document.createElement('script');sc.src=window.ATLAS_MASTERS_SRC;
- sc.onload=()=>{const M=window.ATLAS_MASTERS||{};window.ATLAS_MASTERS=null;MNAMED=window.ATLAS_MNAMED||null;window.ATLAS_MNAMED=null;MRARE=window.ATLAS_MRARE||{};window.ATLAS_MRARE=null;attachMasters(M,mastersReady);};
+ sc.onload=()=>{const M=window.ATLAS_MASTERS||{};window.ATLAS_MASTERS=null;MNAMED=window.ATLAS_MNAMED||null;window.ATLAS_MNAMED=null;TOPG=window.ATLAS_TOPG||null;window.ATLAS_TOPG=null;MRARE=window.ATLAS_MRARE||{};window.ATLAS_MRARE=null;attachMasters(M,mastersReady);};
  sc.onerror=()=>{loadMasters.busy=false;nmSettle();toast('The master moves could not be loaded (ChessAtlas.masters.js missing next to the page?). The named lines all work.');};
  document.head.appendChild(sc);}
 function revealPath(){const R=new Set();if(NAMED&&typeof BL!=='undefined'&&BL){let n=MROOT;for(const u of BL.slice(0,BK)){n=n.allKids&&kidOf(n,u);if(!n)break;if(n.ext)R.add(n);}
   // reached by another move order: the master moves that lead to that position come into view instead
-  if(!n&&BK){const P=placeOf(BL,BK);if(P.trans&&P.out==null)for(let m=P.n;m&&m.ext;m=m.parent)R.add(m);}}
+  if(!n&&BK){const P=placeOf(BL,BK);if(P.trans&&P.out==null)for(let m=P.n;m;m=m.parent)if(m.ext)R.add(m);}}   // past your own or Stockfish's moves at the tip too
  if(R.size===REVEAL.size&&[...R].every(x=>REVEAL.has(x)))return false;
  for(const x of REVEAL)if(!R.has(x))x.open=false;   // what grew from it folds with it
  REVEAL=R;applyNamed();return true;}
@@ -3214,7 +3224,15 @@ function mnodeAll(uci){let n=MROOT;for(const u of uci){n=kidOf(n,u);if(!n)return
 function kidOf(n,u){return n.allKids.find(k=>k.u===u&&!k.join);}
 const gamesOf=n=>n.ext?n.ext.g:0,pct=(x,g)=>Math.round(x/g*100)+'%';
 // master games for a named move (the same file brings them): how often masters played the move that reaches n
-let MNAMED=null,MRARE=null;   // MRARE: what masters played at the named positions that the tree leaves out (n.mr: [games, uci, w, d, b, ...])
+let MNAMED=null,MRARE=null,TOPG=null;   // TOPG: the top master games by position (tools/topgames.mjs): {games, at}
+// the top master games of a position: the highest-rated games in Lichess's masters database that reached it, each
+// opening on Lichess (the link its own explorer uses), with the move played here
+function renderGames(n){const el=$('pGames'),k=n.kind==='root'?posKey(Chess.START):n.key,a=TOPG&&k&&TOPG.at[k];
+ if(!a||!a.length||n.tree!=='m'){el.innerHTML='';return;}const p=posAfter(uciOf(n),uciOf(n).length).p,col=k.split(' ')[1]==='w'?'white':'black',ply=uciOf(n).length;
+ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],when=s=>s.length>4?MON[+s.slice(5,7)-1]+' '+s.slice(0,4):s,res={'1':'1–0','0':'0–1','½':'½–½'};
+ let li='';for(let i=0;i<a.length;i+=2){const g=TOPG.games[a[i]],m=Chess.findMove(p,a[i+1]);if(!m)continue;
+  li+='<li><a href="https://lichess.org/import/master/'+g[0]+'/'+col+'" target="_blank" rel="noopener"><span><b>'+esc(g[1])+'</b> '+g[2]+' – <b>'+esc(g[3])+'</b> '+g[4]+'</span><i>'+esc(numbered([Chess.san(p,m)],ply))+' · '+when(g[6])+'</i></a><small>'+res[g[5]]+'</small></li>';}
+ el.innerHTML=li?'<h3>Top master games</h3><ul>'+li+'</ul><p class="src">The highest-rated games in Lichess’s masters database that reached this position. Each opens on Lichess.</p>':'';}   // MRARE: what masters played at the named positions that the tree leaves out (n.mr: [games, uci, w, d, b, ...])
 function mstat(n){if(n.ext)return n.ext;if(!MNAMED||n.kind==='root')return null;const u=lineOf(n);const x=u.length&&MNAMED[u.join(' ')];return x?{w:x[0],d:x[1],b:x[2],g:x[0]+x[1]+x[2]}:null;}
 const wdl=e=>'White won '+pct(e.w,e.g)+', drawn '+pct(e.d,e.g)+', Black won '+pct(e.b,e.g);
 
@@ -3249,18 +3267,18 @@ function uciOf(n){const u=[];for(let m=n;m&&m.u;m=m.parent)u.unshift(m.u);return
 function sanOf(n){const s=[];for(let m=n;m&&m.san;m=m.parent)s.unshift(m.san);return s;}
 function mnodeAt(uci){let n=MROOT;for(const u of uci){n=n.kids.find(k=>k.u===u&&!k.join);if(!n)return null;}return n;}
 function lineOf(n){if(n.tree==='m')return uciOf(n);return n.lines[0]?n.lines[0].uci:n.shared||[];}
-function namedAbove(n){for(let m=n.parent;m;m=m.parent)if(m.lines.length)return m;return null;}
+function namedAbove(n){for(let m=n.parent;m;m=m.parent)if(lineAt(m))return m;return null;}
 // what a move-tree node is called: its line's name, without the opening's name when a named position above already says it
-function mName(n,L){L=L||n.lines[0];if(!L)return '';const a=namedAbove(n);if(a&&family(a.lines[0].name)===family(L.name)&&L.name.includes(':'))return L.name.slice(L.name.indexOf(':')+1).trim();return L.name;}
+function mName(n,L){L=L||lineAt(n);if(!L)return '';const a=namedAbove(n);if(a&&family(lineAt(a).name)===family(L.name)&&L.name.includes(':'))return L.name.slice(L.name.indexOf(':')+1).trim();return L.name;}
 function titleOf(n){if(n.tree==='n'){if(n.kind==='root')return 'Chess openings';if(n.kind==='move')return n.name+(n.sub?' · '+n.sub:'');return n.full.length>1?n.full[0]+': '+n.full.slice(1).join(', '):n.full[0];}
- if(n.kind==='root')return 'Start position';if(n.lines.length)return n.lines[0].name;
- if(n.ext){const a=namedAbove(n);return (a?a.lines[0].name+' · ':'')+plyLabel(n.ply,n.san)+(a?' ('+(n.ply-a.ply)+' master move'+(n.ply-a.ply>1?'s':'')+' on)':'');}
+ if(n.kind==='root')return 'Start position';if(lineAt(n))return lineAt(n).name;
+ if(n.ext){const a=namedAbove(n);return (a?lineAt(a).name+' · ':'')+plyLabel(n.ply,n.san)+(a?' ('+(n.ply-a.ply)+' master move'+(n.ply-a.ply>1?'s':'')+' on)':'');}
  return numbered(sanOf(n));}
 // the panel's heading: a long path past the names shows the last name and only its last few moves (the crumbs above keep the whole path)
-function panelTitle(n){const s=n.tree==='m'&&n.kind!=='root'&&!n.lines.length&&!n.ext?sanOf(n):null;if(!s||s.length<=6)return titleOf(n);
+function panelTitle(n){const s=n.tree==='m'&&n.kind!=='root'&&!lineAt(n)&&!n.ext?sanOf(n):null;if(!s||s.length<=6)return titleOf(n);
  const a=namedAbove(n),k0=a?a.ply+1:0;let k=s.length-4;k-=k&1;k=Math.max(k0,k);   // the last 4 or 5 moves, from a White move
  let d=0,o=0,f=0;for(let m=n;m&&m!==a&&m.san;m=m.parent){d++;if(m.own)o++;else if(m.sf)f++;}
- return (a?a.lines[0].name+' · ':'')+(k>k0?'… ':'')+numbered(s.slice(k),k)+(a?' ('+d+(o===d?' own':f===d?' Stockfish':'')+' move'+(d>1?'s':'')+' on)':'');}
+ return (a?lineAt(a).name+' · ':'')+(k>k0?'… ':'')+numbered(s.slice(k),k)+(a?' ('+d+(o===d?' own':f===d?' Stockfish':'')+' move'+(d>1?'s':'')+' on)':'');}
 // the same place in the other tree
 function nodeFor(n,mode){if(!n||n.tree===mode)return n;
  if(mode==='m'){if(n.kind==='root')return MROOT;return mnodeAt(lineOf(n))||MROOT;}
@@ -3349,14 +3367,14 @@ function lab(n,s){const F=FONT(n),rowPx=ROW*s,B=big(n);
  const fs=B?Math.max(11,Math.min(F*1.25,F*s)):Math.min(F*1.25,Math.max(F*s,Math.min(F,rowPx*.78)));
  const span=(n.open&&n.kids.length?(n.kids[n.kids.length-1].y-n.kids[0].y+ROW):ROW)*s;
  const show=B?span>9||F*s>6:fs>=7.5&&rowPx>=7.5;
- const wt=B?700:(n.kind==='family'||(n.tree==='m'&&n.lines.length))?600:400;
+ const wt=B?700:(n.kind==='family'||(n.tree==='m'&&lineAt(n)))?600:400;
  return {fs,show,font:wt+' '+fs+'px '+FF};}
 // next to a master move, only who the masters' results favour: White's score (a draw counts half) from 55%, Black's from 55%
 function favoured(e){const sc=(e.w+e.d/2)/e.g;return sc>=0.55?'White favoured':sc<=0.45?'Black favoured':'Even';}
 // Names on moves (button and N): off leaves the move tree as bare moves, without the opening names and position notes
 let MOVENAMES=store.get('atlas_movenames',true);
 function extraOf(n){const leafy=!n.open||!n.kids.length;let e='';if(n.join)return (MOVENAMES?'  → '+joinName(n.join):'  →')+(n.pick?' · Stockfish’s pick':'');if(n.sf)return n.ev?'  '+sfTag(n):leafy&&!n.kids.length?'  Stockfish':'';if(n.ext)return MOVENAMES?'  '+favoured(n.ext):'';
- if(MOVENAMES&&leafy&&n.tree==='m'&&n.lines.length)e+='  '+mName(n);if(!n.open&&n.kids.length&&n.kids.every(k=>k.own)){let k=0;(function walk(m){for(const x of m.kids){k++;walk(x);}})(n);e+='  +'+k;}
+ if(MOVENAMES&&leafy&&n.tree==='m'&&lineAt(n))e+='  '+mName(n);if(!n.open&&n.kids.length&&n.kids.every(k=>k.own)){let k=0;(function walk(m){for(const x of m.kids){k++;walk(x);}})(n);e+='  +'+k;}
  else if(!n.open&&n.kids.length)e+=n.kids.some(k=>!k.ext)?'  +'+n.count+(n.mN&&!NAMED?' · '+n.mN.toLocaleString()+' master moves':''):'  +'+n.mN.toLocaleString()+' master moves';
  const st=MOVENAMES&&n.tree==='m'&&n.lines.length&&!n.kids.some(k=>!k.ext)&&stateOf(n);if(st)e+='  ('+st+')';return e;}
 /* Next to the end of a named line, only what is true of that position: checkmate or a draw on the board; otherwise
@@ -3416,7 +3434,7 @@ function paint(g,v,w,h,o){const ex=!!o,s=v.s,only=o&&o.only;const X=n=>(ex?n.x:n
    if(my){const t=myTag(n)+'   ';g.font='600 '+L.fs*.9+'px '+FF;const w2=g.measureText(t).width;g.fillStyle=TH.bg;g.globalAlpha=.85;g.fillRect(x-r-7-tw-w2,y-L.fs*.62,w2+2,L.fs*1.24);g.globalAlpha=1;g.fillStyle=MY_SCORE(myPct(my));g.fillText(t,x-r-5-tw,y);}}
   // second line: the first move's nickname, or the name of a position inside the move tree
   const span=(leafy?ROW:(n.kids[n.kids.length-1].y-n.kids[0].y+ROW))*s;let sub='';
-  if(n.kind==='move'&&n.sub)sub=n.sub;else if(MOVENAMES&&n.tree==='m'&&!leafy&&n.lines.length)sub=mName(n);
+  if(n.kind==='move'&&n.sub)sub=n.sub;else if(MOVENAMES&&n.tree==='m'&&!leafy&&lineAt(n))sub=mName(n);
   if(sub&&L.fs>=9&&span>L.fs*2.3){const fs2=Math.max(8,L.fs*.74);g.font='500 '+fs2+'px '+FF;g.fillStyle=TH.sub;g.textAlign=leafy?'left':'right';g.lineWidth=Math.max(2,fs2*.3);
    const t=leafy?sub:fitText(g,sub,n.tree==='m'?(tr.colw[n.depth]||tr.dflt)*s-14:400);if(!leafy)g.strokeText(t,x-r-5,y+L.fs*.98);g.fillText(t,leafy?x+r+5:x-r-5,y+L.fs*.98);}}
  g.textAlign='left';g.globalAlpha=1;}
@@ -3545,11 +3563,11 @@ function select(n,keep){if(n&&n.join){livePlay(n.u);return;}if(n&&n.alt&&n.choJ!
  const crumbs=[];for(let m=n;m;m=m.parent)crumbs.unshift(m);
  // a long path: the start, the last name on it and the last two moves (one line); … shows the rest
  const cn=crumbs.length,an=namedAbove(n),C=$('crumbs');if(n!==was0)C.classList.remove('all');
- C.innerHTML=crumbs.map((m,i)=>'<span class="c'+(cn>7&&i>0&&i<cn-2&&m!==an?' mid':'')+'">'+(i?'<i>›</i>':'')+'<button type="button" data-goto="'+m.id+'">'+esc(m.tree==='m'&&m.lines.length&&m.kind!=='root'?mName(m):m.name)+'</button></span>'+(cn>7&&i===0?'<button type="button" class="more" title="Show the whole path">…</button>':'')).join('');
+ C.innerHTML=crumbs.map((m,i)=>'<span class="c'+(cn>7&&i>0&&i<cn-2&&m!==an?' mid':'')+'">'+(i?'<i>›</i>':'')+'<button type="button" data-goto="'+m.id+'">'+esc(m.tree==='m'&&lineAt(m)&&m.kind!=='root'?mName(m):m.name)+'</button></span>'+(cn>7&&i===0?'<button type="button" class="more" title="Show the whole path">…</button>':'')).join('');
  $('pTitle').textContent=panelTitle(n);$('pTitle').title=n.tree==='m'&&n.kind!=='root'?numbered(sanOf(n)):'';
  {const q=!n.ext&&n.kind!=='root'?quoteFor(titleOf(n)):null,pq=$('pQuote');pq.hidden=!q;if(q){pq.firstChild.textContent='“'+q[2]+'”';pq.lastChild.textContent='— '+q[1];}}
- const sfPick=!!(n.sf&&TB),ecos=n.lo?(n.lo===n.hi?n.lo:n.lo+'–'+n.hi):'';if(sfPick)BK=uciOf(n).length;else if(!keep||!BL){BL=lineOf(n);BK=BL.length;}
- let inside='';if(n.tree==='m'&&!n.lines.length&&n.kind!=='root'){const a=namedAbove(n);inside=a?'<span>inside '+esc(family(a.lines[0].name))+'</span>':'';}
+ const sfPick=!!(n.sf&&TB),ecos=n.tree==='m'&&!n.lines.length&&lineAt(n)?lineAt(n).eco:n.lo?(n.lo===n.hi?n.lo:n.lo+'–'+n.hi):'';if(sfPick)BK=uciOf(n).length;else if(!keep||!BL){BL=lineOf(n);BK=BL.length;}
+ let inside='';if(n.tree==='m'&&!lineAt(n)&&n.kind!=='root'){const a=namedAbove(n);inside=a?'<span>inside '+esc(family(lineAt(a).name))+'</span>':'';}
  $('pMeta').innerHTML=(ecos?'<span class="eco">'+esc(ecos)+'</span>':'')+(n.kind==='move'&&n.sub?'<span>'+esc(n.sub)+' Opening</span>':'')+inside+
   (n.ext?'<span>Masters: '+n.ext.g.toLocaleString()+' games':n.own?'<span class="own">Your move':n.sf?'<span class="sf">Stockfish':'<span>'+(n.count===1?'1 named line':n.count.toLocaleString()+' named lines'))+(n.kids.length?' · '+n.kids.length+' branch'+(n.kids.length>1?'es':''):'')+'</span>'+
   (BL.length?'<span>'+Math.ceil(BL.length/2)+(BL.length>2?' moves':' move')+'</span>':'')+
@@ -3557,7 +3575,7 @@ function select(n,keep){if(n&&n.join){livePlay(n.u);return;}if(n&&n.alt&&n.choJ!
  let mv='';
  if(n.lines.length){mv='<h3>'+(n.lines.length>1?n.lines.length+' lines with this name':'The line')+'</h3><ol class="lines">'+n.lines.map((x,i)=>'<li'+(i?'':' class="on"')+' data-line="'+i+'" tabindex="0"><b>'+esc(numbered(x.san))+'</b>'+(n.lines.length>1||n.tree==='m'?'<small>'+esc(x.eco+' · '+x.name)+'</small>':'')+'</li>').join('')+'</ol>';}
  else if(n.tree==='n'&&n.shared&&n.shared.length&&n.kind!=='move')mv='<p class="note">No line carries this name on its own. Every line in this branch starts <b>'+esc(numbered(posSan(n.shared)))+'</b>.</p>';
- else if(n.kind==='root')mv='<p class="note">'+LINES.length.toLocaleString()+' named lines in '+FAMS+' openings'+(n.tree==='n'?', grouped by White’s first move.':', as one move tree'+(EXT_N?(NAMED?'. The move you are on also shows what masters played next (dashed), from '+EXT_N.toLocaleString()+' master moves.':', with '+EXT_N.toLocaleString()+' more moves from master games (dashed).'):'.'))+' Search above, click any name, or press <b>R</b> for a random line.</p>';
+ else if(n.kind==='root')mv='<p class="note">'+LINES.length.toLocaleString()+' named lines in '+FAMS+' openings'+(n.tree==='n'?', each opening under the first move of its main line (a few of its lines start another way and get there by transposition).':', as one move tree'+(EXT_N?(NAMED?'. The move you are on also shows what masters played next (dashed), from '+EXT_N.toLocaleString()+' master moves.':', with '+EXT_N.toLocaleString()+' more moves from master games (dashed).'):'.'))+' Search above, click any name, or press <b>R</b> for a random line.</p>';
  else if(n.ext)mv='<p class="note">Past the named lines: masters reached this position in <b>'+n.ext.g.toLocaleString()+'</b> games. '+wdl(n.ext)+'. From Lichess’s masters database (over-the-board games between strong players); the dashed branches are the moves they played most.</p>';
  else if(n.sf)mv='<p class="note">Stockfish’s line from the end of the named line: its best move for each side in turn. It stays in the tree while you follow it; play your own move on the board to branch off it.</p>';
  else if(n.own)mv='<p class="note">Your own move: no named line or master game goes this way. You played it on the board, so it stays in the tree on this device.</p><button type="button" class="pbtn" id="pOwnLog">New moves list</button> <button type="button" class="pbtn" id="pOwnDel">Remove '+(n.kids.length?'this move and what follows':'this move')+'</button>';
@@ -3567,8 +3585,8 @@ function select(n,keep){if(n&&n.join){livePlay(n.u);return;}if(n&&n.alt&&n.choJ!
  if(st&&EXIT)mv=exitNote(n,EXIT)+mv;
  {const ms=!st&&!n.ext&&mstat(n),lu=lineOf(n);if(ms)mv+='<p class="note">Masters played '+esc(numbered(posSan(lu).slice(-1),lu.length-1))+' here in <b>'+ms.g.toLocaleString()+'</b> games: '+wdl(ms)+'.</p>';}
  $('pMoves').innerHTML=mv;if(st)storyRender(n);{const d=$('pOwnDel');if(d)d.onclick=()=>ownDrop(n);const g=$('pOwnLog');if(g)g.onclick=()=>TSC_NEWMOVES.open();}
- renderPuz(n);
- $('pKids').innerHTML=n.kids.length?'<h3>'+(n.tree==='m'?'Next moves':'Branches')+'</h3><ul>'+n.kids.map(k=>'<li><button type="button" data-goto="'+k.id+'">'+esc(k.name)+(k.join?' <i>→ '+esc(joinName(k.join))+'</i>':k.tree==='m'&&k.lines.length?' <i>'+esc(mName(k))+'</i>':'')+'</button><small>'+(k.join?'another order':k.ext?k.ext.g.toLocaleString()+' games':k.own?'yours':k.sf?'Stockfish':k.count)+'</small></li>').join('')+'</ul>':'';
+ renderPuz(n);renderGames(n);
+ $('pKids').innerHTML=n.kids.length?'<h3>'+(n.tree==='m'?'Next moves':'Branches')+'</h3><ul>'+n.kids.map(k=>'<li><button type="button" data-goto="'+k.id+'">'+esc(k.name)+(k.join?' <i>→ '+esc(joinName(k.join))+'</i>':k.tree==='m'&&lineAt(k)?' <i>'+esc(mName(k))+'</i>':'')+'</button><small>'+(k.join?(g=>g?g.toLocaleString()+' games · another order':'another order')(joinGames(k)):k.ext?k.ext.g.toLocaleString()+' games':k.own?'yours':k.sf?'Stockfish':k.count)+'</small></li>').join('')+'</ul>':'';
  $('pFold').hidden=!baseKids(n).length;$('pFold').textContent=n.open&&n.kids.length?'Fold branch':'Unfold branch';
  $('pSwap').textContent=n.tree==='n'?'Show in move tree':'Show in name tree';$('pSwap').hidden=n.kind==='root';
  $('pTsc').hidden=$('pCopy').hidden=$('pRep').hidden=!BL.length;
@@ -3578,7 +3596,7 @@ function select(n,keep){if(n&&n.join){livePlay(n.u);return;}if(n&&n.alt&&n.choJ!
    tree (the moves in it and, from ChessAtlas.masters.js, the ones it leaves out), and Stockfish before and after the move,
    searched here for the move you are looking at only. */
 // master games at a tree position: {tot, capped, list:[[uci, games, w, d, b], ...]}; null with no data; undefined until the
-// file is in. capped: Lichess listed its limit of 12 moves there, so tot is a lower bound
+// file is in. capped: Lichess listed its limit of 30 moves there, so tot is a lower bound
 function mfacts(X){if(!X)return null;if(!MLOADED)return undefined;const r=X.mr;if(!r)return null;const list=[];
  for(const k of X.allKids){if(k.join)continue;
   if(k.ext)list.push([k.u,k.ext.g,k.ext.w,k.ext.d,k.ext.b]);
@@ -3592,7 +3610,7 @@ const STORY={q:new Set(),none:new Set(),want:new Set(),ask:false,same:false};   
 function roadOf(nodes,k){const road=[];for(let i=0;i<k;i++){const F=mfacts(nodes[i]),x=F&&F.list.find(y=>y[0]===nodes[i+1].u);
   road.push(F?{tot:F.tot,capped:F.capped,g:x?x[1]:0,book:!!x&&TSC_GRADE.masterBookOf(F.list.map(y=>[y[0],y[1]]),x[0])>0,list:F.list}:null);}return road;}
 function storyFacts(m){const nodes=[];for(let x=m;x;x=x.parent)nodes.unshift(x);const u=nodes.slice(1).map(x=>x.u),k=u.length-1,road=roadOf(nodes,k);
- let at=0,name='';for(let i=nodes.length-1;i>0;i--)if(nodes[i].lines.length){at=i;name=nodes[i].lines[0].name;break;}
+ let at=0,name='';for(let i=nodes.length-1;i>0;i--)if(lineAt(nodes[i])){at=i;name=lineAt(nodes[i]).name;break;}
  return {uci:u,named:{name,at,ahead:Math.max(0,m.count-m.lines.length),next:m.lines.length?[]:storyNext(m)},road,here:mfacts(m.parent),next:mfacts(m)};}
 /* Where your line left theory: the first move, from your first own (or Stockfish) move on, that no master game played or
    that has no master data before it (the same walk as the story's). One of your own copies of a rare master move is
@@ -3604,7 +3622,7 @@ function exitNote(n,E){if(!E)return '';const mvS=u=>esc(numbered(posSan(E.u.conc
  if(E.node!==n)return '<p class="note left">Past the master games since '+at+'.</p>';   // further on: one line back to it
  const who=E.node.own?'You':'Stockfish’s line';
  if(r&&r.tot){const L=r.list.slice().sort((a,b)=>b[1]-a[1]).slice(0,3);
-  return '<p class="note left"><b class="t">'+who+' left the master games here.</b> '+(r.capped?'This move is not among the 12 that masters played most here (at least '+r.tot.toLocaleString()+' games)':'None of the '+r.tot.toLocaleString()+' master games that reached this position played it')+'. They played '+L.map(x=>'<b>'+mvS(x[0])+'</b> ('+x[1].toLocaleString()+')').join(', ')+'.</p>';}
+  return '<p class="note left"><b class="t">'+who+' left the master games here.</b> '+(r.capped?'This move is not among the 30 that masters played most here (at least '+r.tot.toLocaleString()+' games)':'None of the '+r.tot.toLocaleString()+' master games that reached this position played it')+'. They played '+L.map(x=>'<b>'+mvS(x[0])+'</b> ('+x[1].toLocaleString()+')').join(', ')+'.</p>';}
  return '<p class="note left"><b class="t">'+who+' left the master games here.</b> Chess Atlas has no master games past the move before, so it can’t say what masters played instead.</p>';}
 function storyRender(n){const el=$('pStory');if(!el||tr.sel!==n)return;
  const f=storyFacts(n),u=f.uci,k=u.length-1;
@@ -3644,8 +3662,8 @@ function altOf(T,i){const a=T.alt&&T.alt[i];if(!a)return '';const [san,cls,sb,so
 const PUZN=window.ATLAS_PUZN||{};
 function puzTags(name){const t=x=>x.normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[:,]/g,'').replace(/[^A-Za-z0-9 -]/g,'').trim().replace(/ +/g,'_');
  const fam=name.split(':')[0].trim(),v=name.includes(':')?fam+': '+name.split(':')[1].split(',')[0].trim():null;return (v?[[t(v),v]]:[]).concat([[t(fam),fam]]);}
-function renderPuz(n){const el=$('pPuz'),f=n.full,a=!n.lines[0]&&n.tree==='m'?namedAbove(n):null,
-  name=n.kind==='root'||n.ext?'':n.lines[0]?n.lines[0].name:a?a.lines[0].name:f&&f.length?f[0]+(f.length>1?': '+f.slice(1).join(', '):''):'';
+function renderPuz(n){const el=$('pPuz'),f=n.full,a=!lineAt(n)&&n.tree==='m'?namedAbove(n):null,
+  name=n.kind==='root'||n.ext?'':lineAt(n)?lineAt(n).name:a?lineAt(a).name:f&&f.length?f[0]+(f.length>1?': '+f.slice(1).join(', '):''):'';
  const hit=name&&(puzTags(name).find(([t])=>PUZN[t]&&PUZN[t][0]>=6)||puzTags(name).find(([t])=>PUZN[t]));
  if(!hit){el.innerHTML='';return;}const [k,tot]=PUZN[hit[0]];
  el.innerHTML='<p class="note"><span><b>'+k+' puzzles</b> from Lichess games that began with the '+esc(hit[1])+(tot>k?' (the best of '+tot.toLocaleString()+')':'')+', easy to hard.</span><a class="pbtn" href="https://timeskipchess.github.io/#puzzles='+encodeURIComponent(name)+'" target="_blank" rel="noopener">Solve them in TimeSkipChess</a></p>';}
@@ -3674,18 +3692,20 @@ function renderTrans(){const n=tr.sel;let html='';const end=BL&&BL.length?mnodeA
    went to (as TimeSkipChess and Chess.com show them). A named line's moves are Book; in Stockfish's continuation every move
    is its best (Brilliant or Great where marked), and where Lichess's deeper analysis grades it lower, a second, smaller
    badge shows Lichess's grade beside it. Master moves past the named lines are Book too; a move off the tree has no grade. */
-const GB={book:'Book',brilliant:'Brilliant',great:'Great',best:'Best',excellent:'Excellent',good:'Good',inaccuracy:'Inaccuracy',mistake:'Mistake',blunder:'Blunder'};
+const GB={win:'Checkmate',book:'Book',brilliant:'Brilliant',great:'Great',best:'Best',excellent:'Excellent',good:'Good',inaccuracy:'Inaccuracy',mistake:'Mistake',blunder:'Blunder'};
 function gradeAt(j){if(j<0||!BL||j>=BL.length)return null;
- if(TB&&(j>=TB.length||!sfIsLive())){if(j<TB.length)return {g:'book'};if(sfIsLive())return {g:'best'};const T=tailOf(TB),i=j-TB.length;if(!T)return null;const mk=T.m[i],a=T.alt&&T.alt[i];
+ // a move that checkmates is graded Checkmate, above Book (its crown and # are on the kings already)
+ const book=()=>{const st=Chess.status(posAfter(BL,j+1).p);return st.over&&st.type==='mate'?{g:'win'}:{g:'book'};};
+ if(TB&&(j>=TB.length||!sfIsLive())){if(j<TB.length)return book();if(sfIsLive())return {g:'best'};const T=tailOf(TB),i=j-TB.length;if(!T)return null;const mk=T.m[i],a=T.alt&&T.alt[i];
   return {g:mk==='b'?'brilliant':mk==='g'?'great':'best',l:a?a[1]:null,ls:a?a[0]:null};}
  const P=placeOf(BL,j+1);if(P.out!=null||P.n.own)return null;
  if(P.n.ext&&P.n.parent&&P.n.parent.mb&&!TSC_GRADE.masterBookOf(P.n.parent.mb,P.n.u))return null;
- return {g:'book'};}   // named lines are Book, and master moves by the shared rule (20+ games and 5%+ of the position's, as TimeSkipChess grades); your own moves, rare master moves and a move off the tree have no grade
+ return book();}   // named lines are Book, and master moves by the shared rule (20+ games and 5%+ of the position's, as TimeSkipChess grades); your own moves, rare master moves and a move off the tree have no grade
 function badge(x,S,sq,g,left,small){const f=sq.charCodeAt(0)-97,r=8-+sq[1],R=S*(small?.15:.2);
  const cx=left?f*S+R+S*.02:f*S+S-R-S*.02-(small?S*.42:0),cy=r*S+R+S*.02;
  x.beginPath();x.arc(cx,cy,R+S*.02,0,7);x.fillStyle='#fff';x.fill();TSC_GI.draw(x,g,cx,cy,R);}
 function boardGrades(c){const x=c.getContext('2d'),S=c.width/8,out=[];
- for(const j of [BK-2,BK-1]){const G=gradeAt(j);if(!G)continue;const to=BL[j].slice(2,4),mine=j===BK-1,clash=!mine&&BK>0&&BL[BK-1].slice(2,4)===to;
+ for(const j of [BK-2,BK-1]){const G=gradeAt(j);if(!G)continue;if(G.g==='win'){out.push([j,G]);continue;}const to=BL[j].slice(2,4),mine=j===BK-1,clash=!mine&&BK>0&&BL[BK-1].slice(2,4)===to;
   x.globalAlpha=mine?1:.8;badge(x,S,to,G.g,clash,false);if(G.l)badge(x,S,to,G.l,clash,true);x.globalAlpha=1;out.push([j,G]);}
  return out;}
 function gradeText(j,G){const san=posSan(BL.slice(0,j+1))[j];return numbered([san],j)+' '+GB[G.g]+(G.l?' (Lichess: '+GB[G.l]+', prefers '+G.ls+')':'');}
@@ -3773,7 +3793,7 @@ $('lvBack').onclick=()=>liveCam(tr.sel||tr.root);
 LVEL.addEventListener('wheel',e=>{const ul=LVUL();if(ul&&ul.contains(e.target)&&ul.scrollHeight>ul.clientHeight+1)return;e.preventDefault();const t=tr.sel&&tr.vis.includes(tr.sel)?tr.sel:null;   // a zoom here is around the move you are on (when it is not folded away), and it stays in view (the board is not the tree)
  if(t&&wheelZoom(e)){peek(null);hint(false);zoomAt(wheelF(e),t.x*V.s+V.x,t.y*V.s+V.y);camKeep(t,true);}else cv.dispatchEvent(new WheelEvent('wheel',e));},{passive:false});
 $('lvHide').onclick=()=>liveSet(false);$('lvShow').onclick=()=>liveSet(true);
-const k3=f=>f.split(' ').slice(0,3).join(' ');
+const k3=posKey;
 // where the board's position sits in the move tree: {n, exact} | {n, trans} | {n, out: index of the move that left the named lines}
 function placeOf(uci,k){const u=uci.slice(0,k);if(!u.length)return {n:MROOT,exact:true};
  const ex=mnodeAt(u);if(ex)return {n:ex,exact:true};
@@ -3940,7 +3960,7 @@ function nmSettle(){NM_SETTLED=true;CHO.ok=true;nmReady();if(BL)drawBoard();}
 function nmOwn(c,quiet){if(typeof TSC_NEWMOVES==='undefined'||!c||!c.own)return;if(!MLOADED&&!NM_SETTLED){NM_PEND.add(c);return;}
  let n0=c;while(n0.parent&&n0.parent.own)n0=n0.parent;const u=uciOf(c),u0=uciOf(n0),id=u0.join(' ');
  if(n0!==c){TSC_NEWMOVES.extend(id,u.slice(u0.length));return;}
- const par=n0.parent;let L=null;for(let m=par;m&&!L;m=m.parent)if(m.lines&&m.lines.length)L=m.lines[0];
+ const par=n0.parent;let L=null;for(let m=par;m&&!L;m=m.parent)if(m.lines)L=lineAt(m);
  const e=TSC_NEWMOVES.log({site:'Chess Atlas',line:u0,by:'you',eco:L?L.eco:'',opening:L?L.name:'',games:par&&par.mb?par.mb.reduce((s,x)=>s+x[1],0):0});
  if(e&&!quiet){TSC_NEWMOVES.notify(e);nmEval(u0);}}
 function nmEval(u0){const id=u0.join(' '),get=l=>SFL.cache.has(l.join(' '))?Promise.resolve(SFL.cache.get(l.join(' '))):sfSearch(l,true),
@@ -3948,7 +3968,7 @@ function nmEval(u0){const id=u0.join(' '),get=l=>SFL.cache.has(l.join(' '))?Prom
  get(u0.slice(0,-1)).then(b=>get(u0).then(a=>{const B=top(b),A=top(a);if(B&&A)TSC_NEWMOVES.note(id,{before:B,after:A});})).catch(()=>{});}
 function nmReady(){if(typeof TSC_NEWMOVES==='undefined')return;const live=n=>n.own&&n.parent&&n.parent.allKids.includes(n);
  let old=false;if(TSC_NEWMOVES.enabled&&MLOADED)try{old=!localStorage.getItem(NM_OLD);localStorage.setItem(NM_OLD,'1');}catch(e){}
- if(old)for(const n of NODES.filter(live).sort((a,b)=>a.ply-b.ply))if(!NM_PEND.has(n))nmOwn(n,true);
+ if(old)for(const n of [...OWN].map(k=>mnodeAll(k.split(' '))).filter(n=>n&&live(n)).sort((a,b)=>a.ply-b.ply))if(!NM_PEND.has(n))nmOwn(n,true);   // your moves by their paths: no walk over every node
  for(const n of NM_PEND)if(live(n))nmOwn(n);NM_PEND.clear();}
 // a line of moves from the start: the tree goes to as far as it knows it, the board has all of it
 function showLine(uci){let k=uci.length;while(k>0&&!mnodeAll(uci.slice(0,k)))k--;
@@ -3978,9 +3998,11 @@ function liveNext(){const ks=liveKids(),P=placeOf(BL||[],BK);if(P.out!=null)retu
   const t=(KEYS.get(k3(q.toFEN()))||[]).filter(x=>!x.own&&!x.sf).sort((a,b)=>(b.lines.length>0)-(a.lines.length>0)||b.count-a.count||gamesOf(b)-gamesOf(a))[0];
   if(t)out.push({u,san:Chess.san(p,m),ply:BK,to:t,ext:t.ext,count:t.count,lines:[]});}
  return ks.concat(out).sort((a,b)=>b.count-a.count||gamesOf(b)-gamesOf(a));}
+// master games for a join branch: the move's own count at its parent, from the master games there (0 if none)
+function joinGames(k){const f=mfacts(k.parent),r=f&&f.list.find(x=>x[0]===k.u);return r?r[1]:0;}
 // the named line a position leads into (its most played way on), else the opening it sits in
-function joinName(t){let m=t;for(let ks;!m.lines.length&&!m.ext&&(ks=(m.allKids||[]).filter(k=>!k.join)).length;)m=ks.reduce((x,y)=>y.count>x.count?y:x);
- if(m.lines.length)return mName(m);const a=namedAbove(t);return a?family(a.lines[0].name):'a known line';}
+function joinName(t){let m=t;for(let ks;!lineAt(m)&&!m.ext&&(ks=(m.allKids||[]).filter(k=>!k.join)).length;)m=ks.reduce((x,y)=>y.count>x.count?y:x);
+ if(lineAt(m))return mName(m);const a=namedAbove(t);return a?family(lineAt(a).name):'a known line';}
 /* The tree keeps each position once, so a move that reaches a named or master position by another move order hangs
    elsewhere. From the board's position those moves are drawn as branches here too, dashed in the colour of the line they
    join and named after it, beside the named, master and Stockfish moves; clicking one plays it and the tree goes on to
@@ -4006,7 +4028,7 @@ function liveOverlay(c){const x=c.getContext('2d'),S=c.width/8,p=livePos(),sqXY=
    if(p.b[t]){x.arc(tx+S/2,ty+S/2,S*.46,0,7);x.arc(tx+S/2,ty+S/2,S*.36,0,7,true);}else x.arc(tx+S/2,ty+S/2,S*.15,0,7);x.fill('evenodd');}
   if(d){const r=bc.getBoundingClientRect(),v=p.b[LV.sel],im=BIMG[(v>0?'w':'b')+' PNBRQK'[Math.abs(v)]],k=c.width/r.width;if(im)x.drawImage(im,(LV.drag.cx-r.left)*k-S/2,(LV.drag.cy-r.top)*k-S/2,S,S);}}}
 function liveInfo(){const P=placeOf(BL||[],BK),n=P.n;let h;
- const named=m=>m.lines.length?m.lines[0].eco+' · '+m.lines[0].name:null,inside=m=>{const a=namedAbove(m);return a?family(a.lines[0].name):null;};
+ const named=m=>lineAt(m)?lineAt(m).eco+' · '+lineAt(m).name:null,inside=m=>{const a=namedAbove(m);return a?family(lineAt(a).name):null;};
  if(TB&&BK>TB.length)h='<b>Stockfish’s line</b>, move '+(BK-TB.length)+' of '+(BL.length-TB.length)+' after '+esc((placed(TB)&&named(placed(TB)))||numbered(posSan(TB).slice(-1),TB.length-1))+'. It is in the tree, dotted. Step on with ▶, or play your own move to branch off.';
  else if(P.out!=null)h='<b>Off the named lines</b> since '+esc(numbered(posSan(BL.slice(0,P.out+1)).slice(P.out),P.out))+'. The tree stays on the last named place'+(named(n)?', '+esc(named(n)):'')+'. Step back or play a named move to rejoin it.';
  else if(!BK)h='<b>Start position.</b> Play a move: the tree follows.';
@@ -4018,7 +4040,7 @@ function liveInfo(){const P=placeOf(BL||[],BK),n=P.n;let h;
  if(BK&&!ks.length&&P.out==null&&!TB&&!n.own&&Chess.status(livePos()).over)h+=' The game is over here.';
  if(BK&&P.out==null&&(!TB||BK===TB.length)){const k=BL.slice(0,BK).join(' ');if(TB&&BK===TB.length)h+=' <span class="sfn">Stockfish’s best move from here is dotted in the tree; ▶ follows its line.</span>';else if(SFL.pickAt===k)h+=' <span class="sfn">Stockfish’s best move here, '+esc(numbered(posSan(BL.slice(0,BK).concat(SFL.pickU)).slice(-1),BK))+', reaches a known line by another move order.</span>';else if(SFL.wait===k)h+=' <span class="sfn">Stockfish is thinking…</span>';else if(SFL.fail&&!ks.length&&!TB)h+=' <span class="sfn">Stockfish could not be loaded, so nothing is shown past here.</span>';}
  $('lvStatus').innerHTML=h;
- $('lvNext').innerHTML=ks.length?'<h3>'+(ks.every(k=>k.sf)?(ks.length>1?'Stockfish’s choices':'Stockfish plays next'):ks.every(k=>k.own)?'Your moves from here':ks.every(k=>k.own||k.sf)?'Your moves and Stockfish’s choices':ks.every(k=>k.ext)?'Masters played':ks.some(k=>k.ext)?'Moves from here':'Named moves from here')+'</h3><ul>'+ks.map(k=>'<li><button type="button" data-lvu="'+k.u+'" title="'+(k.to?'Reaches '+joins(k.to)+' by another move order':k.sf?(k.ev?'Stockfish’s '+SF_ORD[(k.alt||k.rank||1)-1]+' choice here, '+evalTxt(k.ev):'Stockfish’s line goes on with this move'):k.own?'Your own move, kept on this device':k.ext?k.ext.g.toLocaleString()+' master games: '+wdl(k.ext):k.count+' named line'+(k.count>1?'s go':' goes')+' this way')+'"><b>'+esc(numbered([k.san],k.ply))+'</b><i'+(k.own?' class="own"':k.sf?' class="sf"':'')+'>'+esc(k.to?'→ '+joins(k.to)+(SFL.pickAt===BL.slice(0,BK).join(' ')&&SFL.pickU===k.u?' · Stockfish’s pick':''):k.sf?(k.ev?sfTag(k):'Stockfish'):k.own?'Your move'+(k.ev&&k.rank?' · '+sfTag(k).replace('Stockfish ','Stockfish’s '):k.off?' · not in Stockfish’s top 3':''):k.ext?pct(k.ext.w,k.ext.g)+' / '+pct(k.ext.d,k.ext.g)+' / '+pct(k.ext.b,k.ext.g):k.lines.length?mName(k):inside(k)||'')+'</i><small>'+(k.own||k.sf?'':k.ext?k.ext.g.toLocaleString():k.count)+'</small></button></li>').join('')+'</ul>':'';placeLive();}
+ $('lvNext').innerHTML=ks.length?'<h3>'+(ks.every(k=>k.sf)?(ks.length>1?'Stockfish’s choices':'Stockfish plays next'):ks.every(k=>k.own)?'Your moves from here':ks.every(k=>k.own||k.sf)?'Your moves and Stockfish’s choices':ks.every(k=>k.ext)?'Masters played':ks.some(k=>k.ext)?'Moves from here':'Named moves from here')+'</h3><ul>'+ks.map(k=>'<li><button type="button" data-lvu="'+k.u+'" title="'+(k.to?'Reaches '+joins(k.to)+' by another move order':k.sf?(k.ev?'Stockfish’s '+SF_ORD[(k.alt||k.rank||1)-1]+' choice here, '+evalTxt(k.ev):'Stockfish’s line goes on with this move'):k.own?'Your own move, kept on this device':k.ext?k.ext.g.toLocaleString()+' master games: '+wdl(k.ext):k.count+' named line'+(k.count>1?'s go':' goes')+' this way')+'"><b>'+esc(numbered([k.san],k.ply))+'</b><i'+(k.own?' class="own"':k.sf?' class="sf"':'')+'>'+esc(k.to?'→ '+joins(k.to)+(SFL.pickAt===BL.slice(0,BK).join(' ')&&SFL.pickU===k.u?' · Stockfish’s pick':''):k.sf?(k.ev?sfTag(k):'Stockfish'):k.own?'Your move'+(k.ev&&k.rank?' · '+sfTag(k).replace('Stockfish ','Stockfish’s '):k.off?' · not in Stockfish’s top 3':''):k.ext?pct(k.ext.w,k.ext.g)+' / '+pct(k.ext.d,k.ext.g)+' / '+pct(k.ext.b,k.ext.g):lineAt(k)?mName(k):inside(k)||'')+'</i><small>'+(k.own||k.sf?'':k.ext?k.ext.g.toLocaleString():k.count)+'</small></button></li>').join('')+'</ul>':'';placeLive();}
 function copyText(t){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(()=>true,()=>false);return Promise.resolve(false);}
 
 // ================= search: names, nicknames or moves =================
@@ -4032,7 +4054,7 @@ function search(q){q=q.trim();const box=$('results');if(!q){box.hidden=true;retu
  const words=nq.replace(/'/g,'').replace(/[:,›·;]/g,' ').split(/\s+/).filter(Boolean),nl=nq.split(/[:,›·;]/).pop().trim();let res=NODES.filter(n=>n.tree==='n'&&n!==NROOT&&(words.every(w=>n.key.includes(w)||n.key.replace(/'/g,'').includes(w))||(moveLike&&n.mkey.some(m=>m.startsWith(mq)||m.startsWith(mq.trimEnd())))));
  const mlen=n=>{let k=1e9;for(const m of n.mkey)if(m.startsWith(mq)||m.startsWith(mq.trimEnd()))k=Math.min(k,m.length);return k;};
  if(moveLike)res.sort((a,b)=>mlen(a)-mlen(b)||a.depth-b.depth);else res.sort((a,b)=>(norm(a.name)===nl?0:norm(a.name).startsWith(nl)?1:2)-(norm(b.name)===nl?0:norm(b.name).startsWith(nl)?1:2)||a.depth-b.depth||b.count-a.count);res.splice(40);
- let top='';if(moveLike){const u=parseSan(q),m=u&&mnodeAt(u);if(m)top='<button type="button" class="pos" data-goto="'+m.id+'" data-keep="1"><b>'+esc(numbered(sanOf(m)))+'</b><small>This position in the move tree'+(m.lines.length?' · '+esc(m.lines[0].name):' · '+m.count+' named lines follow')+'</small></button>';
+ let top='';if(moveLike){const u=parseSan(q),m=u&&mnodeAt(u);if(m)top='<button type="button" class="pos" data-goto="'+m.id+'" data-keep="1"><b>'+esc(numbered(sanOf(m)))+'</b><small>This position in the move tree'+(lineAt(m)?' · '+esc(lineAt(m).name):' · '+m.count+' named lines follow')+'</small></button>';
   else if(u)top='<p>Those moves are legal, but no named opening line goes through them.</p>';}
  box.hidden=false;box.innerHTML=top+(res.length?res.map(n=>'<button type="button" data-goto="'+n.id+'"><b>'+esc(n.name)+'</b><small>'+esc(n.full&&n.full.length>1?n.full.slice(0,-1).join(' › '):n.kind==='move'?(n.sub||'')+' · first move':n.parent?n.parent.name+(n.lo?' · '+(n.lo===n.hi?n.lo:n.lo+'–'+n.hi):''):'')+'</small></button>').join(''):top?'':'<p>No opening or line matches.</p>');}
 $('q').addEventListener('input',e=>search(e.target.value));
@@ -4072,24 +4094,45 @@ function setNamed(on,keep){NAMED=on;REVEAL=new Set();revealPath();applyNamed();i
  miniDirty=true;relayout();select(t,true);draw();
  if(!keep){if(!on&&!MLOADED){loadMasters.wait=true;loadMasters();toast('Loading '+EXT_N.toLocaleString()+' master moves…');}else toast(on?'Named positions only: '+LINES.length.toLocaleString()+' named lines.':'Every move: '+EXT.toLocaleString()+' master moves added to the named lines.');}}
 function setHash(n){let h='';if(n&&n.kind!=='root'){if(n.tree==='n')h='#n='+encodeURIComponent(n.kind==='move'?'@'+n.shared[0]:n.full.join('|'));else h='#m='+uciOf(n).join('.');}
- try{history.replaceState(null,'',h||location.pathname+location.search);}catch(e){}}
+ try{history.replaceState(null,'',h||location.pathname+location.search);}catch(e){}
+ if(setHash.t0==null)setHash.t0=document.title;document.title=h?panelTitle(n)+' · Chess Atlas':setHash.t0;}   // the tab and a bookmark name the position, like the link does
 // #m=moves: a game from TimeSkipChess lands on its deepest named place (transpositions too)
 const HASH0=location.hash;   // the link the page was opened with: a master move in it can only be found once they are loaded
 function fromHash(raw){const h=decodeURIComponent((raw==null?location.hash:raw).slice(1));if(h.startsWith('n=')){return HK.get(h.slice(2))||null;}if(h.startsWith('m=')){const u=h.slice(2).split('.').filter(Boolean);return mnodeAll(u)||(u.length?myPlace({u}).node:null);}return null;}
 function randomLine(){const L=LINES[Math.floor(Math.random()*LINES.length)],t=mode==='n'?L.nnode:L.mnode;hint(false);openPath(t);relayout();select(t);flyTo(t.x,t.y,Math.max(V.s,1),viewW()*0.4,H/2);}
 $('tFit').onclick=()=>fit();$('tIn').onclick=()=>zoomBy(1.3);$('tOut').onclick=()=>zoomBy(1/1.3);
 function unfoldAll(){setRoute(null);const n=NODES.filter(x=>x.tree===mode&&!(NAMED&&x.ext)).length;for(const x of NODES)if(x.tree===mode)x.open=true;relayout();fit();toast('Unfolded all '+n.toLocaleString()+' '+(mode==='n'?'names':'moves')+'. Scroll to zoom, drag to travel, or use the map in the corner.');}
-/* Unfold all on the move tree asks which tree: the named lines only, or every move (the master moves too), each with its size,
-   so you are never kept to the named lines without knowing what else there is. The names tree just unfolds. */
+/* Unfold all on the move tree asks how: every named line; the main line from the move you are on (at each step the move
+   masters played most, else the first named one), as one line; or every move, named and master, as the 3D move web.
+   Each with its size, so you are never kept to the named lines without knowing what else there is. The names tree just unfolds. */
 let UF_PEND=false;
-$('tAll').onclick=()=>{if(mode!=='m')return unfoldAll();const named=NODES.filter(x=>x.tree==='m'&&!x.ext).length;
+const ufFrom=()=>tr.sel&&tr.sel.tree==='m'&&!tr.sel.own&&!tr.sel.sf?tr.sel:tr.root;
+$('tAll').onclick=()=>{if(mode!=='m')return unfoldAll();const named=NODES.filter(x=>x.tree==='m'&&!x.ext).length,f=ufFrom();
  $('ufNamed').textContent=LINES.length.toLocaleString()+' named lines, '+named.toLocaleString()+' moves';
- $('ufAll').textContent=(named+EXT_N).toLocaleString()+' moves: the named lines plus '+EXT_N.toLocaleString()+' master moves'+(MLOADED?'':' (loads first)');
- const d=$('unfoldDlg');d.querySelectorAll('[data-uf]').forEach(x=>x.classList.toggle('on',(x.dataset.uf==='named')===NAMED));d.showModal();};
+ $('ufMain').textContent='From '+(f===tr.root?'the start':numbered(posSan(uciOf(f)))+'')+': the move masters played most, at every step'+(MLOADED?'':' (loads first)');
+ $('ufWeb').textContent='All '+(named+EXT_N).toLocaleString()+' moves, named and master, as one web of positions';
+ const d=$('unfoldDlg');d.querySelectorAll('[data-uf]').forEach(x=>x.classList.toggle('on',x.dataset.uf==='named'&&NAMED&&!ROUTE));d.showModal();};
+// the 3D move web (web3dview.js): its file loads the first time; the line you are on shows in it, and a position clicked
+// there opens in the tree
+function openWeb3d(){const go=()=>window.ATLAS_WEB3D_OPEN({path:tr.sel&&tr.sel.tree==='m'?uciOf(tr.sel):[],san:u=>numbered(posSan(u)),board:(c,u)=>drawPos(c,u,u.length,false),mine:MY.on?MY.games.filter(g=>MY.side==='all'||g.c===MY.side).map(g=>g.u):null,
+  onPick:u=>{const p=posAfter(u,u.length).p,k=posKey(p.toFEN());   // the web's way there can be a move order no tree line takes:
+   let n=mnodeAll(u)||(k===posKey(Chess.START)?MROOT:(KEYS.get(k)||[]).filter(x=>!x.own&&!x.sf).sort((x,y)=>x.depth-y.depth)[0]);   // then the same position, its shortest line
+   if(!n){BL=u.slice();BK=BL.length;TB=null;ownGrow();const P=placeOf(BL,BK);n=P.out==null&&P.n.tree==='m'?P.n:null;}   // a club position: played in as your own moves
+   if(n){setRoute(null);goTo(n);}else toast('That position is not in the tree yet.');}});
+ if(window.ATLAS_WEB3D_OPEN)return go();if(!window.ATLAS_WEB3D_SRC)return toast('The 3D move web is not in this build.');
+ toast('Loading the 3D move web…');const sc=document.createElement('script');sc.src=window.ATLAS_WEB3D_SRC;sc.onload=go;sc.onerror=()=>toast('The 3D move web could not load. Check your connection.');document.head.appendChild(sc);}
+// the main line: from f, at each step the move masters played most (a master move's games, or a named move's from
+// tools/namedmasters.mjs), the first named move where masters have none
+function mGames(c){if(c.ext)return c.ext.g;const r=MNAMED&&MNAMED[uciOf(c).join(' ')];return r?r[0]+r[1]+r[2]:0;}
+function mainLine(f){let n=f;for(let i=0;i<80;i++){const ks=(n.allKids||n.kids).filter(k=>!k.own&&!k.sf);if(!ks.length)break;
+  n=ks.reduce((a,b)=>mGames(b)>mGames(a)?b:a);}
+ if(NAMED)setNamed(false,true);setRoute(n,false);relayout();select(n);fit();
+ const from=f===tr.root?'the start':numbered(posSan(uciOf(f)));toast(n===f?'No moves are known after '+from+', so there is no main line from here.':'Main line from '+from+': '+(n.depth-f.depth)+' moves, the masters’ most-played at each step.');}
 $('unfoldDlg').addEventListener('click',e=>{const d=$('unfoldDlg');if(e.target===d||e.target.closest('[data-close]')){d.close();return;}
- const b=e.target.closest('[data-uf]');if(!b)return;d.close();const named=b.dataset.uf==='named';
- if(named!==NAMED)setNamed(named,true);
- if(!named&&!MLOADED){UF_PEND=true;loadMasters();toast('Loading '+EXT_N.toLocaleString()+' master moves…');}else unfoldAll();});
+ const b=e.target.closest('[data-uf]');if(!b)return;d.close();const k=b.dataset.uf;
+ if(k==='named'){setRoute(null);if(!NAMED)setNamed(true,true);unfoldAll();return;}
+ const go=k==='main'?(f=>()=>mainLine(f))(ufFrom()):openWeb3d;
+ if(!MLOADED){UF_PEND=go;loadMasters();toast('Loading '+EXT_N.toLocaleString()+' master moves…');}else go();});
 $('tFold').onclick=()=>{setRoute(null);for(const x of NODES)if(x.tree===mode)x.open=x.kind==='root';relayout();fit();};
 $('tRandom').onclick=randomLine;$('tQuiz').onclick=()=>quizOpen();$('tPoster').onclick=()=>poster(null);
 $('tColour').setAttribute('aria-pressed',String(COLOUR));
@@ -4261,7 +4304,7 @@ function pgnTags(t){const o={};for(const m of t.matchAll(/\[(\w+)\s+"([^"]*)"\]/
 function myPlace(g){const p=Chess.Pos.fromFEN(Chess.START);let cur=MROOT,deep=MROOT,bk=0;
  for(let k=0;k<g.u.length;k++){const m=Chess.findMove(p,g.u[k]);if(!m)break;p.make(m);
   let nx=cur&&cur.km?cur.km.get(g.u[k]):null;
-  if(!nx){const a=KEYS.get(p.toFEN().split(' ').slice(0,3).join(' '));nx=a?a.find(x=>!x.own&&!x.sf)||null:null;}   // your games land on theory, not on moves you played on the board
+  if(!nx){const a=KEYS.get(posKey(p.toFEN()));nx=a?a.find(x=>!x.own&&!x.sf)||null:null;}   // your games land on theory, not on moves you played on the board
   cur=nx;if(cur){deep=cur;bk=k+1;}}
  return {node:deep,bk};}
 function myTally(){for(const n of NODES)n.my=null;MY.total=0;MY.score=0;const add=(n,g,i)=>{const s=n.my||(n.my={g:0,w:0,d:0,l:0,ids:[]});s.g++;s[g.r===1?'w':g.r===0?'l':'d']++;s.ids.push(i);};
@@ -4401,7 +4444,7 @@ if(HASH0.startsWith('#m=')&&!MLOADED){let u=[];try{u=decodeURIComponent(HASH0.sl
   if(v==null)v=await call('get','visitors');show('visitors',v);show('loves',await call('get','loves'));},800);})();
 // CLICK ME on the logo: shown until What's new has been opened once for this update (bump UPDATE with each new item)
 (function(){const b=document.getElementById('clickMe'),UPDATE='2026-12-08a',K='atlas_whatsnew_v1';if(!b)return;
- let seen=false;try{seen=localStorage.getItem(K)===UPDATE;}catch(e){}
+ let seen=false;try{if(localStorage.getItem(K)===null)localStorage.setItem(K,UPDATE);seen=localStorage.getItem(K)===UPDATE;}catch(e){}   // a first visit: nothing to announce yet
  if(seen){b.remove();return;}
  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{localStorage.setItem(K,UPDATE);}catch(x){}
   document.getElementById('tHelp').click();const w=document.getElementById('whatsNew');if(w)w.scrollIntoView({block:'start'});b.classList.add('pop');setTimeout(()=>b.remove(),400);});})();
@@ -4448,9 +4491,13 @@ const TSC_STICKERS=(function(){
  const KEY=SITE.key;
  const seen=(()=>{try{return new Set(JSON.parse(localStorage.getItem(KEY)||'[]'));}catch(e){return new Set();}})();
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...seen]));}catch(e){}};
+ // a first visit to the site: all of it is new, so no NEW! or CLICK ME! (they mark what changed since you were last here)
+ const firstVisit=(()=>{try{return localStorage.getItem(KEY)===null;}catch(e){return false;}})();
+ if(firstVisit){for(const n of NEW)seen.add(n.id);save();}
  const SRC={NEW:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTMwIiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjEzMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJOZXchIj4NCiAgPGRlZnM+DQogICAgPGNsaXBQYXRoIGlkPSJkaXNjIj48Y2lyY2xlIGN4PSI2MiIgY3k9IjY0IiByPSI0NSIvPjwvY2xpcFBhdGg+DQogICAgPGxpbmVhckdyYWRpZW50IGlkPSJnb2xkIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmY2Y2YiLz48c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjZjJjZDZiIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYzg5MTJhIi8+DQogICAgPC9saW5lYXJHcmFkaWVudD4NCiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImdsYXNzIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmZmZmYiLz48c3RvcCBvZmZzZXQ9Ii42IiBzdG9wLWNvbG9yPSIjZWVmM2VlIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYzlkNmNjIi8+DQogICAgPC9saW5lYXJHcmFkaWVudD4NCiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9InZpZyIgY3g9Ii41IiBjeT0iLjU1IiByPSIuNTUiPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMDAwIiBzdG9wLW9wYWNpdHk9IjAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PC9yYWRpYWxHcmFkaWVudD4NCiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Imdsb3NzIiBjeD0iLjMyIiBjeT0iLjIyIiByPSIuNiI+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iLjciLz48c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz4NCiAgICA8L3JhZGlhbEdyYWRpZW50Pg0KICAgIDxmaWx0ZXIgaWQ9ImRyb3AiIHg9Ii0yMCUiIHk9Ii0yMCUiIHdpZHRoPSIxNDAlIiBoZWlnaHQ9IjE1MCUiPg0KICAgICAgPGZlRHJvcFNoYWRvdyBkeD0iMCIgZHk9IjMiIHN0ZERldmlhdGlvbj0iMyIgZmxvb2QtY29sb3I9IiMwMDAiIGZsb29kLW9wYWNpdHk9Ii40NSIvPg0KICAgIDwvZmlsdGVyPg0KICAgIDxmaWx0ZXIgaWQ9Imdsb3ciIHg9Ii0zMCUiIHk9Ii0zMCUiIHdpZHRoPSIxNjAlIiBoZWlnaHQ9IjE2MCUiPg0KICAgICAgPGZlR2F1c3NpYW5CbHVyIGluPSJTb3VyY2VBbHBoYSIgc3RkRGV2aWF0aW9uPSIzLjIiIHJlc3VsdD0iYiIvPjxmZUZsb29kIGZsb29kLWNvbG9yPSIjZmZkMjdhIiBmbG9vZC1vcGFjaXR5PSIuNzUiIHJlc3VsdD0iZiIvPjxmZUNvbXBvc2l0ZSBpbj0iZiIgaW4yPSJiIiBvcGVyYXRvcj0iaW4iIHJlc3VsdD0iZyIvPg0KICAgICAgPGZlTWVyZ2U+PGZlTWVyZ2VOb2RlIGluPSJnIi8+PGZlTWVyZ2VOb2RlIGluPSJTb3VyY2VHcmFwaGljIi8+PC9mZU1lcmdlPg0KICAgIDwvZmlsdGVyPg0KICA8L2RlZnM+DQogIDxnIGZpbHRlcj0idXJsKCNkcm9wKSI+DQogICAgPCEtLSBjaGVzc2JvYXJkIGJhZGdlIHdpdGggYSB3aGl0ZSBzdGlja2VyIGVkZ2UgYW5kIHRoZSBnbGFzcyBxdWVlbiAtLT4NCiAgICA8ZyB0cmFuc2Zvcm09InJvdGF0ZSgtMTQgNjIgNjQpIj4NCiAgICAgIDxjaXJjbGUgY3g9IjYyIiBjeT0iNjQiIHI9IjUwIiBmaWxsPSIjZmZmIi8+DQogICAgICA8ZyBjbGlwLXBhdGg9InVybCgjZGlzYykiPjxjaXJjbGUgY3g9IjYyIiBjeT0iNjQiIHI9IjQ1IiBmaWxsPSIjMmIxYTEwIi8+PGcgb3BhY2l0eT0iLjUiPjxyZWN0IHg9IjEyLjAiIHk9IjE0LjAiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNmMGQ5YjUiLz48cmVjdCB4PSIyNC41IiB5PSIxNC4wIiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjYjU4ODYzIi8+PHJlY3QgeD0iMzcuMCIgeT0iMTQuMCIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2YwZDliNSIvPjxyZWN0IHg9IjQ5LjUiIHk9IjE0LjAiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNiNTg4NjMiLz48cmVjdCB4PSI2Mi4wIiB5PSIxNC4wIiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjZjBkOWI1Ii8+PHJlY3QgeD0iNzQuNSIgeT0iMTQuMCIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2I1ODg2MyIvPjxyZWN0IHg9Ijg3LjAiIHk9IjE0LjAiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNmMGQ5YjUiLz48cmVjdCB4PSI5OS41IiB5PSIxNC4wIiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjYjU4ODYzIi8+PHJlY3QgeD0iMTIuMCIgeT0iMjYuNSIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2I1ODg2MyIvPjxyZWN0IHg9IjI0LjUiIHk9IjI2LjUiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNmMGQ5YjUiLz48cmVjdCB4PSIzNy4wIiB5PSIyNi41IiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjYjU4ODYzIi8+PHJlY3QgeD0iNDkuNSIgeT0iMjYuNSIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2YwZDliNSIvPjxyZWN0IHg9IjYyLjAiIHk9IjI2LjUiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNiNTg4NjMiLz48cmVjdCB4PSI3NC41IiB5PSIyNi41IiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjZjBkOWI1Ii8+PHJlY3QgeD0iODcuMCIgeT0iMjYuNSIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2I1ODg2MyIvPjxyZWN0IHg9Ijk5LjUiIHk9IjI2LjUiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNmMGQ5YjUiLz48cmVjdCB4PSIxMi4wIiB5PSIzOS4wIiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjZjBkOWI1Ii8+PHJlY3QgeD0iMjQuNSIgeT0iMzkuMCIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2I1ODg2MyIvPjxyZWN0IHg9IjM3LjAiIHk9IjM5LjAiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNmMGQ5YjUiLz48cmVjdCB4PSI0OS41IiB5PSIzOS4wIiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjYjU4ODYzIi8+PHJlY3QgeD0iNjIuMCIgeT0iMzkuMCIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2YwZDliNSIvPjxyZWN0IHg9Ijc0LjUiIHk9IjM5LjAiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNiNTg4NjMiLz48cmVjdCB4PSI4Ny4wIiB5PSIzOS4wIiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjZjBkOWI1Ii8+PHJlY3QgeD0iOTkuNSIgeT0iMzkuMCIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2I1ODg2MyIvPjxyZWN0IHg9IjEyLjAiIHk9IjUxLjUiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNiNTg4NjMiLz48cmVjdCB4PSIyNC41IiB5PSI1MS41IiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjZjBkOWI1Ii8+PHJlY3QgeD0iMzcuMCIgeT0iNTEuNSIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2I1ODg2MyIvPjxyZWN0IHg9IjQ5LjUiIHk9IjUxLjUiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNmMGQ5YjUiLz48cmVjdCB4PSI2Mi4wIiB5PSI1MS41IiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjYjU4ODYzIi8+PHJlY3QgeD0iNzQuNSIgeT0iNTEuNSIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2YwZDliNSIvPjxyZWN0IHg9Ijg3LjAiIHk9IjUxLjUiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNiNTg4NjMiLz48cmVjdCB4PSI5OS41IiB5PSI1MS41IiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjZjBkOWI1Ii8+PHJlY3QgeD0iMTIuMCIgeT0iNjQuMCIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2YwZDliNSIvPjxyZWN0IHg9IjI0LjUiIHk9IjY0LjAiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNiNTg4NjMiLz48cmVjdCB4PSIzNy4wIiB5PSI2NC4wIiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjZjBkOWI1Ii8+PHJlY3QgeD0iNDkuNSIgeT0iNjQuMCIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2I1ODg2MyIvPjxyZWN0IHg9IjYyLjAiIHk9IjY0LjAiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNmMGQ5YjUiLz48cmVjdCB4PSI3NC41IiB5PSI2NC4wIiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjYjU4ODYzIi8+PHJlY3QgeD0iODcuMCIgeT0iNjQuMCIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2YwZDliNSIvPjxyZWN0IHg9Ijk5LjUiIHk9IjY0LjAiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNiNTg4NjMiLz48cmVjdCB4PSIxMi4wIiB5PSI3Ni41IiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjYjU4ODYzIi8+PHJlY3QgeD0iMjQuNSIgeT0iNzYuNSIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2YwZDliNSIvPjxyZWN0IHg9IjM3LjAiIHk9Ijc2LjUiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNiNTg4NjMiLz48cmVjdCB4PSI0OS41IiB5PSI3Ni41IiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjZjBkOWI1Ii8+PHJlY3QgeD0iNjIuMCIgeT0iNzYuNSIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2I1ODg2MyIvPjxyZWN0IHg9Ijc0LjUiIHk9Ijc2LjUiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNmMGQ5YjUiLz48cmVjdCB4PSI4Ny4wIiB5PSI3Ni41IiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjYjU4ODYzIi8+PHJlY3QgeD0iOTkuNSIgeT0iNzYuNSIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2YwZDliNSIvPjxyZWN0IHg9IjEyLjAiIHk9Ijg5LjAiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNmMGQ5YjUiLz48cmVjdCB4PSIyNC41IiB5PSI4OS4wIiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjYjU4ODYzIi8+PHJlY3QgeD0iMzcuMCIgeT0iODkuMCIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2YwZDliNSIvPjxyZWN0IHg9IjQ5LjUiIHk9Ijg5LjAiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNiNTg4NjMiLz48cmVjdCB4PSI2Mi4wIiB5PSI4OS4wIiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjZjBkOWI1Ii8+PHJlY3QgeD0iNzQuNSIgeT0iODkuMCIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2I1ODg2MyIvPjxyZWN0IHg9Ijg3LjAiIHk9Ijg5LjAiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNmMGQ5YjUiLz48cmVjdCB4PSI5OS41IiB5PSI4OS4wIiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjYjU4ODYzIi8+PHJlY3QgeD0iMTIuMCIgeT0iMTAxLjUiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNiNTg4NjMiLz48cmVjdCB4PSIyNC41IiB5PSIxMDEuNSIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2YwZDliNSIvPjxyZWN0IHg9IjM3LjAiIHk9IjEwMS41IiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjYjU4ODYzIi8+PHJlY3QgeD0iNDkuNSIgeT0iMTAxLjUiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNmMGQ5YjUiLz48cmVjdCB4PSI2Mi4wIiB5PSIxMDEuNSIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2I1ODg2MyIvPjxyZWN0IHg9Ijc0LjUiIHk9IjEwMS41IiB3aWR0aD0iMTIuNiIgaGVpZ2h0PSIxMi42IiBmaWxsPSIjZjBkOWI1Ii8+PHJlY3QgeD0iODcuMCIgeT0iMTAxLjUiIHdpZHRoPSIxMi42IiBoZWlnaHQ9IjEyLjYiIGZpbGw9IiNiNTg4NjMiLz48cmVjdCB4PSI5OS41IiB5PSIxMDEuNSIgd2lkdGg9IjEyLjYiIGhlaWdodD0iMTIuNiIgZmlsbD0iI2YwZDliNSIvPjwvZz48Y2lyY2xlIGN4PSI2MiIgY3k9IjY0IiByPSI0NSIgZmlsbD0idXJsKCN2aWcpIi8+PC9nPg0KICAgICAgPGNpcmNsZSBjeD0iNjIiIGN5PSI2NCIgcj0iNDUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNhMjQxNSIgc3Ryb2tlLXdpZHRoPSI0Ii8+DQogICAgICA8aW1hZ2UgaHJlZj0iZGF0YTppbWFnZS93ZWJwO2Jhc2U2NCxVa2xHUnA0VkFBQlhSVUpRVmxBNFdBb0FBQUFRQUFBQS93QUEvd0FBUVV4UVNGb0NBQUFCb0JpQWJkeElZbW5vREtXaE5PenVQZG1RSEdMK2lZZ0pxQi8vZi9TVnplRGsvMFJvOHY5RVpQTC9SbUR5ZzR3TGZoaHA4VEcrc2NHdkR3cXJGQjhlWTFxbGg1QVdIbEpsRGZseE1TbjY3NG9wUWY3N0dkRlBSVUQwYzRYMGJLUkRQMTNoMEEwUkMyMVRIUXpaUmg1MGQwUWhUMFVJOG1CbTROR0lqKy9DT0VtVjRTU0d3RG1xRk1lb1l1UVU1bEJEVkVGeUJwT29HWWlDRTFSWlRtQVlIRkJwOW1NY2FsZnBNWS9xVm9HcUYrTkRJcVZXbFI3anc5c1VPbFdvNnNQNEtsWEVWMHFQYm90UTRMNE1oWTJNVE5TSjhUay9wS2VLRkkxVW9iS05LbFoxUVM1dWkxQ2dQbVlrY20va0lYZG5HblIvaE9IMEdKOG5NZ3FOc0pDRFBCVXB5SE9SQVQxWUdYZzA0dU83djRxUWs1Z0JKbFdJbklNVWlrT0VDcExxSjFTWVZDc0psU2picUdKVmwzcS9odmhLYjM3ODlvZSsvSE42akUvdkpSQ2ZQNjJqMnlJVjlWRjgvcUFHcDZkT2lJL3hHZS9SNFBUWWk0bW9sL0VHNWViTWc5MmNoOW9oRHFmSCtEd3dQMlRCK0R3eVB5VEIrRHdVYjBlY0lzVGdzVEZ3RGxQd1hNVm5ac0Q0UEZrSmdLT3MrOUhUaGVQUkMrcDA5SW82SEwya3pnYXZtWjgrL2VIVlNtdlUxZUV0ZFRWNFQ5NE0zcFFYZzNmbHZlQnRlUzE0WDk0SzNwaVhnbmZtbmVDdGVTVjRieDZKaTVrbmdsZm5nZURsZVI5dVo1ekg2L002M004NGp0LzZHSi9mL0JSZjVhZjRzQi9ydWxvUGJ4MzAram9PL1FMcU5QU0xpTXY0ZFV6eEdSLysrSTZKTDBSZFZpOENUbE42QVZqSDFYNTFYaTJIT2pCWFE1MFlYQXQxWm5BbDFLa0JMZ1BVdlFGd0J3R29zd1BnTEFHbzh3TUEyVS80WnlYSmY5ZXppUCtzWFBsYzFQZmJBVlpRT0NBZUV3QUE4RkVBblFFcUFBRUFBVDQ5SG8xRW9pR2hFWXFzL0NBRHhMUzNjZDRIdWkxUEcvckw3UXpnOGZSZUozdjlKdi9EM2ZIUEthWjEvUyttNzlMckJZLzV0K0ZQNjRlTmY5eC9HN3p0L0VmbFA3VCtWdjl6NWJyeTMyay9NZjNiOXJQWVB2bCtJMzc1K1lmd0hmam44ci92ZjVsK1V6M0ttdi82NzBCZlliNkovbnY3NytVbnBkLzNmbzE0Z0g4Ni9xWCtyKzN2MndmQ1MrMWY1MzJBLzVwL2JQK2YvbVB5QStsNytsLzczK244K241Ly9pdit6L25mZ0gvbDM5WS80bitCL2U3NHlQWWg2SUg3Ty8rNGRqem5sSExFN3U3dTd1N29LYTY1dlhTenh1UzZBWXJpL1NlMm10OGxhZEdyeldmT3VPWjVMV2ZUdzRlUGp5U1g1bHFONUEwZFBWbFhCQzdUZWlWNlN2V1pnaWxlUEJUSEthUUlkM1J2VTI1ZFhva2F2MmRFcnh4MHI1WW5kM2RFRzhvR2pBZXVhUW14Q2k4MzJFVFZFUzJiTnV4Tzd1N3U1cXU5MlR6SnNhTmsxdjU1NEo2ZS9ueTlpWmRGWEJSWXpmQ3FxcXFqbmUyTEd4OTdaeFlWUlNHZ001ZjZWdDUzQi9FRmprcXpNek16TXVQZlFqUTFnMzlkN2VCMmVSWnJ2SWxnODU1Unl4SG9wRWpvak9yVnk1eEF4ODRIYWE3MkFJdmhWVlZWVkp4WGNoZk1hYVF3RkpzRStLNzl6bzBYS09XSjNkeld0ZW9taVd1N3hrVmRrc2N3cEdMUjJhZk5QRmVrcjFtR01KbUxZSENYYU1ORGZJL3V4ZEQ4VUN0UTdzaWx1aTN0MjRiRklIL1ZBUXQ4bGFjajhSRHMwcDZ6MXFKTVpjL0JPdkZXV3dzK3dDcGVNN1djdkhXc29VZkxFWVcvVkg5T01vUE9lT0FLVndEbmw5eGtJVGcwSzlwSXJRSm0vVjVOZk0vb0NhVDRTS2pnQ3UvOTBsTytyMVIwTVR1N25jNmRZZ3FpS0R4cE1hcTdEVFhGMWF3WGNDUlpQL0JlYzdmeFdPeG80TmRqQWIrZlVMeVBTa01TMWQzZDNTd3B1WjhXSk03bmM3V2w5bmViNWJxNUdmMlpzTmgzODJKekFBRCsvOVVIQURtRm9Qdy9LTlJsR2plZHdGUGwzNGE1RHJOcTRUT2YvWFFMaXhyRkI3TitXbDc0OFlsblI1N1ViYjB4SlRKSmQ0LzhnYy9tM0hmY3c5bHB1Tm1NUThuNmJQdkdnWGNHSEwyYldCMEZudDZMOWFpNUx6MWJpcURnckhnZldxa2ZWeXVpN0RTZ2VSM211cVVVaWhDUHp1NEN5TFRabjh0STE1NENyaTJvN0MxOXFtTEpiZVcxbXJMN1RQTWlQNmU3SU5RVHplVHgxK1dqR2hTbVFRVHo1MTZ3bHNLRG1TTmxPMXZENno2VGN6dGZwK1oxL2RDNG5kOS95dGtRSDFTbXJTMVp4Zk5yc3Uvakh1TkppUVdyNm04NVR0OWVFMzdQRldDZzNVR3h1K2M0a0UyVnVkWVhQTkh3YU9vK3M0elZXckZqOUFsbVR6UFpJR1N0NFZ4SVdQLzJUSHU5aUUzK2VRR0VJdGJscUxHQkZCdFNxMVgwTWdZV1cwRUJWSkhGWXlENnN2eWdmTVlkclBqbENod3RBTzNTNWV5bFlvSGpPcTZSWTBodEpHdkdMemYyMDZjOCttRG5qYzZSMGl3RTlBWkRUZWJFQUl3ZERnbFYzbjdSRlBQb0FNc3FGYVJCVHl6K1FqNDg3aDJ3K25KSHZURG81MU9XMDNHR2xqME5ORlV0U2hQUm9SOUUvNy92Ti9jTHNLUExkZjB2bjZxbUNVMnc2MmdkWUJHUFdyTHZ4Y0dDNU81RXllNjNlZTRZbFplOVIvU2J4RHA4OFVOWnpRK3FuemMzdnlwU0hvYUlnRk42WlZ3cFh2WjFjSVA5QUd2K1VPRVllL01yWEJVNy9GMWtuczd4OW1veEw5LzB6TWs5Mmp3d0xybm5NanIrK1FPOEt6N1V3amdUYWo0ekEyMEtsdHRSVVJvRmZMS3c5Y2Voc3djU2g4QjZxb2JtQTNnREcxaWlqeE56Qnk2VHgrZmRrczlzMXc0RWlMQUVnbTZnRkE1aXhibitmeDJUMHhOZW96M1d0THdHT3RyN0dkSmRZekI0ZjRjRkNPVWhZeXhQTTB3c2xrVjNObnZ1UDJpNkErZUVSSS9sRVBiUlZ0VWwwbXpidEVjWmYwL1NOVXltVFRjOUV4NEdlamxERXg5OEhPTjk0SE1EM1lCVFMyNDRsMXp0NmZpSTJDOEZOdVhUdExRSjJtcWRMeHp6UGtOVjBWdjFwWkNvUEhHbjBUUGgzRXZ5clZZSjRvdDd1WVVyRmdhaEFOY1JqK0R2eTJBK0Ivb2ZMRGs3a3pPV1B1dy9KNTd5d0pKMUFGczZVOTNFN0trNmJVaHk1Z25VRENyL0Z4T0lQK2hpNmdaajlMOUs0TjExeVJmY0JhQ3pNQUw1YVE0Wk44Y21ucTZyK2I0dGNNYmpKM0NtQlpvUVB5Yk9ET0krOHBNeWxibjRCZ2xRSHo0VGdhTy9veVVZU0FXV0hzWmNtcEFVZjIwOHNkaWpDYlYzS253bFNpdEx3SFBoTFV5ODh2dXZMK3ZybFp2Q3o3K2EvQm1hKzVRVDBqWTh2NTd5Y3J3SHFxMmZNajdEZDk0dWNhSWVFVUpaYUxKQ2FOa1lscXZwbXJ2RjBxaE5kN25Mbm42L3J6S2x1MzlyeStXL1h4SVY3RWJlZmdaVnFEalFRQ1l0Wk1HSC8weExaQ3VjUWhrS1RZRXFVZW5meE0vSXJJNjBFY3M4clBXK1VLZ2FYdThjYzFzM21oZitxRzdNcTk2dEViSittdlU4Ym8vcmVrdjJlT1diOGRHWGxrZWd4N0syS1A5SnRRQWVndk5sWDBFV1dpN1JVWHVCdG4zRjM2bFd5dVZ6VU16bDg4SkJXSndISzg3ZkhXZEx2QjBrQW9SSEF5VFQrWkNwRURvdDVqWFlTS3o4K3dDUDhVMHBlaU4rUG02ZnN6eWNjOHJyRjdPVHN6NDdqR0tDNUpSdDNXTy8wWFRPanZXdEhlRHpHbzduaXR2b2lWa0x5NjkvQnJxa0VUQ0ovNzQ2T1MrK2Z6Yk45ZW5zbUczcGlqak9FanBrREhNancyajRIMjdhOTdWZ29ERkNYSmFQZnA3dmF4ZEhmN0o5c2NYNW8zcGVmMk1paERPZkZ0YWFPYi9jVmIxTWl2WWR6Nlh1YkFMVmhCeXpoYXNYZ0Q3dG1JSHNFakhXRk8xNk9vVURaV2VaeFNiSUFwK0hMbEN3dEpFcXBjejBjL0t0ajhmbHVHdHVVVUZiRThnVkg1LzkvMjhqQjNoSlB3SUt4ZUdPenlKaGhBVXVMUlZKRG1oYnhZM0lGSi9vYWdvcEVYaStUREYvc3BHeXZ1eDFvczAzUTlKSkVZeFg1eWkvbi9TTGRrSUZmN2x5WG90VXNFTWFhODhLclVCeWNoRGJEbXQ3b05id2JtUFo1b0ZuWGZHSWpKRVhjZTBnV3ZkMzh4ajJnMG9QT2kzaEFmMGdjUU03YVZwQm1na3NRakdzQThyc1IwTzdncW9BMTh6QUdRZzVFYU1FQ3RUS0ZrT2pLTENpS053dStTUW9IVjIwNEF5WXgrMXZRanhTNWJDbVBDclN6eWEyNExEQVV3NTljdVNEYzZwaUlUZTJMR1djTjRuMzhmZnV4bUUxR09VUFNBZ0JNY2RnYnhOdUdFcjVzb1d2SUZYaWE1bU0xYVMwcERWeUV2bjJmMnRmUjVNSTRISkNxQWlDSXZobWsyYnM4NDdOU1ZyYlY2NHlLWldXYjlIQmUzUUZDSmlWQ0JBMUttYnYreWlMb0Y4VnFKRGlqUmMraGY2S2tmL05YaGc0OE0rRVV5SytrTlVxV0EwL1hvQnRWV3JwZnY1dzVCK0FBajBYdC9WZUx3THRUczdDUnc2TGIrd1Ezck1qWXIvejJ3ZXlYOTZpNThYYm9RNW1LZXZHa241Mkg4aFVUSUtVdEVuc0tocUdwN3labGg3VHZmdURha01wbTJkcE5kYVo5V3dOTURTR3N1TnBFZkd0clBrbWZiekNQazNaR1YrR2dWRDQ2c3hManlZZWlUdXNZMkNkazc5Mi95RFgwRXJXTnNlSk11YklzN3ZlNUpsOTc0RnlHOVpvbEQrOFVEQXVMT0J3aUdadzdVMmVsQ2JRbmlTTTBnZGJnYndXV2VDdXJsUlI2YmtGRUpHN21tL2hiSGtBYk9XZ05BOXlTTkZUNVdhRG9xL3dnaktoeE0wWnkrcXBFeCtld2duOC9IK0E0dXN4UmV6Y05tNGUySmVIcS9PME1EbytmODk1RVRQSFcvc1BreVlYejVaTEsyMEdOUTFBRHVTMHVPQ21MbVNibktCTlZqRyt0UDhZNEwxT2IvY1l4WTJoNXNodXVWUk92ZW9XdVVYaXdPOHhpN3FFaVJJNFZJWXI5cG1kR0FpZ2p2b2dOcTdZRUtSbnhRMXJkazI1ZXFXM2pqWW9hUVRHQlpZWFRCclRZV21seUZGWUVrYWdwclo0cDJSR2paYkY0VnFoVWxlTlVnUG1QRnJXM01sWkFGUWNoWHNtQnBHbjhFM0JLcHZ5Wno4ZWNtTkNKbkM3Smp6azB4V2N3UnlsNzcrQkJDTllMQXE4cE54Wk9XTTJpS2g5UnFNT0F1aFdkcUMxYnZPUW0yMFhUWlQ4eVlSZEtrZDNlQmNiVERKQ3c2eEpSVFFOTUw3dFkyN3plNVlkak4xZ01PaVIyMFlDZW8wT25vb3BNM1p4SmVGc2tEYXpqd0dodEl0WDZhWUxnQld5QWR1V05vL2ZPczM0M0dkUVd1THlHTDhZNHlaTEs5VmFTNk5OSzBwMTJFdEtFRC94anBrYkRiWStJTmRFTWxzQWtmTVYwQmhXSGM5di9TTEtlU2tLcUFFM002aWdKSFFYVkV6ekgvY0x6ZXJwcVZiNks3dndIWFFCVEJBNDA1TkpvS1NBK0xCOGlCeVFoaHN3ajFvOHJDb2pUdEVtdWovTW9xZ2FJUmhLbEZLOEhqNDZJQ1ExSTk3NTNnUlg2WmZLWCswQWZ4YllFVS9ReVU2UE5mQmlKT2g2S3NwTjJiMTNsWktWL05CcTQ5aDBVR3ltSVdCUUVOSFFXcWZBamxHeTJiVDBMdFVWTnhxc3lRa3hqd3l5RUNBOVczK1FvdWlmdk1KMEtISEZFK2VBQVpaVE4yYlpDZVFVc1dqa2dha3hlSGlKcmJIYzdVT3k0MTBDU2FzaTJVVm9tUEt1R0I4MjhZK2MxNXpHcXlHcXpWWDVYUUFhQ2NLTFlnM1o1SWl2M3F2S3AxUDFubS9idHpHMjdoNFNuRFB5QnlSY1g5UWUrdHNneGdldVB1K1RhVUF2NDNCeklHTWk2SlpKT1E3YWFuYmxUN3VpR2pwQUxPV3ZUSmVhQkpDWkhrSmtDWVYyV3lCeUtnR3JhYlRMbkZhbVJKcXF0OElDYW5Ma1Q0anpQbFFJV1NyUWJjWTdLK0paSTVyNkJJZUxIZkVIQmNWSnZPYnM2UTF4ZVVmemNnWE9KU003VE1MR0FFTGlwZUtVNjBXQzNtL2tFZE1OMVp5NmM0THdmeHVPLy9lSmlESWlNWDJHZG9SOThCN2pyRm92bHFBVnRkM3p4VVZ0dXlVd01adCtYUnVVK2lNRHhHYklxYUNrZS9VcmhHd3p2K05KUDVBTGVIWVE3MnI0bS84ZnErRnZ6M1pmOEFjSjhOWktCK1BjRXlCOHNyQU91QkpIZ0ZzL25SYWthQWF0WVpXTEpCdEo2M2ttME5IejcxTFo3VGxXNFVJYWUrbmJHNFRIS3E4WHJjVlY2MEdObVZUa3R0QlIzVlNTaEt6U1Q3SU5McFRaOFhUckVoSFptZVRDSDJ1L0d4eGk2eGtwdXF1MmxMNElxS1pHbU4xakU1a1BqV1dYQVJQem5SaGFJeFJLQjdOTU1taGpCeUVrY0l4aVdybDlubFpXa3J2M2FQaG5BVVlNREtDYkxOc1ZFQVRXL0tsV0ttSE5XM09VcjZGYUc2clc0NXNrbjA2NVkyTUc1eSsrV09BMWFMZW56bi9QWEFkYy9lSS81Zk5kRXlmVkJ2MGY0c1hsbU5uV1BMTDIwbzZjS1FrQmVZcnJUcVVPY3Q4ZExmTXlVZmhNV0Y1YWV3UnZQT09kaWxtbVl2Q2VrczdxKzVqQUtUSklSaGlPQmpIT09pWk5vbXlYTXRlTEJ0L1VqdWpQVEMwUkU4WEVEdzUxMGN1Q1dmeFdqM1F2ZTlSbm1ncng5N1hjKzBTQ0NMeXU4K1JhQjgyc2ZwNnJkVWgyWGptcGMwRHU0MmhUZ1IwdXBVSzJwNW9wMDIyMm1qNXJPdVZvVnBHWWZqKzFQSlY3SnB1ZktrcUtJZEpHbndXMkFVSWh4anFkeWtTSmYwOHNhRHRwTWMvRC9ta1BPZ1VFMktVOGtWVzZ2Q0k0Y1VIdzA5bTFNMFNaT3Z3djM5MDJ4Z2p5L0Y4WnJoRDlrbXBkVThGeFEzYlowREFkYlZhNEJLS0YrekxmejF5dG9rNTQ5SmorTkFHd3NyM1Y0SWN3NXBVVC9NeituQTVLdkgwRU95cnNqNG9vMVFKbXhLRTlXTlhiMkhMZzJnNWwyeHo2TmE1YlAxdUZkK2k5aXhGeGJ1WXZSQzJxSFdoN0VJdXVLVDM1bUxzMVQrSHg1ZUNHMjNtVWdhbmhVOWFPUWx2WCtSSlRrM1ExOHJLOW5Ed2tsSE5TOTJSY29IRndCVW9KaXRFbmRHMURveUhwRmxXclRkRmY1Vmg0bUorYVV4TDFLK2ZtWDRLOStFNWJaSU54Y2Q0b3NpNU9OMWpua0VicEhVM2c1OUt2SVFrVmQwa25WaC94MnJYSzI3MTB2dWpoekVhTDJEOFJWMjdSSjlQWjJrSWM4QUxtSVFoc0pQSWJmbzUwaUtYMExQZm5DUEJIMnowbll3R2J5S1B5ODhieGI0c3NSQTV5NmNQRU1BY3NhQUd2dUVUTE8yZHRLUkdtdXkvdStKcTg0ZFNCWElYQURLZitZclZ4MW5Nam1QTGRzeEFUZHpBVi85NUVXdFl3RTNrSVR1U0JCbVkrUFFNQVpjU05IcHdFUzg2d0ltR2hHL1hJUEN1QzhiUXJGbi8rWnhURXNRSEZCdDNiOTZNOU5VMzdHMHdyMXJQeU1CbVkzNkJwelhRSDZLZmtrTzNMQW9WWFRURktSRVgrOUNRMEhkNnFHMHBFN0hJaXZMSEZjTll6d1ppZU1kMlhCa1Qrbk9mOTN5d0NrZVpBT2YzRDFOSWJ2Q2Z2V2Q4UU5wT3RKbXlxeFQ5NlhkUWhuMDgzNk9XM3V0WXRHSDRncVVZbHVNU2ZnTnlzTHFvcTBmeGhkNGkxbVB3TFFGbWdFYlRPdUJQbkJaR1pZWkFKRTViZFNPUzVYbFpoekhNejc1YWpmUFc5TVRiNGtDMEFyM1ZtUEhTa1lzRXNpUXdvSmRHUFE5MHhETTlreSthKzlIZTBIUUdaaitBeFBlSEM0Q1I2aUdUK2hyWDMzeWRNK1pwNDNqbExRTTgyVlRVWXN2MndWNUViOEVWVGhNU2hKVXhleFNrOGRBU0hpdWZaeHdBajhCSnVTNjhvUDZwbmwzbTZaTWVzZnBYVE1reTNXZFMwZHhnRjhBUUtxM3dwRWtqZUluUDdHZGx0ZWRRSGNkd2Q2YVl2ZlVFeGtyNFRHclA0c0ZWb2R3M0pvRFRjUXg5WWF1YW5Uc1VMNmhqZ1BFN0Ezak8yZk1xWjMyYjlRQjd1QWwyTkZtanJYc0hwUWsyMERMQVFxVlNLekVJRndDaWhoODlUODB3SGQ1QXdSdmpSdzkvN28zNTBjWFZpMElzNG5CZnZjd09nNWNTcGlZMXErMU4yWER2L09heU82eUo3dnQ0OGJoWkJXWFU2N2E1bEhNUEpGSk16eGdUN0R6VmVMZ0NpcFhoblUyK3hCZzh5eWcyaHJNcjJGalBlMmpjbW9zdWFhVEpkWEFIazFBQjZ0WVI1a05ZcnF4eWY0Uk14ZHpyZEdrcGx2MS9ISVAxWm9hL2d3dTFDT1hBSnplUkQ0VGpKTE9yNlRIL1F1cmppRVJ4RXV4dituSDdyR2Y1K1liellXMEs1L3l3Z3kyN0prUUg5UkZ1WmpHVVlIZFJIOVRBcFZxSUNJYjFRdkpKZ3JVS0hacU1IcTExVmxZeEFaT2JPV05IdDVWMEhGbmVNL2pDZWVoNFlzQmVIcmFQYzdLc2pWUjBEc0ZpZTltZFhwU01VM0h6QzAzeW41aXZZUnFuS0ZGaVE0cDJMM2daSHJvdXNvTXBNeE12RnBvcS9odjVDUFBrM1I5TU5aZ0x5dEtEaTd2UjVSbTY4bm5ackJyb0psUm1LMG04Z3UrNFBSekdUeU03VzNKYXNtWStmSnJ5bmVINmVJTEltbWUxSGpEV3JxZjFqdDl6eE8yWUE4QzkxYlEwM3o3dTE3OWFBdjcvdG9YLy9yV1gvOWFNLy8rc3V3S0hJTzVYb0VwMTJSYitZQUFBQUFBPT0iIHg9IjYiIHk9Ii00IiB3aWR0aD0iMTEyIiBoZWlnaHQ9IjExMiIgZmlsdGVyPSJ1cmwoI2dsb3cpIi8+DQogICAgICA8Y2lyY2xlIGN4PSI2MiIgY3k9IjY0IiByPSI0NSIgZmlsbD0idXJsKCNnbG9zcykiLz4NCiAgICA8L2c+DQogICAgPCEtLSBORVchIGFjcm9zcyB0aGUgYmFkZ2UgLS0+DQogICAgPGcgdHJhbnNmb3JtPSJyb3RhdGUoLTEwIDk4IDc4KSI+DQogICAgICA8dGV4dCB4PSI5OCIgeT0iOTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSInQXJpYWwgQmxhY2snLCdTZWdvZSBVSSBCbGFjaycsSW1wYWN0LHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzgiIGZvbnQtd2VpZ2h0PSI5MDAiIGxldHRlci1zcGFjaW5nPSItMSINCiAgICAgICAgICAgIGZpbGw9InVybCgjZ29sZCkiIHN0cm9rZT0iIzNhMjQxNSIgc3Ryb2tlLXdpZHRoPSI5IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBwYWludC1vcmRlcj0ic3Ryb2tlIj5ORVchPC90ZXh0Pg0KICAgICAgPHRleHQgeD0iOTgiIHk9IjkyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iJ0FyaWFsIEJsYWNrJywnU2Vnb2UgVUkgQmxhY2snLEltcGFjdCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjM4IiBmb250LXdlaWdodD0iOTAwIiBsZXR0ZXItc3BhY2luZz0iLTEiDQogICAgICAgICAgICBmaWxsPSJub25lIiBzdHJva2U9IiMxYzEwMDgiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgb3BhY2l0eT0iLjU1Ij5ORVchPC90ZXh0Pg0KICAgIDwvZz4NCiAgICA8IS0tIHNwYXJrbGVzIC0tPg0KICAgIDxwYXRoIGQ9Ik0xNDAgMTQgbDMgNy41IDcuNSAzIC03LjUgMyAtMyA3LjUgLTMgLTcuNSAtNy41IC0zIDcuNSAtM3oiIGZpbGw9IiNmMmNkNmIiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4NCiAgICA8cGF0aCBkPSJNMTI2IDExMiBsMiA1IDUgMiAtNSAyIC0yIDUgLTIgLTUgLTUgLTIgNSAtMnoiIGZpbGw9IiNmZmYiLz4NCiAgPC9nPg0KPC9zdmc+DQo=',POP:'',CLICK:''};
  const UPDATE='2026-12-08a',WN_KEY='tsc_whatsnew_v1';
  const wnSeen=()=>{try{return localStorage.getItem(WN_KEY)===UPDATE;}catch(e){return false;}};
+ if(firstVisit)try{if(localStorage.getItem(WN_KEY)===null)localStorage.setItem(WN_KEY,UPDATE);}catch(e){}
  function clickMe(){if(!SITE.clickMe||wnSeen())return;const host=document.getElementById('logo');if(!host||host.querySelector('.tsc-click'))return;   // on the logo itself, over the end of the name
   const b=document.createElement('button');b.type='button';b.className='tsc-click';b.setAttribute('aria-label','What\u2019s new: click to read');b.innerHTML='<img src="'+SRC.CLICK+'" alt="">';
   b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{localStorage.setItem(WN_KEY,UPDATE);}catch(x){}document.querySelectorAll('.tsc-click').forEach(x=>x.remove());if(typeof TSC_MENU!=='undefined')TSC_MENU.open('new');});

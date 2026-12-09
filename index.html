@@ -124,7 +124,7 @@ body.lv #live{display:flex}body.lv #lvShow{display:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 dialog{border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text);box-shadow:var(--shadow);padding:0;max-width:min(560px,94vw)}
 dialog::backdrop{background:#0006;backdrop-filter:blur(2px)}
-.uf-c{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.uf-c button{appearance:none;text-align:left;border:1px solid var(--line);background:var(--panel);color:inherit;border-radius:10px;padding:12px 14px;cursor:pointer;font:inherit}.uf-c button:hover,.uf-c button:focus-visible{border-color:var(--accent)}.uf-c b{display:block;font-size:15px;margin-bottom:4px}.uf-c span{display:block;font-size:12.5px;color:var(--muted);line-height:1.4}.uf-c .on{border-color:var(--accent)}@media(max-width:520px){.uf-c{grid-template-columns:1fr}}
+.uf-c{display:grid;grid-template-columns:1fr;min-width:min(380px,80vw);gap:10px;margin-top:14px}.uf-c button{appearance:none;text-align:left;border:1px solid var(--line);background:var(--panel);color:inherit;border-radius:10px;padding:12px 14px;cursor:pointer;font:inherit}.uf-c button:hover,.uf-c button:focus-visible{border-color:var(--accent)}.uf-c b{display:block;font-size:15px;margin-bottom:4px}.uf-c span{display:block;font-size:12.5px;color:var(--muted);line-height:1.4}.uf-c .on{border-color:var(--accent)}@media(max-width:520px){.uf-c{grid-template-columns:1fr}}
 .dlg{padding:20px 22px 22px;position:relative}.dlg h2{margin:0 0 4px;font:800 18px system-ui}.dlg .x{position:absolute;right:12px;top:10px;border:0;background:none;font-size:22px;color:var(--muted);cursor:pointer}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:14px 0;font-size:13.5px}
 kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--chip);color:var(--text);white-space:nowrap}
@@ -238,8 +238,8 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
 .mn-games li small{grid-column:2;color:var(--muted);font-size:11.5px}.mn-games a{color:var(--text);text-decoration:none}.mn-games a:hover{color:var(--accent)}
 .mn-w{color:var(--ok)}.mn-l{color:var(--no)}.mn-d{color:var(--muted)}
 </style>
-<link rel="manifest" href="manifest.dc8d785920.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="build" content="2f5a93ddf9">
+<link rel="manifest" href="manifest.70b1f3ab09.webmanifest"><link rel="apple-touch-icon" href="icon.svg">
+<meta name="build" content="676ab6459c">
 </head>
 <body>
 <script>/* The start menu (owner request 2026-12-07, replacing the film): a pitch-black full screen with the site's icon, its
@@ -250,7 +250,8 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
    Esc, or a click on an empty part of the screen once the page is ready, goes to the site's default view.
    Any element with data-start-open brings the menu back. Shared by TimeSkipChess and Chess Atlas (Chess Atlas's build
    copies this file).
-   SITE_START.mount({id, title, icon, items:[{id,label}], linked, skip, onPick(id), onClose()})  where icon and title are HTML;
+   SITE_START.mount({id, title, tagline, icon, items:[{id,label}], linked, skip, onPick(id), onClose()})  where icon and title are HTML;
+   tagline (optional, plain text): one line under the name saying what the site is for
    skip: build the menu but do not show it (a linked visit to a page that loads at once: no screen to wait behind)
    SITE_START.progress(text, pct)   the thin loading line at the bottom
    SITE_START.hold(promise, ms)     keep the screen up until a linked view is set up (before ready())
@@ -270,6 +271,8 @@ dialog.ss,dialog.ss:modal{position:fixed;inset:0;width:100vw;height:100vh;height
 .ss-in{width:min(340px,100%);display:flex;flex-direction:column;align-items:center;margin:auto 0}
 .ss-icon{width:min(120px,30vw);aspect-ratio:1;margin-bottom:18px}.ss-icon>*{width:100%;height:100%;display:block}
 .ss-title{margin:0 0 34px;font:600 clamp(22px,5.4vw,28px)/1.15 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.02em;text-align:center}
+.ss-tag{margin:-24px 0 30px;font:400 14.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#9a9a9a;text-align:center;text-wrap:balance}
+.ss.linked .ss-tag{display:none}
 .ss-list{width:100%;display:flex;flex-direction:column;gap:10px}
 .ss.linked .ss-list,.ss.linked .ss-title{margin-bottom:0}.ss.linked .ss-list{display:none}
 .ss-b{all:unset;box-sizing:border-box;width:100%;padding:13px 18px;border-radius:12px;border:1px solid #262626;background:#0b0b0b;color:#f2f2f2;
@@ -284,7 +287,7 @@ dialog.ss,dialog.ss:modal{position:fixed;inset:0;width:100vw;height:100vh;height
  font:12px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#6a6a6a;transition:opacity .3s ease}
 .ss-load i{display:block;height:2px;width:100%;background:#151515}.ss-load i b{display:block;height:100%;width:0;background:#5a5a5a;transition:width .3s ease}
 .ss.ready .ss-load{opacity:0}
-@media(max-height:560px){.ss-icon{width:72px;margin-bottom:10px}.ss-title{margin-bottom:18px}.ss-b{padding:10px 16px}}
+@media(max-height:560px){.ss-icon{width:72px;margin-bottom:10px}.ss-title{margin-bottom:18px}.ss-tag{margin:-12px 0 16px}.ss-b{padding:10px 16px}}
 .ss-new{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483647;display:flex;align-items:center;gap:12px;
  padding:8px 8px 8px 16px;border-radius:12px;border:1px solid #262626;background:#0b0b0b;color:#f2f2f2;font:13.5px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5)}
 .ss-new button{all:unset;cursor:pointer;padding:6px 12px;border-radius:8px;background:#f2f2f2;color:#000;font-weight:500}.ss-new button:focus-visible{outline:2px solid #f2f2f2;outline-offset:2px}
@@ -294,7 +297,7 @@ dialog.ss,dialog.ss:modal{position:fixed;inset:0;width:100vw;height:100vh;height
  function mount(o){
   O=o;const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   el=document.createElement('dialog');el.id=o.id||'siteStart';el.className='ss'+(o.linked?' linked':'');el.setAttribute('aria-label',o.label||'Main menu');
-  el.innerHTML='<div class="ss-in"><div class="ss-icon" aria-hidden="true">'+(o.icon||'')+'</div><h1 class="ss-title">'+o.title+'</h1>'+
+  el.innerHTML='<div class="ss-in"><div class="ss-icon" aria-hidden="true">'+(o.icon||'')+'</div><h1 class="ss-title">'+o.title+'</h1>'+(o.tagline?'<p class="ss-tag">'+esc(o.tagline)+'</p>':'')+
    '<nav class="ss-list" aria-label="Start">'+o.items.map((it,i)=>'<button type="button" class="ss-b'+(i?'':' first')+'" data-ss="'+esc(it.id)+'">'+esc(it.label)+'</button>').join('')+'</nav></div>'+
    '<div class="ss-load" role="status" aria-live="polite"><span>Loading</span><i><b></b></i></div>';
   // the script runs right after <body>: the screen goes in first, so it is painted before anything else on the page
@@ -369,7 +372,7 @@ dialog.ss,dialog.ss:modal{position:fixed;inset:0;width:100vw;height:100vh;height
 })();
 
 // the start menu: painted first (startmenu.js); a link to a line, a study or the daily challenge goes straight there
-SITE_START.mount({id:'siteStart',label:'Chess Atlas',title:'Chess Atlas',icon:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#c97f10"/><g stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M7 16c6 0 6-8 12-8M7 16c6 0 6 8 12 8M7 16h12"/></g><g fill="#fff"><circle cx="7" cy="16" r="2.6"/><circle cx="21" cy="8" r="2.3"/><circle cx="21" cy="16" r="2.3"/><circle cx="21" cy="24" r="2.3"/></g></svg>',
+SITE_START.mount({id:'siteStart',label:'Chess Atlas',title:'Chess Atlas',tagline:'Every named chess opening as one tree, grown with the moves masters play',icon:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#c97f10"/><g stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M7 16c6 0 6-8 12-8M7 16c6 0 6 8 12 8M7 16h12"/></g><g fill="#fff"><circle cx="7" cy="16" r="2.6"/><circle cx="21" cy="8" r="2.3"/><circle cx="21" cy="16" r="2.3"/><circle cx="21" cy="24" r="2.3"/></g></svg>',
  linked:location.hash.length>1||/[?&]my-(openings|studies)(&|=|$)/.test(location.search)||/[?&]state=/.test(location.search),   // state=: back from signing in with Lichess (lichess.js)
  items:[{id:'explore',label:'Explore the tree'},{id:'search',label:'Search an opening'},{id:'daily',label:'Daily challenge'},{id:'quiz',label:'Name that opening'},
   {id:'mine',label:'Your games on the map'},{id:'rep',label:'My studies'},{id:'random',label:'Random line'}],
@@ -488,8 +491,8 @@ SITE_START.mount({id:'siteStart',label:'Chess Atlas',title:'Chess Atlas',icon:'<
 </div></dialog>
 <dialog id="unfoldDlg" aria-labelledby="ufTitle"><div class="dlg">
  <button type="button" class="x" data-close aria-label="Close">&times;</button>
- <h2 id="ufTitle">Unfold all</h2><p class="small">Which tree do you want to open up?</p>
- <div class="uf-c"><button type="button" data-uf="named"><b>Named lines only</b><span id="ufNamed"></span></button><button type="button" data-uf="all"><b>Every move</b><span id="ufAll"></span></button></div>
+ <h2 id="ufTitle">Unfold all</h2><p class="small">How do you want to open it up?</p>
+ <div class="uf-c"><button type="button" data-uf="named"><b>Named lines only</b><span id="ufNamed"></span></button><button type="button" data-uf="main"><b>Main line from here</b><span id="ufMain"></span></button><button type="button" data-uf="web"><b>3D move web</b><span id="ufWeb"></span></button></div>
 </div></dialog>
 <dialog id="daily"><div class="dlg">
  <button type="button" class="x" data-close aria-label="Close">&times;</button>
@@ -539,7 +542,7 @@ SITE_START.mount({id:'siteStart',label:'Chess Atlas',title:'Chess Atlas',icon:'<
  <div class="qz-fb" id="qzFb" role="status"></div><div id="qzMoves"></div>
  <div class="qz-act"><button type="button" class="pbtn" id="qzShow" hidden>Show in the atlas</button><button type="button" class="pbtn" id="qzNext" hidden>Next position <kbd>N</kbd></button></div>
 </div></dialog>
-<script defer src="ChessAtlas.data.67834d3b44.js"></script><script defer src="ChessAtlas.app.8ee01372d2.js"></script>
+<script defer src="ChessAtlas.data.9f91a94049.js"></script><script defer src="ChessAtlas.app.130fe07ee5.js"></script>
 
 
 
