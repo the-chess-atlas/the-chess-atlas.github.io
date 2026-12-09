@@ -98,12 +98,15 @@ body.lv #live{display:flex}body.lv #lvShow{display:none}
 .note{color:var(--muted);font-size:13px;margin:12px 0 0}.note b{font-family:ui-monospace,Consolas,monospace;color:var(--text)}
 /* where your line left the master games (its mark in the tree is the same colour) */.note.left{color:var(--text);border-left:3px solid var(--own);padding:2px 0 2px 9px;line-height:1.5}.note.left b.t{font-family:inherit}.note.left .lk{border:0;background:none;padding:0;color:var(--own);cursor:pointer;font:600 13px ui-monospace,Consolas,monospace}.note.left .lk:hover{text-decoration:underline}
 /* a move's story: the panel's main reading, so in the text colour and spaced for reading */#pStory .note{color:var(--text);font-size:13.5px;line-height:1.55;margin:6px 0 0}#pStory h3{margin-top:18px}#pStory details.same{margin:18px 0 0;border-top:1px solid var(--line,rgba(127,127,127,.25));padding-top:4px}#pStory details.same>summary{cursor:pointer;color:var(--muted);font-size:12.5px;padding:8px 0;min-height:24px}#pStory details.same>summary:hover{color:var(--text)}#pStory h3 .mv{text-transform:none;letter-spacing:0;font-family:ui-monospace,Consolas,monospace;color:var(--text)}#pStory strong{font-weight:650;color:var(--text)}#pStory .src{color:var(--muted);font-size:11.5px;line-height:1.5;margin:16px 0 0}
-#pKids ul,#pTrans ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-#pKids li,#pTrans li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line)}
+#pKids ul,#pTrans ul,#pGames ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+#pKids li,#pTrans li,#pGames li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line)}
 #pKids li button,#pTrans li button{border:0;background:none;text-align:left;padding:6px 0;cursor:pointer;display:flex;flex-direction:column}
 #pKids li button:hover,#pTrans li button:hover{color:var(--accent)}
 #pKids i,#pTrans i{font-style:normal;color:var(--muted);font-size:12px}#pTrans b{font:600 12px ui-monospace,Consolas,monospace}
-#pKids small{color:var(--muted);padding-top:7px}
+#pKids small,#pGames small{color:var(--muted);padding-top:7px}
+#pGames a{color:inherit;text-decoration:none;padding:6px 0;display:flex;flex-direction:column;min-width:0}#pGames a:hover b{color:var(--accent)}
+#pGames b{font-weight:600}#pGames span{font-size:13px}#pGames i{font-style:normal;color:var(--muted);font-size:12px}
+#pGames .src{color:var(--muted);font-size:11.5px;margin:6px 0 0}
 #quote{position:fixed;left:0;top:0;max-width:300px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;box-shadow:var(--shadow);padding:9px 13px;pointer-events:none;opacity:0;transition:opacity .15s;z-index:8}#quote.on{opacity:1}#quoteT{font:italic 14px/1.4 Georgia,'Times New Roman',serif;color:var(--text)}#quoteW{font:600 11px system-ui;color:var(--muted);margin-top:5px;text-align:right}
 #peek{position:fixed;left:0;top:0;width:214px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:8px;pointer-events:none;opacity:0;transition:opacity .12s;z-index:7}
 #peek.on{opacity:1}#peekB{width:100%;aspect-ratio:1;border-radius:6px;display:block}
@@ -236,7 +239,7 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
 .mn-w{color:var(--ok)}.mn-l{color:var(--no)}.mn-d{color:var(--muted)}
 </style>
 <link rel="manifest" href="manifest.dc8d785920.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="build" content="d623a53a78">
+<meta name="build" content="2f5a93ddf9">
 </head>
 <body>
 <script>/* The start menu (owner request 2026-12-07, replacing the film): a pitch-black full screen with the site's icon, its
@@ -409,7 +412,7 @@ SITE_START.mount({id:'siteStart',label:'Chess Atlas',title:'Chess Atlas',icon:'<
  <button type="button" id="pClose" aria-label="Close">&times;</button>
  <div id="crumbs"></div><h2 id="pTitle"></h2><div id="pMeta"></div><div id="pQuote" hidden><span></span><small></small></div>
  <div class="pact"><button type="button" class="pbtn" id="pFold">Fold branch</button><button type="button" class="pbtn" id="pSwap">Show in move tree</button><button type="button" class="pbtn" id="pCopy">Copy moves</button><button type="button" class="pbtn" id="pRep" data-rep-add>Add to folder</button><a class="pbtn" id="pTsc" target="_blank" rel="noopener" title="Play and analyse this line with Future Sight on TimeSkipChess (opens a new tab)">Open in TimeSkipChess</a><button type="button" class="pbtn" id="pPoster">Save as poster</button></div>
- <div id="pMine"></div><div id="pMoves"></div><div id="pPuz"></div><div id="pTail"></div><div id="pTrans"></div><div id="pKids"></div>
+ <div id="pMine"></div><div id="pMoves"></div><div id="pPuz"></div><div id="pTail"></div><div id="pTrans"></div><div id="pKids"></div><div id="pGames"></div>
 </aside>
 <div id="quote" aria-hidden="true"><div id="quoteT"></div><div id="quoteW"></div></div>
 <div id="peek" aria-hidden="true"><canvas id="peekB" width="400" height="400"></canvas><div id="peekT"></div><div id="peekM"></div><div id="peekC"></div></div>
@@ -536,7 +539,7 @@ SITE_START.mount({id:'siteStart',label:'Chess Atlas',title:'Chess Atlas',icon:'<
  <div class="qz-fb" id="qzFb" role="status"></div><div id="qzMoves"></div>
  <div class="qz-act"><button type="button" class="pbtn" id="qzShow" hidden>Show in the atlas</button><button type="button" class="pbtn" id="qzNext" hidden>Next position <kbd>N</kbd></button></div>
 </div></dialog>
-<script defer src="ChessAtlas.data.5a5cdcd1a6.js"></script><script defer src="ChessAtlas.app.bf0dc872f5.js"></script>
+<script defer src="ChessAtlas.data.67834d3b44.js"></script><script defer src="ChessAtlas.app.8ee01372d2.js"></script>
 
 
 
