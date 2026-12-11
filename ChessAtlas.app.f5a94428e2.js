@@ -650,7 +650,7 @@ window.TSC_PIECESETS={"marble":{"bK":"data:image/webp;base64,UklGRnwiAABXRUJQVlA
 /* Board and pieces: one look for every board on the site, picked once and kept on this device. Shared by TimeSkipChess and
    Chess Atlas (the Atlas copies this file, like gicons.js). The board and the pieces are chosen apart, so any set goes on
    any board. Boards: Tan (the tournament board, the default), Blue marble (made here, in this browser), Cream & slate (from
-   CasualHero's piece sheets), Crimson (crimson and charcoal squares ruled in gold lines, made here). Pieces: Staunton (the site's own, the default), Classic (cburnett, by Colin M.L. Burnett,
+   CasualHero's piece sheets), Crimson (crimson and charcoal squares ruled in gold lines, made here). Pieces: Staunton (the site's own), Classic (cburnett, by Colin M.L. Burnett,
    GPL-2.0+ / CC BY-SA 3.0), Icy (Classic in frosted blue and slate), Gold marble and Ruby (made by CasualHero, piecesets.js).
    The old looks (tournament, classic, marble, goldmarble, ruby) still name a board and a set together.
    A site hands over its live piece map with bind(map): the map's entries are swapped in place, so every place that reads
@@ -663,7 +663,7 @@ window.TSC_SKIN=(function(){
   {id:'blue',name:'Blue marble',note:'Made in your browser',l:'#dfe8ee',d:'#7f9db6',marble:true},
   {id:'slate',name:'Cream & slate',note:'Made for the new sets',l:'#ead3a9',d:'#55514b'},
   {id:'crimson',name:'Crimson',note:'Ruled in gold',l:'#d2314d',d:'#303030',grid:'#efe380'}];
- const PIECES=[
+ const PIECES=[   // Classic is the first visit's set (saved='classic' below)
   {id:'own',name:'Staunton',note:'The site’s own'},
   {id:'classic',name:'Classic',note:'Flat and crisp'},
   {id:'frost',name:'Icy',note:'Frosted blue'},
@@ -739,9 +739,29 @@ window.TSC_SKIN=(function(){
     for(const b of BOARDS)tile(B,'board',b,b.id,cur.pieces);for(const p of PIECES)tile(P,'pieces',p,cur.board,p.id);}
    fill();d.showModal();d.querySelector('#skinT').focus();}
  };
- let saved='tournament';try{saved=localStorage.getItem(KEY)||saved;}catch(e){}
+ // Classic became the default on 2026-12-10: a Staunton look kept from before then is moved to Classic once (a choice made
+ // after that, Staunton included, stays)
+ let saved='classic';try{saved=localStorage.getItem(KEY)||saved;if(!localStorage.getItem(KEY+'_v2')){if(saved==='tournament')saved='classic';localStorage.setItem(KEY,saved);localStorage.setItem(KEY+'_v2','1');}}catch(e){}
  apply(saved);
  return S;})();
+
+/* Quiet: tools stay out of sight until you reach for them. An area marked .quiet hides its parts marked .qz; pointing at the
+   area, focusing anything in it (Tab) or, on a touch screen, tapping it shows them. A page with its own rules for what
+   shows marks the area [data-wake] instead: a tap still gives it .awake. On a touch screen the hidden parts
+   take no taps, so a first tap never presses an unseen button; a tap elsewhere hides them again. Shared by both sites. */
+(function(){
+ const st=document.createElement('style');
+ st.textContent='.quiet .qz{opacity:0;transition:opacity .16s ease}'+
+  '@media(hover:hover){.quiet:hover .qz{opacity:1}}'+
+  '.quiet:focus-within .qz,.quiet.awake .qz,.qz:focus-within{opacity:1}'+
+  '@media(hover:none){.quiet:not(.awake):not(:focus-within) .qz{pointer-events:none}}'+
+  '@media(prefers-reduced-motion:reduce){.quiet .qz{transition:none}}';
+ document.head.appendChild(st);
+ document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const t=e.target;if(t.closest&&t.closest('.hd-more'))return;   // a menu button opens its area on its own click: waking it here would move buttons under the finger before the tap lands
+  document.querySelectorAll('.quiet.awake,[data-wake].awake').forEach(q=>{if(!q.contains(t))q.classList.remove('awake');});
+  for(let q=t.closest&&t.closest('.quiet,[data-wake]');q;q=q.parentElement&&q.parentElement.closest('.quiet,[data-wake]'))q.classList.add('awake');},true);
+})();
+
 
 ;
 /* Move-grade icons in the classic game-review style: a white symbol on a coloured circle. Drawn as our own vector
@@ -3297,6 +3317,7 @@ function layout(t){const xs=[0];for(let d=1;d<64;d++)xs[d]=xs[d-1]+(t.colw[d]||t
 const cv=$('map'),ctx=cv.getContext('2d');let W=0,H=0,DPR=1;
 const panelOn=()=>$('panel').classList.contains('on')&&W>900;
 const viewW=()=>W-(panelOn()?390:0);
+const boardRoomW=()=>W-(W>900?390:0);   // the board's size leaves room for the panel whether it is open or not, so opening or closing it never resizes the board under the pointer
 function resize(){const r=cv.getBoundingClientRect();DPR=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);miniDirty=true;draw();}
 
 // ---- motion: the camera glides, branches slide open from their parent ----
@@ -3522,14 +3543,17 @@ function posAfter(uci,k){const p=Chess.Pos.fromFEN(Chess.START);let last=null;fo
 /* fills: [[square,'brilliant'|...]] squares to colour under the pieces (TSC_GI.SQ, shared with TimeSkipChess). A checkmate
    gives the mated king's square the Brilliant treatment in red, with # on the loser and a crown on the winner;
    a draw (stalemate, repetition...) greys both kings' squares, with ½ on each. */
-function drawPos(c,uci,k,coords,fills){const x=c.getContext('2d'),S=c.width/8,{p,last}=posAfter(uci,k);
+function drawPos(c,uci,k,coords,fills,flip){const x=c.getContext('2d'),S=c.width/8,{p,last}=posAfter(uci,k);
+ // flip: Black at the bottom. X and Y turn a file and a row counted from the top (as White sees it) into the drawn place
+ const X=f=>flip?7-f:f,Y=r=>flip?7-r:r,fsq=s=>flip?'abcdefgh'[7-(s.charCodeAt(0)-97)]+(9-+s[1]):s,sqFill=(s,col)=>{x.fillStyle=col;x.fillRect(X(s.charCodeAt(0)-97)*S,Y(8-+s[1])*S,S,S);};
  const L=SKIN.l,D=SKIN.d;SKIN.paint(x,0,0,c.width);
- if(last)for(const s of [last.slice(0,2),last.slice(2,4)]){const f=s.charCodeAt(0)-97,r=8-+s[1];x.fillStyle='rgba(246,246,105,.55)';x.fillRect(f*S,r*S,S,S);}
+ if(last)for(const s of [last.slice(0,2),last.slice(2,4)])sqFill(s,'rgba(246,246,105,.55)');
  const st=Chess.status(p),mate=st.over&&st.type==='mate',draw=st.over&&!mate,KS=sq=>'abcdefgh'[sq&7]+((sq>>4)+1),loser=mate?KS(p.ksq[p.side>0?0:1]):null,kings=[KS(p.ksq[0]),KS(p.ksq[1])];
- for(const [s,g] of [...(fills||[]),...(mate?[[loser,'mated']]:[]),...(draw?kings.map(k=>[k,'draw']):[])]){const col=TSC_GI.SQ&&TSC_GI.SQ[g];if(!col)continue;const f=s.charCodeAt(0)-97,r=8-+s[1];x.fillStyle=col;x.fillRect(f*S,r*S,S,S);}
- for(let sq=0;sq<128;sq++){if(sq&0x88)continue;const v=p.b[sq];if(!v)continue;const im=BIMG[(v>0?'w':'b')+' PNBRQK'[Math.abs(v)]];if(im&&im.complete)x.drawImage(im,(sq&7)*S,(7-(sq>>4))*S,S,S);}
- if(mate){badge(x,S,loser,'mated',false,false);badge(x,S,KS(p.ksq[p.side>0?1:0]),'win',false,false);}if(draw)for(const k of kings)badge(x,S,k,'draw',false,false);
- if(coords){x.font='600 '+Math.round(S*.2)+'px '+FF;x.textBaseline='alphabetic';for(let i=0;i<8;i++){x.fillStyle=i%2?L:D;x.fillText(String(8-i),3,i*S+S*.24);x.fillStyle=i%2?D:L;x.fillText('abcdefgh'[i],i*S+S-S*.2,8*S-4);}}
+ // a fill is a square and a grade (its square colour) or a colour of its own
+ for(const [s,g] of [...(fills||[]),...(mate?[[loser,'mated']]:[]),...(draw?kings.map(k=>[k,'draw']):[])]){const col=TSC_GI.SQ&&TSC_GI.SQ[g]||(/^(#|rgba?\()/.test(g)?g:null);if(col)sqFill(s,col);}
+ for(let sq=0;sq<128;sq++){if(sq&0x88)continue;const v=p.b[sq];if(!v)continue;const im=BIMG[(v>0?'w':'b')+' PNBRQK'[Math.abs(v)]];if(im&&im.complete)x.drawImage(im,X(sq&7)*S,Y(7-(sq>>4))*S,S,S);}
+ if(mate){badge(x,S,fsq(loser),'mated',false,false);badge(x,S,fsq(KS(p.ksq[p.side>0?1:0])),'win',false,false);}if(draw)for(const k of kings)badge(x,S,fsq(k),'draw',false,false);
+ if(coords){x.font='600 '+Math.round(S*.2)+'px '+FF;x.textBaseline='alphabetic';for(let i=0;i<8;i++){x.fillStyle=i%2?L:D;x.fillText(String(flip?i+1:8-i),3,i*S+S*.24);x.fillStyle=i%2?D:L;x.fillText((flip?'hgfedcba':'abcdefgh')[i],i*S+S-S*.2,8*S-4);}}
  return p;}
 
 // ---- hover card: hold the pointer on a name to see its position ----
@@ -3559,7 +3583,8 @@ function posSan(u){const p=Chess.Pos.fromFEN(Chess.START),o=[];for(const x of u)
 
 // ================= inspect panel =================
 let BL=null,BK=0;
-function select(n,keep){if(n&&n.join){livePlay(n.u);return;}if(n&&n.alt&&n.choJ!=null){BK=n.choJ;livePlay(n.u);return;}/* Stockfish's other choice: played from where it branches */const was0=tr.sel;tr.sel=n;EXIT=exitOf(n);draw();const p=$('panel');if(!n){p.classList.remove('on');setHash(null);miniDirty=true;return;}const was=p.classList.contains('on');p.classList.add('on');if(!was)miniDirty=true;
+function select(n,keep){if(n&&n.join){livePlay(n.u);return;}if(n&&n.alt&&n.choJ!=null){BK=n.choJ;livePlay(n.u);return;}/* Stockfish's other choice: played from where it branches */const was0=tr.sel;tr.sel=n;EXIT=exitOf(n);draw();const p=$('panel');if(!n){p.classList.remove('on');setHash(null);miniDirty=true;return;}const was=p.classList.contains('on');if(keep&&!was&&STACK()){setHash(n);return;}   // a phone, board on top: moves on the board leave the panel closed, so the tree keeps the room under the board; a tap on a name opens it
+ p.classList.add('on');if(!was)miniDirty=true;
  const crumbs=[];for(let m=n;m;m=m.parent)crumbs.unshift(m);
  // a long path: the start, the last name on it and the last two moves (one line); … shows the rest
  const cn=crumbs.length,an=namedAbove(n),C=$('crumbs');if(n!==was0)C.classList.remove('all');
@@ -3709,7 +3734,19 @@ function boardGrades(c){const x=c.getContext('2d'),S=c.width/8,out=[];
   x.globalAlpha=mine?1:.8;badge(x,S,to,G.g,clash,false);if(G.l)badge(x,S,to,G.l,clash,true);x.globalAlpha=1;out.push([j,G]);}
  return out;}
 function gradeText(j,G){const san=posSan(BL.slice(0,j+1))[j];return numbered([san],j)+' '+GB[G.g]+(G.l?' (Lichess: '+GB[G.l]+', prefers '+G.ls+')':'');}
-function drawBoard(){sfSync();choSync();joinSync();setTimeout(sfPredict);const c=$('board');if(!BL){c.getContext('2d').clearRect(0,0,c.width,c.height);return;}drawPos(c,BL,BK,true,[BK-2,BK-1].map(j=>[j,gradeAt(j)]).filter(([j,G])=>G&&G.g==='brilliant').map(([j])=>[BL[j].slice(2,4),'brilliant']));tailMark();
+/* Move sounds, the same soft tones as TimeSkipChess: a move, a capture lower, a check higher, a finished game a chord.
+   One step on or back along the board's line plays the move stepped over; a jump (a new line, Start, End) is quiet. */
+const SND={on:store.get('atlas_sound',true),ac:null,at:null};
+function tone(freqs,dur){if(!SND.on)return;try{const ac=SND.ac||(SND.ac=new (window.AudioContext||window.webkitAudioContext)());let t=ac.currentTime;
+ for(const f of freqs){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur);t+=dur*.9;}}catch(e){}}
+function moveSound(){const was=SND.at,now=BL?{u:BL.slice(0,BK).join(' '),k:BK}:null;SND.at=now;if(!was||!now||Math.abs(now.k-was.k)!==1)return;
+ const long=now.k>was.k?now:was;if(!long.u.startsWith(now.k>was.k?was.u:now.u))return;   // one step along the same line
+ const line=long.u.split(' '),u=line[line.length-1],{p}=posAfter(line,line.length-1),m=Chess.findMove(p,u);if(!m)return;   // the move stepped over, from the longer of the two places (the board's line may have changed)
+ const cap=!!p.b[(m>>7)&127]||(Math.abs(p.b[m&127])===1&&(u[0]!==u[2]));
+ p.make(m);const st=Chess.status(p);if(now.k>was.k&&st.over)tone([523,659,784,1047],.12);else if(now.k>was.k&&p.inCheck())tone([880,1175],.07);else tone([cap?220:440],.06);}
+function soundShow(){$('lvSnd').setAttribute('aria-pressed',String(SND.on));$('lvSnd').title=SND.on?'Move sounds: on (click to mute)':'Move sounds: off (click to turn on)';}
+$('lvSnd').onclick=()=>{SND.on=!SND.on;store.set('atlas_sound',SND.on);soundShow();tone([660],.06);};soundShow();
+function drawBoard(){moveSound();sfSync();choSync();joinSync();setTimeout(sfPredict);const c=$('board');if(!BL){c.getContext('2d').clearRect(0,0,c.width,c.height);return;}drawPos(c,BL,BK,true,[BK-2,BK-1].map(j=>[j,gradeAt(j)]).filter(([j,G])=>G&&G.g==='brilliant').map(([j])=>[BL[j].slice(2,4),'brilliant']));tailMark();
  liveOverlay(c);const gs=boardGrades(c);liveInfo();$('bGrades').innerHTML=gs.slice().reverse().map(([j,G],n)=>'<span'+(n?' class="prev"':'')+'>'+TSC_GI.svg(G.g)+esc(gradeText(j,G))+'</span>').join('');
  const san=posSan(BL);$('bStep').textContent=BK?numbered(san.slice(BK-1,BK),BK-1):'Start';$('bPrev').disabled=$('bStart').disabled=BK<=0;$('bNext').disabled=$('bEnd').disabled=BK>=BL.length;
  $('pTsc').href='https://timeskipchess.github.io/#line='+(BK?BL.slice(0,BK):BL).join('.');}   // the line up to the move shown (all of it at the start)
@@ -3745,7 +3782,11 @@ const liveH=()=>LVEL.offsetHeight||520,LVUL=()=>$('lvNext').querySelector('ul');
 // a narrow phone has no room for the board beside the tree: the board sits on top, the tree gets the full width under it
 const STACK=()=>innerWidth<=600&&liveShown();
 function stackBox(){const c=cv.getBoundingClientRect(),b=LVEL.getBoundingClientRect(),pn=$('panel'),bot=(pn.classList.contains('on')?innerHeight-14-pn.offsetHeight:innerHeight)-c.top-8;return {y0:b.bottom-c.top+10,y1:Math.max(b.bottom-c.top+60,bot)};}
-const liveK=()=>Math.max(0.55,Math.min(1.25,(H*0.44)/LVW0,(viewW()*0.28)/LVW0));
+const liveK=()=>STACK()?stackK():Math.max(0.55,Math.min(1.25,(H*0.44)/LVW0,(boardRoomW()*0.28)/LVW0));
+// a phone, board on top: as wide as the screen allows, as long as the tree keeps a strip under it and the panel its sheet
+const STACK_TREE=96,STACK_SHEET=.26;
+function stackTop(){const c=cv.getBoundingClientRect(),ss=$('siteStats'),sr=ss&&ss.offsetWidth?ss.getBoundingClientRect():null;return Math.max(c.top,document.querySelector('header').getBoundingClientRect().bottom,sr?sr.bottom:0)+8;}
+function stackK(){const h=LVEL.offsetHeight||520,room=innerHeight-stackTop()-innerHeight*STACK_SHEET-STACK_TREE;return Math.max(.55,Math.min((innerWidth-2*LVX)/LVW0,room/h));}
 /* The board is twice its old size unless you drag its corner to another size (kept on this device). It never grows past
    what fits: under the header with a few moves of its list showing, and no wider than 60% of the view. Text keeps its
    size; only the board grows. The canvas gets the pixels for the size on screen, so a big board stays sharp. */
@@ -3754,13 +3795,13 @@ function liveBot(bx,bw){const mini=$('miniWrap'),mr=mini.offsetWidth&&!mini.clas
  pn=$('panel'),pt=W<=900&&pn.classList.contains('on')?innerHeight-14-pn.offsetHeight:innerHeight;
  return Math.min(mr&&bx<mr.right+8?mr.top:innerHeight,hr&&bx<hr.right&&bx+bw>hr.left?hr.top:innerHeight,pt)-10;}
 let LVSK='';   // what the size was worked out for: the window, your drag and the room below it; never what the text under it says
-function liveSize(){const bd=$('board'),k=liveK(),pad=LVW-bd.clientWidth,key=[innerWidth,innerHeight,viewW(),LVU,STACK(),liveBot(LVX,(LVU||2*LVW0)*k)].join();let w=LVW;
+function liveSize(){const bd=$('board'),k=liveK(),pad=LVW-bd.clientWidth,key=[innerWidth,innerHeight,boardRoomW(),LVU,STACK(),liveBot(LVX,(LVU||2*LVW0)*k)].join();let w=LVW;
  if(key!==LVSK){LVSK=key;w=LVW0;}else if(bd.width>=640)return;
  // room kept under the board for its text whatever it says: three lines of status, two of grades (the move list folds away when there is no room for it)
  if(!STACK()){const fixed0=liveH()-$('lvNext').offsetHeight-bd.clientWidth-$('lvStatus').offsetHeight-$('bGrades').offsetHeight+64+40,ss=$('siteStats'),
    top=Math.max(document.querySelector('header').getBoundingClientRect().bottom,ss&&ss.offsetWidth?ss.getBoundingClientRect().bottom:0)+10,
    want=LVU||2*(LVW0-pad)+pad,fits=x=>(liveBot(LVX,x*k)-top)/k-fixed0+pad;   // the widest panel whose board still fits above what is below it
-  let wmax=Math.min(fits(want),viewW()*0.6/k);if(wmax<want)wmax=Math.min(wmax,fits(wmax));
+  let wmax=Math.min(fits(want),boardRoomW()*0.6/k);if(wmax<want)wmax=Math.min(wmax,fits(wmax));
   w=Math.round(Math.max(LVW0,Math.min(wmax,want)));}
  if(w!==LVW){LVW=w;LVEL.style.width=w+'px';}
  // measured, not trusted: if the panel at this width still reaches past the room below (text wraps differently when wider), take the overhang off
@@ -3770,8 +3811,8 @@ function liveSize(){const bd=$('board'),k=liveK(),pad=LVW-bd.clientWidth,key=[in
  const px=Math.max(640,Math.ceil(bd.clientWidth*k*(window.devicePixelRatio||1)/8)*8);if(bd.width!==px){bd.width=bd.height=px;drawBoard();}}
 function liveGap(sc){const r=tr.root,L=lab(r,sc==null?V.s:sc);ctx.font=L.font;return (L.show?ctx.measureText(r.name).width:0)+36;}
 function placeLive(){const back=$('lvBack');if(!liveShown()){back.hidden=true;return;}liveSize();const r=tr.root,c=cv.getBoundingClientRect(),k=liveK(),bw=LVW*k;
- if(STACK()){const ss=$('siteStats'),sr=ss&&ss.offsetWidth?ss.getBoundingClientRect():null,top=Math.max(c.top,document.querySelector('header').getBoundingClientRect().bottom,sr?sr.bottom:0)+8;
-  LVEL.style.transform='translate(14px,'+top+'px) scale('+k+')';back.hidden=true;return;}
+ if(STACK()){const top=stackTop();
+  LVEL.style.transform='translate('+Math.max(LVX,(innerWidth-bw)/2)+'px,'+top+'px) scale('+k+')';back.hidden=true;return;}
  const sx=Math.max(LVX-c.left,r.dx*V.s+V.x-liveGap()-bw);   // left of the root: it moves with the tree when you pan, and waits at the edge once the root is off to the left
  const ss=$('siteStats'),sr=ss&&ss.offsetWidth?ss.getBoundingClientRect():null,top=Math.max(c.top,document.querySelector('header').getBoundingClientRect().bottom,sr&&sr.right>c.left+sx?sr.bottom:0)+10,bx=c.left+sx,bot=liveBot(bx,bw);
  // the board itself is placed (it must not jump when the move list under it changes length); the list fills what is left
@@ -3789,7 +3830,10 @@ $('lvBack').onclick=()=>liveCam(tr.sel||tr.root);
  const end=()=>{if(!d)return;d=null;LVEL.classList.remove('sizing');LVU=LVW;store.set(LVWK,LVU);liveCam(tr.sel||tr.root);};
  h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
  h.addEventListener('dblclick',()=>{LVU=null;store.set(LVWK,null);placeLive();liveCam(tr.sel||tr.root);});}
-// the wheel over the board zooms the map, as anywhere else in the tree
+// the wheel over the board itself steps through the moves (down = on, up = back), as on TimeSkipChess; Ctrl + wheel
+// there, and the wheel anywhere else on the panel, zooms the map, as anywhere else in the tree
+let wheelStepT=0;const WHEEL_STEP_MS=90;
+$('board').addEventListener('wheel',e=>{if(e.ctrlKey||!BL)return;e.preventDefault();e.stopPropagation();const now=performance.now();if(now-wheelStepT<WHEEL_STEP_MS)return;wheelStepT=now;stepBoard(e.deltaY>0?1:-1);},{passive:false});
 LVEL.addEventListener('wheel',e=>{const ul=LVUL();if(ul&&ul.contains(e.target)&&ul.scrollHeight>ul.clientHeight+1)return;e.preventDefault();const t=tr.sel&&tr.vis.includes(tr.sel)?tr.sel:null;   // a zoom here is around the move you are on (when it is not folded away), and it stays in view (the board is not the tree)
  if(t&&wheelZoom(e)){peek(null);hint(false);zoomAt(wheelF(e),t.x*V.s+V.x,t.y*V.s+V.y);camKeep(t,true);}else cv.dispatchEvent(new WheelEvent('wheel',e));},{passive:false});
 $('lvHide').onclick=()=>liveSet(false);$('lvShow').onclick=()=>liveSet(true);
@@ -3850,10 +3894,11 @@ let OWNT=0;
    when you leave the line; play your own move on it and the moves up to there become yours. */
 let SF=null;
 function sfSync(){const want=TB&&BL?BL.join(' '):'';if((SF?SF.key:'')===want)return;
- if(SF)for(const n of SF.nodes.slice().reverse())if(n.sf&&n.parent&&n.parent.allKids.includes(n))detach(n);SF=null;
+ const grew=SF&&want.startsWith(SF.key+' ')&&SF.nodes.length?SF.nodes:null;   // the line only ran on: keep its moves, grow the new ones
+ if(SF&&!grew)for(const n of SF.nodes.slice().reverse())if(n.sf&&n.parent&&n.parent.allKids.includes(n))detach(n);SF=null;
  if(want){let at=placed(TB);const made=[],t=performance.now();
   for(let j=TB.length;at&&j<BL.length;j++){const had=kidOf(at,BL[j]);if(had){at=had;continue;}const c=ownMake(at,BL[j],'sf');if(!c)break;c.born=t+Math.min(made.length,40)*45;made.push(c);at=c;}
-  SF={key:want,nodes:made};OWNT=Math.max(OWNT,t+Math.min(made.length,40)*45+800);}
+  if(grew)made.unshift(...grew);SF={key:want,nodes:made};OWNT=Math.max(OWNT,t+Math.min(made.length,40)*45+800);}
  applyNamed();if(tr===TREES.m)relayout();}   // own branches still growing in until then: the frame loop keeps drawing
 // take your move and everything you played after it out of the tree
 // take a move made here (yours or Stockfish's) and all below it out of the tree
@@ -3902,7 +3947,8 @@ const SF_ORD=['best','2nd','3rd','4th','5th'];
 function sfTag(k){return 'Stockfish '+SF_ORD[(k.alt||k.rank||1)-1]+' · '+evalTxt(k.ev);}
 function evalTxt(x){return x.mate!=null?'#'+(x.mate<0?'−':'')+Math.abs(x.mate):(x.cp<0?'−':'+')+Math.abs(x.cp/100).toFixed(1);}
 // where the board stands at the end of what anyone knows, Stockfish shows the way on: its stored line where a named line ends, else one worked out here
-function sfPredict(){if(!BL||!BK||TB||BL.length!==BK||!liveShown())return;const P=placeOf(BL,BK);
+function sfPredict(){if(TB&&BL&&BK===BL.length&&BK>TB.length&&liveShown())return sfOn();
+ if(!BL||!BK||TB||BL.length!==BK||!liveShown())return;const P=placeOf(BL,BK);
  if(P.out!=null||liveKids().length||Chess.status(posAfter(BL,BK).p).over)return;
  if(BL.join(' ')===SFL.skip)return;
  if(SFL.pickAt===BL.join(' '))return;
@@ -3910,6 +3956,11 @@ function sfPredict(){if(!BL||!BK||TB||BL.length!==BK||!liveShown())return;const 
  const line=BL.slice(),key=line.join(' ');if(SFL.wait===key)return;SFL.wait=key;SFL.fail=false;sfNudge();
  sfSearch(line).then(R=>{if(SFL.wait===key)SFL.wait=null;const r=R&&R.lines[0].pv;
    if(r&&r.length&&!TB&&BL.length===line.length&&BL.join(' ')===key&&!sfJoin(line,r[0])){TB=line;SFL.tb=line;BL=line.concat(r);drawBoard();follow(true);}else liveInfo();},
+  ()=>{if(SFL.wait===key)SFL.wait=null;SFL.fail=true;liveInfo();});
+ liveInfo();}
+// the end of Stockfish's dotted line is not the end: it works out more from the last position and the line runs on
+function sfOn(){const line=BL.slice(),key=line.join(' ');if(SFL.wait===key||Chess.status(posAfter(line,line.length).p).over)return;SFL.wait=key;SFL.fail=false;sfNudge();
+ sfSearch(line).then(R=>{if(SFL.wait===key)SFL.wait=null;const r=R&&R.lines[0].pv;if(r&&r.length&&TB&&BL.join(' ')===key){BL=line.concat(r);drawBoard();follow(true);}else liveInfo();},
   ()=>{if(SFL.wait===key)SFL.wait=null;SFL.fail=true;liveInfo();});
  liveInfo();}
 /* Stockfish's choices where the board stands. Past the known lines, the board's position gets Stockfish's top three:
@@ -3975,7 +4026,9 @@ function showLine(uci){let k=uci.length;while(k>0&&!mnodeAll(uci.slice(0,k)))k--
  if(mode!=='m')setMode('m');BL=uci.slice();BK=uci.length;TB=null;drawBoard();follow(true);
  if(k<uci.length)toast('Shown up to move '+k+'. The rest is past the tree, on the board.');return true;}
 if(typeof TSC_NEWMOVES!=='undefined'){TSC_NEWMOVES.onOpen=showLine;$('tNewMoves').onclick=()=>TSC_NEWMOVES.open();}
-function ownDrop(n){if(!n.own)return;const par=n.parent;detach(n);
+function ownDrop(n){if(!n.own)return;const par=n.parent,path=uciOf(n);detach(n);
+ // the board leaves it too: if its line goes through the move, it ends just before it (else ▶ would play it back in)
+ if(BL&&path.every((u,i)=>BL[i]===u)){BL=BL.slice(0,path.length-1);BK=Math.min(BK,BL.length);TB=null;}
  store.set(OWNK,[...OWN]);applyNamed();if(BL&&BK){const P=placeOf(BL,BK);if(P.out!=null)BK=Math.min(BK,P.out);}relayout();select(par);toast('Removed your move '+n.name+(n.allKids.length?' and what came after it':'')+'.');}
 const bc=$('board');
 function sqAt(e){const r=bc.getBoundingClientRect(),f=Math.floor((e.clientX-r.left)/r.width*8),rk=7-Math.floor((e.clientY-r.top)/r.height*8);return f<0||f>7||rk<0||rk>7?-1:rk*16+f;}
@@ -3987,7 +4040,9 @@ bc.addEventListener('pointerdown',e=>{if(e.button)return;const sq=sqAt(e);if(sq<
 bc.addEventListener('pointermove',e=>{const d=LV.drag;if(!d)return;if(!d.moved&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>5)d.moved=true;if(d.moved){d.cx=e.clientX;d.cy=e.clientY;drawBoard();}});
 function liveDrop(e){const d=LV.drag;LV.drag=null;if(!d)return;if(d.moved&&e.type!=='pointercancel'){const u=liveMove(livePos(),d.sq,sqAt(e));if(u){livePlay(u);return;}}drawBoard();}
 bc.addEventListener('pointerup',liveDrop);bc.addEventListener('pointercancel',liveDrop);
-$('lvNext').addEventListener('click',e=>{const b=e.target.closest('[data-lvu]');if(b)livePlay(b.dataset.lvu);});
+// a move in the list plays it; the × beside one of your own moves takes it (and what you played after it) out of the tree
+$('lvStatus').addEventListener('click',e=>{if(!e.target.closest('[data-lvrm]'))return;const P=placeOf(BL||[],BK);if(P.out==null&&P.n&&P.n.own){ownDrop(P.n);drawBoard();}});
+$('lvNext').addEventListener('click',e=>{const d=e.target.closest('[data-lvdel]');if(d){const n=liveKids().find(k=>k.own&&k.u===d.dataset.lvdel);if(n){ownDrop(n);drawBoard();}return;}const b=e.target.closest('[data-lvu]');if(b)livePlay(b.dataset.lvu);});
 // the named moves from the position on the board (none once it has left the named lines)
 function liveKids(){const P=placeOf(BL||[],BK);return P.out==null?(P.n.allKids||baseKids(P.n)).filter(k=>!k.join).sort((a,b)=>b.count-a.count||gamesOf(b)-gamesOf(a)):[];}
 /* Every known move from the board's position: the tree's own branches, and the moves that reach a named or master position
@@ -4019,7 +4074,7 @@ function joinSync(){const P=BL?placeOf(BL,BK):null,at=P&&P.out==null?P.n:null,ke
 function arrow(x,S,u,w,col){const c=s=>[(s.charCodeAt(0)-97+.5)*S,(8-+s[1]+.5)*S],[x0,y0]=c(u.slice(0,2)),[x1,y1]=c(u.slice(2,4)),a=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0)-S*.18,hl=Math.min(S*.42,L*.5),hw=w*2.4;
  x.save();x.translate(x0,y0);x.rotate(a);x.fillStyle=col;x.beginPath();x.moveTo(S*.12,-w/2);x.lineTo(L-hl,-w/2);x.lineTo(L-hl,-hw/2);x.lineTo(L,0);x.lineTo(L-hl,hw/2);x.lineTo(L-hl,w/2);x.lineTo(S*.12,w/2);x.closePath();x.fill();x.restore();}
 function liveOverlay(c){const x=c.getContext('2d'),S=c.width/8,p=livePos(),sqXY=sq=>[(sq&7)*S,(7-(sq>>4))*S];
- if(!LV.sel){const ks=liveNext().slice(0,6),W=k=>k.alt?(k.alt===1?1.2:.3):k.ext?k.ext.g:k.count||1,tot=ks.reduce((a,k)=>a+W(k),0),top=ks.reduce((a,k)=>a&&W(a)>=W(k)?a:k,null);
+ if(!LV.sel){const ks=liveNext().filter(k=>!k.own).slice(0,6),W=k=>k.alt?(k.alt===1?1.2:.3):k.ext?k.ext.g:k.count||1,tot=ks.reduce((a,k)=>a+W(k),0),top=ks.reduce((a,k)=>a&&W(a)>=W(k)?a:k,null);
   ks.slice().reverse().forEach((k,i)=>{const share=W(k)/tot;arrow(x,S,k.u,S*(.09+.13*Math.sqrt(share)),k===top?'rgba(232,150,30,.82)':'rgba(232,150,30,.5)');});}
  if(LV.sel!=null){const [sx,sy]=sqXY(LV.sel),d=LV.drag&&LV.drag.moved;
   if(d){SKIN.paintSq(x,LV.sel&7,7-(LV.sel>>4),sx,sy,S);}
@@ -4029,10 +4084,10 @@ function liveOverlay(c){const x=c.getContext('2d'),S=c.width/8,p=livePos(),sqXY=
   if(d){const r=bc.getBoundingClientRect(),v=p.b[LV.sel],im=BIMG[(v>0?'w':'b')+' PNBRQK'[Math.abs(v)]],k=c.width/r.width;if(im)x.drawImage(im,(LV.drag.cx-r.left)*k-S/2,(LV.drag.cy-r.top)*k-S/2,S,S);}}}
 function liveInfo(){const P=placeOf(BL||[],BK),n=P.n;let h;
  const named=m=>lineAt(m)?lineAt(m).eco+' · '+lineAt(m).name:null,inside=m=>{const a=namedAbove(m);return a?family(lineAt(a).name):null;};
- if(TB&&BK>TB.length)h='<b>Stockfish’s line</b>, move '+(BK-TB.length)+' of '+(BL.length-TB.length)+' after '+esc((placed(TB)&&named(placed(TB)))||numbered(posSan(TB).slice(-1),TB.length-1))+'. It is in the tree, dotted. Step on with ▶, or play your own move to branch off.';
+ if(TB&&BK>TB.length)h='<b>Stockfish’s line</b>, move '+(BK-TB.length)+' of '+(BL.length-TB.length)+' after '+esc((placed(TB)&&named(placed(TB)))||numbered(posSan(TB).slice(-1),TB.length-1))+'. It is in the tree, dotted. '+(BK<BL.length?'Step on with ▶, or play your own move to branch off.':SFL.wait===BL.join(' ')?'<span class="sfn">Stockfish is working out more…</span>':Chess.status(livePos()).over?'The game is over here.':SFL.fail?'Stockfish could not go on from here.':'Play your own move to branch off.');
  else if(P.out!=null)h='<b>Off the named lines</b> since '+esc(numbered(posSan(BL.slice(0,P.out+1)).slice(P.out),P.out))+'. The tree stays on the last named place'+(named(n)?', '+esc(named(n)):'')+'. Step back or play a named move to rejoin it.';
  else if(!BK)h='<b>Start position.</b> Play a move: the tree follows.';
- else if(n.own)h='<b>Your move</b>, past the known lines'+(inside(n)?', inside '+esc(inside(n)):'')+'. It has its own branch in the tree, kept on this device.'+(P.trans?' (By another move order.)':'');
+ else if(n.own)h='<b>Your move</b>, past the known lines'+(inside(n)?', inside '+esc(inside(n)):'')+'. It has its own branch in the tree, kept on this device.'+(P.trans?' (By another move order.)':'')+' <button type="button" class="lvrm" data-lvrm="1">Remove it'+(n.kids.length?' and what follows':'')+'</button>';
  else if(n.ext)h='<b>Past the named lines</b>'+(inside(n)?', inside '+esc(inside(n)):'')+'. Masters reached this in <b>'+n.ext.g.toLocaleString()+'</b> games: '+wdl(n.ext)+'.'+(P.trans?' (By another move order.)':'');
  else h=(named(n)?'<b>'+esc(named(n))+'</b>'+(mstat(n)?' · '+mstat(n).g.toLocaleString()+' master games':''):'On the way to <b>'+n.count.toLocaleString()+'</b> named line'+(n.count>1?'s':'')+(inside(n)?', inside '+esc(inside(n)):''))+'.'+(P.trans?' Reached by another move order: the tree shows it as '+esc(numbered(sanOf(n)))+'.':'');
  const ks=liveNext(),joins=joinName;
@@ -4040,7 +4095,7 @@ function liveInfo(){const P=placeOf(BL||[],BK),n=P.n;let h;
  if(BK&&!ks.length&&P.out==null&&!TB&&!n.own&&Chess.status(livePos()).over)h+=' The game is over here.';
  if(BK&&P.out==null&&(!TB||BK===TB.length)){const k=BL.slice(0,BK).join(' ');if(TB&&BK===TB.length)h+=' <span class="sfn">Stockfish’s best move from here is dotted in the tree; ▶ follows its line.</span>';else if(SFL.pickAt===k)h+=' <span class="sfn">Stockfish’s best move here, '+esc(numbered(posSan(BL.slice(0,BK).concat(SFL.pickU)).slice(-1),BK))+', reaches a known line by another move order.</span>';else if(SFL.wait===k)h+=' <span class="sfn">Stockfish is thinking…</span>';else if(SFL.fail&&!ks.length&&!TB)h+=' <span class="sfn">Stockfish could not be loaded, so nothing is shown past here.</span>';}
  $('lvStatus').innerHTML=h;
- $('lvNext').innerHTML=ks.length?'<h3>'+(ks.every(k=>k.sf)?(ks.length>1?'Stockfish’s choices':'Stockfish plays next'):ks.every(k=>k.own)?'Your moves from here':ks.every(k=>k.own||k.sf)?'Your moves and Stockfish’s choices':ks.every(k=>k.ext)?'Masters played':ks.some(k=>k.ext)?'Moves from here':'Named moves from here')+'</h3><ul>'+ks.map(k=>'<li><button type="button" data-lvu="'+k.u+'" title="'+(k.to?'Reaches '+joins(k.to)+' by another move order':k.sf?(k.ev?'Stockfish’s '+SF_ORD[(k.alt||k.rank||1)-1]+' choice here, '+evalTxt(k.ev):'Stockfish’s line goes on with this move'):k.own?'Your own move, kept on this device':k.ext?k.ext.g.toLocaleString()+' master games: '+wdl(k.ext):k.count+' named line'+(k.count>1?'s go':' goes')+' this way')+'"><b>'+esc(numbered([k.san],k.ply))+'</b><i'+(k.own?' class="own"':k.sf?' class="sf"':'')+'>'+esc(k.to?'→ '+joins(k.to)+(SFL.pickAt===BL.slice(0,BK).join(' ')&&SFL.pickU===k.u?' · Stockfish’s pick':''):k.sf?(k.ev?sfTag(k):'Stockfish'):k.own?'Your move'+(k.ev&&k.rank?' · '+sfTag(k).replace('Stockfish ','Stockfish’s '):k.off?' · not in Stockfish’s top 3':''):k.ext?pct(k.ext.w,k.ext.g)+' / '+pct(k.ext.d,k.ext.g)+' / '+pct(k.ext.b,k.ext.g):lineAt(k)?mName(k):inside(k)||'')+'</i><small>'+(k.own||k.sf?'':k.ext?k.ext.g.toLocaleString():k.count)+'</small></button></li>').join('')+'</ul>':'';placeLive();}
+ $('lvNext').innerHTML=ks.length?'<h3>'+(ks.every(k=>k.sf)?(ks.length>1?'Stockfish’s choices':'Stockfish plays next'):ks.every(k=>k.own)?'Your moves from here':ks.every(k=>k.own||k.sf)?'Your moves and Stockfish’s choices':ks.every(k=>k.ext)?'Masters played':ks.some(k=>k.ext)?'Moves from here':'Named moves from here')+'</h3><ul>'+ks.map(k=>'<li><button type="button" data-lvu="'+k.u+'" title="'+(k.to?'Reaches '+joins(k.to)+' by another move order':k.sf?(k.ev?'Stockfish’s '+SF_ORD[(k.alt||k.rank||1)-1]+' choice here, '+evalTxt(k.ev):'Stockfish’s line goes on with this move'):k.own?'Your own move, kept on this device':k.ext?k.ext.g.toLocaleString()+' master games: '+wdl(k.ext):k.count+' named line'+(k.count>1?'s go':' goes')+' this way')+'"><b>'+esc(numbered([k.san],k.ply))+'</b><i'+(k.own?' class="own"':k.sf?' class="sf"':'')+'>'+esc(k.to?'→ '+joins(k.to)+(SFL.pickAt===BL.slice(0,BK).join(' ')&&SFL.pickU===k.u?' · Stockfish’s pick':''):k.sf?(k.ev?sfTag(k):'Stockfish'):k.own?'Your move'+(k.ev&&k.rank?' · '+sfTag(k).replace('Stockfish ','Stockfish’s '):k.off?' · not in Stockfish’s top 3':''):k.ext?pct(k.ext.w,k.ext.g)+' / '+pct(k.ext.d,k.ext.g)+' / '+pct(k.ext.b,k.ext.g):lineAt(k)?mName(k):inside(k)||'')+'</i><small>'+(k.own||k.sf?'':k.ext?k.ext.g.toLocaleString():k.count)+'</small></button>'+(k.own?'<button type="button" class="lvdel" data-lvdel="'+k.u+'" title="Remove your move '+esc(k.san)+(k.kids&&k.kids.length?' and what follows':'')+'" aria-label="Remove your move '+esc(k.san)+'">×</button>':'')+'</li>').join('')+'</ul>':'';placeLive();}
 function copyText(t){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(()=>true,()=>false);return Promise.resolve(false);}
 
 // ================= search: names, nicknames or moves =================
@@ -4143,6 +4198,8 @@ $('tTheme').onclick=()=>{const d=document.documentElement.classList.toggle('dark
 // dark unless you've picked light (the page head already set the class, so there's no white flash)
 if(store.get('atlas_theme','dark')==='dark'){document.documentElement.classList.add('dark');TH=THEMES.dark;}
 $('tHelp').onclick=()=>openDlg('help');
+// the phone's menu button: a tap on the header shows its tools (skin.js, Quiet); a second tap on this one folds them
+$('tMore').onclick=()=>{const h=$('tMore').closest('header'),on=$('tMore').getAttribute('aria-expanded')==='true';h.classList.toggle('awake',!on);$('tMore').setAttribute('aria-expanded',String(!on));if(on)$('tMore').blur();};
 $('hTheme').onclick=()=>$('tTheme').click();   // phones: Light/dark lives in Help (no room in the toolbar)
 function openDlg(id){const d=$(id);if(!d.open)d.showModal();}
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close();}));
@@ -4174,7 +4231,9 @@ const famLines=new Map();for(const L of LINES){const f=family(L.name);if(!famLin
 const POP=[...famLines.entries()].filter(([f,ls])=>ls.length>=8).map(([f])=>f);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function quizNew(){const easy=QZ.level==='easy';let L,answer,opts;
+function quizNew(){$('qzTitle').textContent=QZ.level==='mine'?'My lines':'Name that opening';$('qzOpts').hidden=QZ.level==='mine';$('qzB').classList.toggle('play',QZ.level==='mine');
+ if(QZ.level==='mine')return drillNew();
+ const easy=QZ.level==='easy';let L,answer,opts;
  if(easy){const f=pick(POP);L=pick(famLines.get(f).filter(l=>l.uci.length>=3&&l.uci.length<=12))||famLines.get(f)[0];answer=f;
   const same=POP.filter(x=>x!==f&&famLines.get(x)[0].uci[0]===L.uci[0]),other=POP.filter(x=>x!==f&&!same.includes(x));
   opts=shuffle(same).slice(0,3);while(opts.length<3)opts.push(...shuffle(other.filter(x=>!opts.includes(x))).slice(0,3-opts.length));}
@@ -4187,17 +4246,66 @@ function quizNew(){const easy=QZ.level==='easy';let L,answer,opts;
  // play the moves onto the board one by one
  clearInterval(QZ.timer);let k=0;const c=$('qzB');drawPos(c,L.uci,0,true);QZ.timer=setInterval(()=>{k++;drawPos(c,L.uci,k,true);if(k>=L.uci.length)clearInterval(QZ.timer);},matchMedia('(prefers-reduced-motion: reduce)').matches?1:260);
  quizScore();}
-function quizScore(){$('qzScore').innerHTML='Streak <b>'+QZ.streak+'</b> · best <b>'+QZ.best[QZ.level]+'</b>';
+function quizScore(){$('qzScore').innerHTML='Streak <b>'+QZ.streak+'</b> · best <b>'+(QZ.best[QZ.level]||0)+'</b>';
  document.querySelectorAll('[data-level]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.level===QZ.level)));}
 function quizAnswer(i){if(QZ.done||!QZ.cur)return;QZ.done=true;const c=QZ.cur,ok=c.opts[i]===c.answer;clearInterval(QZ.timer);drawPos($('qzB'),c.L.uci,c.L.uci.length,true);
  $('qzOpts').querySelectorAll('button').forEach((b,j)=>{b.disabled=true;if(c.opts[j]===c.answer)b.classList.add('right');else if(j===i)b.classList.add('wrong');});
  if(ok){QZ.streak++;if(QZ.streak>QZ.best[QZ.level]){QZ.best[QZ.level]=QZ.streak;store.set('atlas_quiz_best',QZ.best);}}else QZ.streak=0;
  $('qzFb').textContent=(ok?'Right: ':'Not quite. It is ')+c.L.name+' ('+c.L.eco+').';$('qzFb').className='qz-fb '+(ok?'ok':'no');
  $('qzMoves').textContent=numbered(c.L.san);$('qzNext').hidden=$('qzShow').hidden=false;$('qzNext').focus();quizScore();}
-function quizOpen(){openDlg('quiz');quizNew();}
+function quizOpen(level){if(level){QZ.level=level;store.set('atlas_quiz_level',level);QZ.streak=0;}openDlg('quiz');quizNew();}
+/* My lines: your own repertoire, from your games. Every position you have had at least twice with you to move, and
+   where one move is yours at least half the time, is a card: the board shows it from your side and you play your
+   usual move. Misses come back three cards later and stay likelier after that (kept on this device). */
+const DRILL_MIN=2,DRILL_PLY=24,DRILL_AGAIN=3;
+const DR={list:null,cur:null,sel:null,n:0,queue:[],stats:store.get('atlas_drill_v1',{})};
+function drillBuild(){const m=new Map();
+ MY.games.forEach(g=>{if(MY.side!=='all'&&g.c!==MY.side)return;
+  for(let k=g.c==='w'?0:1;k<Math.min(g.u.length,DRILL_PLY);k+=2){const key=g.u.slice(0,k).join(' ');let e=m.get(key);if(!e)m.set(key,e={key,seq:g.u.slice(0,k),c:g.c,n:0,mv:new Map()});e.n++;e.mv.set(g.u[k],(e.mv.get(g.u[k])||0)+1);}});
+ DR.list=[];for(const e of m.values()){if(e.n<DRILL_MIN)continue;const [u,c]=[...e.mv].sort((a,b)=>b[1]-a[1])[0];if(c*2>=e.n){e.best=u;e.bestN=c;DR.list.push(e);}}
+ DR.games=MY.games;}
+function drillPick(){DR.n++;const q=DR.queue.findIndex(x=>x.at<=DR.n);if(q>=0)return DR.queue.splice(q,1)[0].e;
+ const w=e=>{const s=DR.stats[e.key]||{r:0,w:0};return (e===DR.cur||DR.queue.some(x=>x.e===e))&&DR.list.length>1+DR.queue.length?0:Math.sqrt(e.n)*(s.w+1)/(s.r+1);};
+ let x=Math.random()*DR.list.reduce((a,e)=>a+w(e),0);for(const e of DR.list){x-=w(e);if(x<=0)return e;}return DR.list[0];}
+const drillName=seq=>{const P=placeOf(seq,seq.length);if(P.out!=null||!P.n)return '';const l=lineAt(P.n),a=l?null:namedAbove(P.n);return l?l.name:a?family(lineAt(a).name):'';};
+function drillShow(fills){const e=DR.cur,u=e.seq.concat(DR.done?[DR.done]:[]);drawPos($('qzB'),u,u.length,true,fills,e.c==='b');}
+function drillNew(){QZ.cur=null;QZ.done=false;DR.sel=null;DR.done=null;clearInterval(QZ.timer);
+ $('qzFb').textContent='';$('qzFb').className='qz-fb';$('qzNext').hidden=$('qzShow').hidden=true;$('qzMoves').textContent='';
+ if(DR.games!==MY.games||!DR.list)drillBuild();
+ const c=$('qzB'),x=c.getContext('2d');
+ if(!DR.list.length){x.clearRect(0,0,c.width,c.height);SKIN.paint(x,0,0,c.width);DR.cur=null;
+  $('qzAsk').innerHTML=MY.games.length?'Not enough of your games yet: a position needs to come up at least twice. Load more games, then come back.':'My lines are the moves you play in your own games. Load your games first.';
+  $('qzShow').textContent='Load my games';$('qzShow').hidden=false;quizScore();return;}
+ const e=DR.cur=drillPick(),nm=drillName(e.seq);
+ $('qzAsk').innerHTML='You are <b>'+(e.c==='w'?'White':'Black')+'</b>'+(nm?' in the '+esc(nm):'')+'. What do you play here?';
+ $('qzMoves').textContent=e.seq.length?numbered(posSan(e.seq)):'The start position';
+ // the moves to here play in, the last few quickly, so you see how the position came about
+ let k=Math.max(0,e.seq.length-4);const go=()=>{drawPos(c,e.seq,k,true,null,e.c==='b');if(k>=e.seq.length)clearInterval(QZ.timer);k++;};go();
+ QZ.timer=setInterval(go,matchMedia('(prefers-reduced-motion: reduce)').matches?1:220);quizScore();}
+function drillAnswer(u){const e=DR.cur;if(!e||DR.done)return;clearInterval(QZ.timer);DR.done=u;QZ.done=true;
+ const ok=u===e.best,s=DR.stats[e.key]||(DR.stats[e.key]={r:0,w:0});ok?s.r++:s.w++;store.set('atlas_drill_v1',DR.stats);
+ if(ok){QZ.streak++;if(QZ.streak>(QZ.best.mine||0)){QZ.best.mine=QZ.streak;store.set('atlas_quiz_best',QZ.best);}}else{QZ.streak=0;DR.queue.push({e,at:DR.n+DRILL_AGAIN});}
+ const san=v=>posSan(e.seq.concat(v)).slice(-1)[0],yours=e.mv.get(u)||0,P=placeOf(e.seq,e.seq.length);
+ const mk=P.out==null&&P.n?(P.n.allKids||baseKids(P.n)).filter(k=>!k.own&&!k.sf).map(k=>[k,mstat(k)?mstat(k).g:0]).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1])[0]:null;
+ const best=[[e.best.slice(0,2),'rgba(129,182,76,.6)'],[e.best.slice(2,4),'rgba(129,182,76,.6)']];
+ if(ok)drillShow(best);else{DR.done=e.best;drillShow([...best,[u.slice(0,2),'rgba(250,65,45,.45)'],[u.slice(2,4),'rgba(250,65,45,.45)']]);}
+ $('qzFb').textContent=ok?'Right: '+san(e.best)+', your move here in '+e.bestN+' of '+e.n+' games.':'You usually play '+san(e.best)+' here ('+e.bestN+' of '+e.n+' games)'+(yours?'; '+san(u)+' in '+yours+'.':'.');
+ $('qzFb').className='qz-fb '+(ok?'ok':'no');
+ $('qzMoves').textContent=(e.seq.length?numbered(posSan(e.seq))+' ':'')+(mk&&mk[0].u!==e.best?'· Masters play '+mk[0].san+' most here ('+mk[1].toLocaleString()+' games).':mk?'· Masters play it most here too.':'');
+ $('qzShow').textContent='Show in the atlas';$('qzNext').hidden=$('qzShow').hidden=false;$('qzNext').focus();quizScore();}
+// the drill's board: tap your piece, then where it goes (or drag it there)
+{const c=$('qzB');let down=null;
+ const at=ev=>{const r=c.getBoundingClientRect(),f=Math.floor((ev.clientX-r.left)/r.width*8),y=Math.floor((ev.clientY-r.top)/r.height*8);if(f<0||f>7||y<0||y>7)return null;const fl=DR.cur&&DR.cur.c==='b';return 'abcdefgh'[fl?7-f:f]+(fl?y+1:8-y);};
+ const mine=sq=>{const p=posAfter(DR.cur.seq,DR.cur.seq.length).p,v=p.b[(+sq[1]-1)*16+sq.charCodeAt(0)-97];return v&&(v>0)===(DR.cur.c==='w');};
+ const sel=sq=>{DR.sel=sq;drillShow(sq?[[sq,'rgba(246,246,105,.75)']]:null);};
+ const tryMove=(a,b)=>{const p=posAfter(DR.cur.seq,DR.cur.seq.length).p;const m=Chess.findMove(p,a+b)||Chess.findMove(p,a+b+'q');if(!m)return false;drillAnswer(Chess.moveUci(m));return true;};
+ c.addEventListener('pointerdown',ev=>{if(QZ.level!=='mine'||!DR.cur||DR.done)return;const sq=at(ev);if(!sq)return;ev.preventDefault();
+  if(DR.sel&&DR.sel!==sq&&!mine(sq)){if(!tryMove(DR.sel,sq))sel(null);return;}
+  if(mine(sq)){sel(sq);down=sq;}else sel(null);});
+ c.addEventListener('pointerup',ev=>{if(!down)return;const a=down;down=null;const sq=at(ev);if(sq&&sq!==a&&DR.cur&&!DR.done)tryMove(a,sq);});}
 $('qzOpts').addEventListener('click',e=>{const b=e.target.closest('[data-qi]');if(b)quizAnswer(+b.dataset.qi);});
 $('qzNext').onclick=quizNew;
-$('qzShow').onclick=()=>{const L=QZ.cur&&QZ.cur.L;if(!L)return;$('quiz').close();const t=mode==='n'?L.nnode:L.mnode;openPath(t);relayout();select(t);flyTo(t.x,t.y,Math.max(V.s,1),viewW()*0.4,H/2);};
+$('qzShow').onclick=()=>{if(QZ.level==='mine'){$('quiz').close();if(!DR.cur)return mineOpenDlg();showLine(DR.cur.seq.concat(DR.cur.best));return;}const L=QZ.cur&&QZ.cur.L;if(!L)return;$('quiz').close();const t=mode==='n'?L.nnode:L.mnode;openPath(t);relayout();select(t);flyTo(t.x,t.y,Math.max(V.s,1),viewW()*0.4,H/2);};
 document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{QZ.level=b.dataset.level;store.set('atlas_quiz_level',QZ.level);QZ.streak=0;quizNew();});
 $('quiz').addEventListener('keydown',e=>{if(/^[1-4]$/.test(e.key)){quizAnswer(+e.key-1);}else if((e.key==='Enter'||e.key===' ')&&QZ.done&&document.activeElement===$('qzNext')){}else if(e.key==='n'&&QZ.done)quizNew();});
 $('quiz').addEventListener('close',()=>clearInterval(QZ.timer));
@@ -4212,7 +4320,7 @@ resize();
 {const t=fromHash();TREES.n.ready=true;layout(TREES.n);snap();fit(NROOT,true);
  if(t&&t.ext&&NAMED){NAMED=false;applyNamed();}
  if(t){setMode(t.tree);openPath(t);if(t.kids.length)t.open=true;layout(tr);snap();select(t);const s=Math.max(V.s,1);V.s=s;V.x=viewW()*0.4-t.x*s;V.y=H/2-t.y*s;hint(false);}
- else{setMode('m');select(MROOT);}}
+ else{setMode('m');select(MROOT);$('panel').classList.remove('on');miniDirty=true;}}   // the start: the tree and the board alone; a click on any name opens the panel
 const START_SEL=tr.sel;
 if(innerWidth<=900)$('panel').classList.remove('on');if(STACK())liveCam(tr.sel||tr.root);   // a phone opens on the board and the tree; the panel comes up when you pick a move   // opens on the move tree: the whole thing, master moves included
 addEventListener('hashchange',()=>{const t=fromHash();if(t&&t!==tr.sel)goTo(t);});
@@ -4384,6 +4492,14 @@ function mineDlg(){const has=MY.games.length>0;$('mnOut').hidden=!has;if(!has)re
  const enough=fam.filter(n=>n.my.g>=5),best=enough.slice().sort((a,b)=>myPct(b.my)-myPct(a.my))[0],worst=enough.slice().sort((a,b)=>myPct(a.my)-myPct(b.my))[0];
  const row=n=>'<li><button type="button" data-mngo="'+n.id+'"><span>'+esc(n.name)+'</span>'+myBar(n.my)+'<small><b style="color:'+MY_SCORE(myPct(n.my))+'">'+Math.round(myPct(n.my)*100)+'%</b> · '+n.my.g+'</small></button></li>';
  $('mnList').innerHTML=fam.slice(0,10).map(row).join('');
+ // where you leave the known lines: your own move off the map, by how often you play it there (then the worst score first)
+ const ex=new Map();for(const g of MY.games){if(MY.side!=='all'&&g.c!==MY.side)continue;if(!g.at)g.at=myPlace(g);const k=g.at.bk;
+  if(k>=g.u.length||(k%2===0)!==(g.c==='w'))continue;const key=g.u.slice(0,k+1).join(' ');let e=ex.get(key);if(!e)ex.set(key,e={seq:g.u.slice(0,k+1),node:g.at.node,g:0,s:0});e.g++;e.s+=g.r;}
+ const exits=[...ex.values()].filter(e=>e.g>=2).sort((a,b)=>b.g-a.g||a.s/a.g-b.s/b.g).slice(0,5);
+ $('mnExitW').hidden=!exits.length;
+ $('mnExit').innerHTML=exits.map(e=>{const sans=posSan(e.seq),k=e.seq.length-1,n=e.node,nm=n&&n.kind!=='root'?(lineAt(n)?lineAt(n).name:namedAbove(n)?family(lineAt(namedAbove(n)).name):''):'',
+   mk=n?(n.allKids||baseKids(n)).filter(c=>!c.own&&!c.sf).map(c=>[c,mstat(c)?mstat(c).g:0]).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1])[0]:null,pc=e.s/e.g;
+   return '<li><button type="button" data-mnline="'+e.seq.join(' ')+'"><span><b>'+esc(numbered(sans.slice(-1),k))+'</b>'+(nm?' in the '+esc(nm):'')+(mk?'<em>Masters: '+esc(numbered([mk[0].san],k))+'</em>':'')+'</span><small><b style="color:'+MY_SCORE(pc)+'">'+Math.round(pc*100)+'%</b> · '+e.g+'</small></button></li>';}).join('');
  $('mnBest').innerHTML=(best&&worst&&best!==worst?'<p><span class="mn-k">Best</span> <button type="button" data-mngo="'+best.id+'">'+esc(best.name)+'</button> '+Math.round(myPct(best.my)*100)+'% from '+best.my.g+'</p><p><span class="mn-k">Hardest</span> <button type="button" data-mngo="'+worst.id+'">'+esc(worst.name)+'</button> '+Math.round(myPct(worst.my)*100)+'% from '+worst.my.g+'</p>':'')+
   (off?'<p class="small">'+off+' '+(off===1?'game left':'games left')+' the named lines in the first move.</p>':'');}
 function mineOpen(){$('mine').close();if(mode!=='n')setMode('n');for(const n of NODES)if(n.tree==='n'&&n!==NROOT)n.open=false;
@@ -4396,9 +4512,9 @@ $('mnGo').onclick=myGo;$('mnUser').addEventListener('keydown',e=>{if(e.key==='En
 $('mnFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>60e6)throw new Error('That file is too big (over 60 MB).');myStatus('Reading '+f.name+'…');
  const r=myFromPgn(await f.text(),$('mnUser').value);MY.user=r.me;myUse(r.games,r.me);myStatus('');}catch(err){myStatus(err.message||'Could not read that file.',true);}};
 $('mnOn').onchange=()=>{MY.on=$('mnOn').checked;mySave();$('tMine').classList.toggle('on',MY.on&&MY.games.length>0);draw();if(tr.sel)select(tr.sel);};
-$('mnShow').onclick=mineOpen;
+$('mnShow').onclick=mineOpen;$('mnDrill').onclick=()=>{$('mine').close();quizOpen('mine');};
 $('mnClear').onclick=()=>{MY.games=[];MY.on=false;MY.user='';myTally();store.set('atlas_mine_v1',null);store.set('atlas_li_tok','');$('mnTok').value='';$('mnUser').value='';$('tMine').classList.remove('on');mineDlg();draw();if(tr.sel)select(tr.sel);myStatus('Your games and token are gone from this browser.');};
-$('mine').addEventListener('click',e=>{const b=e.target.closest('[data-mngo]');if(!b)return;const n=NODES[+b.dataset.mngo];$('mine').close();goTo(n);});
+$('mine').addEventListener('click',e=>{const l=e.target.closest('[data-mnline]');if(l){$('mine').close();showLine(l.dataset.mnline.split(' '));return;}const b=e.target.closest('[data-mngo]');if(!b)return;const n=NODES[+b.dataset.mngo];$('mine').close();goTo(n);});
 $('tMine').onclick=mineOpenDlg;
 myLoad();$('tMine').classList.toggle('on',MY.on&&MY.games.length>0);if(MY.games.length&&tr.sel)select(tr.sel);
 // Opening folders (vendor/repertoire.js, kept by TimeSkipChess and shared by both sites): the line on the board can go into a
@@ -4412,7 +4528,7 @@ if(window.SITE_REP)SITE_REP.init({site:'atlas',
  openLine:(uci,start)=>start?'This folder starts from its own position, which is not in the atlas.':showLine(uci)});
 // /my-openings/ (and /my-studies/) land here as ?my-openings: open My studies over the atlas
 if(window.SITE_REP&&/[?&]my-(openings|studies)(&|=|$)/.test(location.search)){try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}if(!/^#\//.test(location.hash))setTimeout(()=>SITE_REP.open(),0);}   // a study's own link (#/name-xxxxx) is opened by the studies window itself
-window.__atlas={Chess,MY,myTally,myPlace,sansToUci,myFromPgn,mineOpenDlg,NODES,LINES,TREES,NROOT,MROOT,KEYS,get V(){return V;},get mode(){return mode;},select,fit,relayout,toggle,openPath,goTo,setMode,mnodeAt,parseSan,poster,quizOpen,dailyOpen,dailySet,dayNo,nodeFor,hit:(x,y)=>hit(x,y),gradeAt,mfacts,get sfCache(){return SFL.cache;},get mloaded(){return MLOADED;},get camu(){return CAMU;},get exit(){return EXIT;},seeBox:()=>seeBox(),get dbg(){return {TB,BL,BK,wait:SFL.wait,cho:CHO.key,choN:CHO.nodes.length,SF:SF&&SF.key,sfN:SFL.n,part:SFL.part.size,cut:[...SFL.cut],none:[...STORY.none]};}};
+window.__atlas={get drill(){return DR.cur&&{seq:DR.cur.seq,c:DR.cur.c,best:DR.cur.best};},liveNext:()=>liveNext().map(k=>k.u+(k.own?'*':'')),arrows:()=>liveNext().filter(k=>!k.own).slice(0,6).map(k=>k.u),Chess,MY,myTally,myPlace,sansToUci,myFromPgn,mineOpenDlg,NODES,LINES,TREES,NROOT,MROOT,KEYS,get V(){return V;},get mode(){return mode;},select,fit,relayout,toggle,openPath,goTo,setMode,mnodeAt,parseSan,poster,quizOpen,dailyOpen,dailySet,dayNo,nodeFor,hit:(x,y)=>hit(x,y),gradeAt,mfacts,get sfCache(){return SFL.cache;},get mloaded(){return MLOADED;},get camu(){return CAMU;},get exit(){return EXIT;},seeBox:()=>seeBox(),get dbg(){return {TB,BL,BK,wait:SFL.wait,cho:CHO.key,choN:CHO.nodes.length,SF:SF&&SF.key,sfN:SFL.n,part:SFL.part.size,cut:[...SFL.cut],none:[...STORY.none]};}};
 // a link to a master move: that move comes with the master games, so they load now and the start screen waits for them,
 // then lifts straight onto the move (no stop at the nearest named line first)
 if(HASH0.startsWith('#m=')&&!MLOADED){let u=[];try{u=decodeURIComponent(HASH0.slice(3)).split('.').filter(Boolean);}catch(e){}

@@ -1,4 +1,4 @@
-ChessAtlas.app.e31bfdb7d4.js
+ChessAtlas.app.f5a94428e2.js
 ChessAtlas.data.30b05feae1.js
 ChessAtlas.engine.56d0a20814.js
 ChessAtlas.masters.15634d4680.js
