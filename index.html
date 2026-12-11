@@ -56,6 +56,7 @@ html.dark .tsc{color:#1a1205}
 #live #board,#live button,#live #lvNext ul{pointer-events:auto}#lvNext ul{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 body.lv #live{display:flex}body.lv #lvShow{display:none}
 .lvHead{display:flex;align-items:baseline;gap:8px}.lvHead h3{margin:0;font:700 11px system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.lvHead span{flex:1;font-size:11.5px;color:var(--muted)}
+#lvSnd{border:0;background:none;color:var(--muted);cursor:pointer;padding:0 2px;align-self:center;display:flex}#lvSnd:hover,#lvSnd:focus-visible{color:var(--text);outline:none}#lvSnd .off{display:none}#lvSnd[aria-pressed="false"] .on{display:none}#lvSnd[aria-pressed="false"] .off{display:inline}
 #lvHide{border:0;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;padding:0 2px}#lvHide:hover{color:var(--accent)}
 #lvBack{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:4;border:1px solid var(--accent);background:var(--panel);color:var(--accent);border-radius:9px;padding:7px 13px;font:700 12.5px system-ui;cursor:pointer;box-shadow:0 6px 24px #0003}#lvBack[hidden]{display:none}
 #lvShow{position:fixed;left:14px;bottom:226px;z-index:4;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:9px;padding:6px 11px;font:600 12.5px system-ui;cursor:pointer;box-shadow:0 6px 24px #0002}#lvShow:hover{border-color:var(--accent)}
@@ -68,6 +69,9 @@ body.lv #live{display:flex}body.lv #lvShow{display:none}
 #pMeta .sf,#lvNext i.sf{color:var(--sf);border-color:var(--sf)}
 #lvNext h3{font:700 11px system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:4px 0 4px}
 #lvNext ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+#lvStatus .lvrm{border:0;background:none;padding:0;color:var(--own);font:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer;pointer-events:auto}#lvStatus .lvrm:hover,#lvStatus .lvrm:focus-visible{color:var(--text);outline:none}
+#lvNext li{display:flex;align-items:center;gap:2px}#lvNext li>button:first-child{flex:1;min-width:0}
+#lvNext button.lvdel{width:24px;flex:none;justify-content:center;padding:3px 0;color:var(--muted);font:600 14px system-ui;opacity:.55;transition:opacity .12s,color .12s}#lvNext li:hover button.lvdel,#lvNext button.lvdel:focus-visible{opacity:1}#lvNext button.lvdel:hover{color:var(--own);border-color:var(--own)}
 #lvNext button{width:100%;display:flex;align-items:baseline;gap:8px;border:1px solid transparent;background:none;color:var(--text);border-radius:7px;padding:3px 7px;cursor:pointer;text-align:left;font:12.5px system-ui}
 #lvNext button:hover,#lvNext button:focus-visible{border-color:var(--accent);outline:none}#lvNext b{font:600 12.5px ui-monospace,Consolas,monospace;min-width:52px}#lvNext i{flex:1;font-style:normal;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}#lvNext small{color:var(--muted)}
 #panel{position:fixed;right:14px;top:72px;bottom:14px;width:360px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px 18px 20px;overflow:auto;transform:translateX(400px);transition:transform .22s ease;z-index:4}
@@ -132,7 +136,7 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
 #quiz .dlg{width:min(520px,94vw)}
 .qz-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 30px 6px 0}
 #qzScore{font-size:13px;color:var(--muted);margin-bottom:10px}#qzScore b{color:var(--text)}
-#qzB{width:100%;max-width:340px;aspect-ratio:1;display:block;margin:0 auto;border-radius:8px}
+#qzB{width:100%;max-width:340px;aspect-ratio:1;display:block;margin:0 auto;border-radius:8px}#qzB.play{cursor:pointer;touch-action:none}#qzAsk b{color:var(--text)}
 #qzAsk{font:700 16px system-ui;text-align:center;margin:12px 0 10px}
 #qzOpts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #qzOpts button{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;text-align:left;cursor:pointer;display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.3}
@@ -146,6 +150,7 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
 @media(max-width:400px){header{gap:4px}#tEnd{width:34px;max-width:34px}.tools{gap:2px}}
 @media(max-width:1180px){.search{min-width:110px}#stat,#zoomPct,.tools .hide-s{display:none}.tsc span{display:none}}
 @media(max-width:900px){#lvShow{bottom:14px}.brand{display:none}.tools .hide-s,.tools .sep{display:none}#panel{left:10px;right:10px;width:auto;top:auto;height:60vh;transform:translateY(70vh)}#miniWrap,#hint{display:none}#qzOpts{grid-template-columns:1fr}body.lv #panel{height:38vh}}
+@media(max-width:600px){body.lv #panel{height:26vh}}
 
 /* site numbers: the heart (one click per browser) and the visitor count, as on TimeSkipChess */
 #siteStats{position:fixed;left:14px;top:70px;display:flex;align-items:center;gap:14px;padding:6px 14px 6px 8px;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 24px #0001;z-index:3;font-size:12px;color:var(--muted);white-space:nowrap}
@@ -228,7 +233,8 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
 #mnSum{font-size:13.5px}#mnSum small{display:block;color:var(--muted);font-size:11.5px}
 #mnList{margin:0;padding-left:22px;font-size:13.5px}#mnList li{margin:0 0 2px}
 #mnList button{all:unset;cursor:pointer;display:grid;grid-template-columns:1fr 90px 70px;align-items:center;gap:10px;width:100%;padding:3px 0}
-#mnList button:hover span{color:var(--accent)}#mnList small{text-align:right;color:var(--muted)}
+#mnList button:hover span{color:var(--accent)}
+#mnExit{margin:0;padding-left:22px;font-size:13.5px}#mnExit li{margin:0 0 2px}#mnExit button{all:unset;cursor:pointer;display:grid;grid-template-columns:1fr 70px;align-items:center;gap:10px;width:100%;padding:3px 0}#mnExit button:hover span,#mnExit button:focus-visible span{color:var(--accent)}#mnExit b{font-family:ui-monospace,Consolas,monospace}#mnExit em{display:block;font-style:normal;font-size:12px;color:var(--muted)}#mnExit small{text-align:right}#mnExitW .small{margin:0 0 6px}#mnList small{text-align:right;color:var(--muted)}
 #mnBest p{margin:6px 0 0;font-size:13px}#mnBest button{all:unset;cursor:pointer;border-bottom:1px dotted var(--muted)}#mnBest button:hover{color:var(--accent)}
 .mn-k{display:inline-block;min-width:58px;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
 .mn-on{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:12px}
@@ -238,8 +244,8 @@ kbd{font:600 11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line)
 .mn-games li small{grid-column:2;color:var(--muted);font-size:11.5px}.mn-games a{color:var(--text);text-decoration:none}.mn-games a:hover{color:var(--accent)}
 .mn-w{color:var(--ok)}.mn-l{color:var(--no)}.mn-d{color:var(--muted)}
 </style>
-<link rel="manifest" href="manifest.dc8d785920.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="build" content="80760071f9">
+<link rel="manifest" href="manifest.70b1f3ab09.webmanifest"><link rel="apple-touch-icon" href="icon.svg">
+<meta name="build" content="b4c4453325">
 </head>
 <body>
 <script>/* The start menu (owner request 2026-12-07, replacing the film): a pitch-black full screen with the site's icon, its
@@ -403,7 +409,7 @@ SITE_START.mount({id:'siteStart',label:'Chess Atlas',title:'Chess Atlas',tagline
 <div id="siteStats" aria-label="Site numbers"><span class="love"><button type="button" id="love" class="love-btn" aria-pressed="false" title="Love the site? Click this once. It keeps the dev going."><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 20.5s-7.6-4.6-9.9-9.2C.5 8 2.5 4.2 6.2 4.2c2.3 0 3.8 1.3 4.8 2.9 1-1.6 2.5-2.9 4.8-2.9 3.7 0 5.7 3.8 4.1 7.1-2.3 4.6-9.9 9.2-9.9 9.2z"/></svg><b id="loves">&ndash;</b><span class="sr">likes</span></button><span class="love-cap" id="loveCap">Love the site? Click this once.<br>It keeps the dev going.</span></span><span class="vis"><b id="visitors">&ndash;</b> visitors</span><button type="button" class="menu-btn" data-start-open title="The start menu">Menu</button></div>
 <canvas id="map" aria-label="Opening tree: drag to move, scroll to zoom, click a name to inspect"></canvas>
 <aside id="live" aria-label="Live board"><div id="lvSize" title="Drag to resize the board (double-click: default size)" aria-hidden="true"></div>
- <div class="lvHead"><h3>Board</h3><span>play a move, the tree follows</span><button type="button" id="lvHide" aria-label="Hide the board" title="Hide the board (B)">×</button></div>
+ <div class="lvHead"><h3>Board</h3><span>play a move, the tree follows</span><button type="button" id="lvSnd" aria-pressed="true" title="Move sounds on or off"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg></button><button type="button" id="lvHide" aria-label="Hide the board" title="Hide the board (B)">×</button></div>
  <div class="bwrap"><canvas id="board" width="640" height="640" aria-label="Live board: click or drag a piece to play a move"></canvas>
   <div class="bnav"><button type="button" id="bStart" aria-label="Start">|◀</button><button type="button" id="bPrev" aria-label="Back">◀</button><span id="bStep"></span><button type="button" id="bNext" aria-label="Forward">▶</button><button type="button" id="bEnd" aria-label="End">▶|</button></div><div id="bGrades" aria-live="polite"></div></div>
  <p id="lvStatus" aria-live="polite"></p>
@@ -472,6 +478,7 @@ SITE_START.mount({id:'siteStart',label:'Chess Atlas',title:'Chess Atlas',tagline
  </ul></section>
  <div class="keys">
   <span><kbd>drag</kbd> <kbd>scroll</kbd></span><span>travel, zoom at the pointer (pinch on a touch screen)</span>
+  <span><kbd>scroll</kbd> on the board</span><span>step back and on through the moves (<kbd>Ctrl</kbd> + scroll zooms)</span>
   <span><kbd>click</kbd> a name or string</span><span>inspect it and open its branch (a string leads to the name at its end); click a dot to fold or unfold</span>
   <span><kbd>hold</kbd> the pointer</span><span>a preview of the position</span>
   <span><kbd>/</kbd></span><span>search by name, nickname (kid, qgd, ruy) or moves (e4 c5 Nf3)</span>
@@ -528,21 +535,22 @@ SITE_START.mount({id:'siteStart',label:'Chess Atlas',title:'Chess Atlas',tagline
  <div id="mnOut" hidden>
   <div class="mn-head"><div id="mnSum"></div><div class="seg" role="group" aria-label="Which games"><button type="button" data-mnside="all" aria-pressed="true">All</button><button type="button" data-mnside="w" aria-pressed="false">As White</button><button type="button" data-mnside="b" aria-pressed="false">As Black</button></div></div>
   <h3 class="dy-h">Your most played openings</h3><ol id="mnList"></ol><div id="mnBest"></div>
+  <div id="mnExitW"><h3 class="dy-h">Where you leave the known lines</h3><p class="small">The moves you play most often where your games leave the named lines and master games, with your score from there.</p><ol id="mnExit"></ol></div>
   <label class="mn-on"><input type="checkbox" id="mnOn" checked> Show my games on the map</label>
-  <div class="qz-act"><button type="button" class="pbtn pri" id="mnShow">Open my openings on the map</button><button type="button" class="pbtn" id="mnClear">Forget my games</button></div>
+  <div class="qz-act"><button type="button" class="pbtn" id="mnDrill">Drill my lines</button><button type="button" class="pbtn pri" id="mnShow">Open my openings on the map</button><button type="button" class="pbtn" id="mnClear">Forget my games</button></div>
  </div>
  <p class="small">Only finished games are read, so nothing here can help during a game. Your games stay in this browser.</p>
 </div></dialog>
 <dialog id="quiz"><div class="dlg">
  <button type="button" class="x" data-close aria-label="Close">&times;</button>
- <div class="qz-top"><h2>Name that opening</h2><div class="seg" role="group" aria-label="Difficulty"><button type="button" data-level="easy" aria-pressed="true">Opening</button><button type="button" data-level="hard" aria-pressed="false">Exact line</button></div></div>
+ <div class="qz-top"><h2 id="qzTitle">Name that opening</h2><div class="seg" role="group" aria-label="Difficulty"><button type="button" data-level="easy" aria-pressed="true">Opening</button><button type="button" data-level="hard" aria-pressed="false">Exact line</button><button type="button" data-level="mine" aria-pressed="false" title="Play the moves you play in your own games">My lines</button></div></div>
  <div id="qzScore"></div>
  <canvas id="qzB" width="560" height="560" aria-label="Quiz position"></canvas>
  <div id="qzAsk"></div><div id="qzOpts"></div>
  <div class="qz-fb" id="qzFb" role="status"></div><div id="qzMoves"></div>
  <div class="qz-act"><button type="button" class="pbtn" id="qzShow" hidden>Show in the atlas</button><button type="button" class="pbtn" id="qzNext" hidden>Next position <kbd>N</kbd></button></div>
 </div></dialog>
-<script defer src="ChessAtlas.data.30b05feae1.js"></script><script defer src="ChessAtlas.app.130fe07ee5.js"></script>
+<script defer src="ChessAtlas.data.30b05feae1.js"></script><script defer src="ChessAtlas.app.e31bfdb7d4.js"></script>
 
 
 
